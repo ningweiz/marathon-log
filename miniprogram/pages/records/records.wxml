@@ -1,0 +1,117 @@
+<view class="page">
+
+  <!-- 筛选区 -->
+  <view class="filters">
+    <!-- 关键字搜索：赛事名 / 城市 / 省份 -->
+    <view class="search">
+      <view class="ico ico-search search-ico"></view>
+      <input
+        class="search-input"
+        value="{{keyword}}"
+        placeholder="搜赛事名或城市，如「北京」"
+        placeholder-class="search-ph"
+        confirm-type="search"
+        bindinput="onSearch"
+      />
+      <view class="search-clear" wx:if="{{keyword}}" catchtap="onSearchClear">×</view>
+    </view>
+
+    <scroll-view class="chip-scroll" scroll-x show-scrollbar="{{false}}">
+      <view
+        class="chip {{activeYear === item.key ? 'chip-on' : ''}}"
+        wx:for="{{yearChips}}"
+        wx:key="key"
+        data-key="{{item.key}}"
+        bindtap="onYearTap"
+      >
+        <text class="chip-label">{{item.label}}</text>
+        <text class="chip-count">{{item.count}}</text>
+      </view>
+    </scroll-view>
+
+    <view class="type-row">
+      <view
+        class="type-chip {{activeType === item.key ? 'type-on' : ''}}"
+        wx:for="{{typeChips}}"
+        wx:key="key"
+        data-key="{{item.key}}"
+        bindtap="onTypeTap"
+      >{{item.label}}</view>
+    </view>
+  </view>
+
+  <!-- 汇总 + 排序 -->
+  <view class="summary" wx:if="{{summary.count > 0}}">
+    <view class="summary-left">
+      <text class="summary-num num">{{summary.count}}</text>
+      <text class="summary-txt">场 ·</text>
+      <text class="summary-num num">{{summary.distance}}</text>
+      <text class="summary-txt">km</text>
+    </view>
+
+    <view class="sortseg">
+      <view class="seg {{sortMode === 'recent' ? 'seg-on' : ''}}" data-mode="recent" bindtap="onSort">最近</view>
+      <view class="seg {{sortMode === 'fast' ? 'seg-on' : ''}}" data-mode="fast" bindtap="onSort">最快</view>
+    </view>
+  </view>
+
+  <!-- 分组列表 -->
+  <view class="wrap" wx:if="{{groups.length}}">
+    <view class="group" wx:for="{{groups}}" wx:key="year" wx:for-item="g">
+      <view class="group-head">
+        <text class="group-year num">{{g.label || g.year}}</text>
+        <text class="group-count">{{g.count}} 场</text>
+        <view class="group-line"></view>
+        <text class="group-best num" wx:if="{{g.best}}">{{g.best._timeText}}</text>
+      </view>
+
+      <view class="card gcard">
+        <view
+          class="rec {{idx === g.list.length - 1 ? 'rec-last' : ''}}"
+          wx:for="{{g.list}}"
+          wx:key="id"
+          wx:for-item="r"
+          wx:for-index="idx"
+          data-id="{{r.id}}"
+          bindtap="goDetail"
+        >
+          <view class="rec-left">
+            <view class="rec-md num">{{r._dateInfo.md}}</view>
+            <view class="rec-wd">{{r._weekday}}</view>
+          </view>
+
+          <view class="rec-mid">
+            <view class="rec-name-row">
+              <text class="rec-name ellipsis">{{r.raceName}}</text>
+              <view class="pbm ico ico-pbmark lime" wx:if="{{r._isCurrentPB}}"></view>
+              <view class="pbm pbm-old ico ico-pbmark" wx:elif="{{r._pbLabel === 'PB'}}"></view>
+            </view>
+            <view class="rec-sub ellipsis">{{r.city}} · {{r._typeLabel}} · {{r._gainText}}</view>
+          </view>
+
+          <view class="rec-right">
+            <view class="rec-time num">{{r._timeText}}</view>
+            <view class="rec-delta {{r._isCurrentPB ? 'rec-delta-pb' : ''}}" wx:if="{{r._gapText}}">{{r._gapText}}</view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <view class="bottom-tip">共 {{totalCount}} 场记录</view>
+  </view>
+
+  <!-- 空态 -->
+  <view class="empty" wx:else>
+    <view class="empty-icon">{{keyword ? '🔍' : '📋'}}</view>
+    <view class="empty-title">{{keyword ? '没找到「' + keyword + '」' : '这个筛选下还没有记录'}}</view>
+    <view class="empty-desc" wx:if="{{keyword}}">换个关键词试试，<br/>也可以清空搜索看全部</view>
+    <view class="empty-desc" wx:else>换个年份看看，<br/>或者添加一场新的比赛</view>
+    <view class="empty-btn" wx:if="{{keyword}}" bindtap="onSearchClear">清空搜索</view>
+    <view class="empty-btn" wx:else bindtap="goAdd">添加比赛</view>
+  </view>
+
+  <view class="fab" bindtap="goAdd">
+    <view class="fab-plus">+</view>
+  </view>
+
+</view>

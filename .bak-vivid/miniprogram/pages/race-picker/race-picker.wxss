@@ -1,0 +1,225 @@
+.picker-page {
+  min-height: 100vh;
+  padding-bottom: 60rpx;
+}
+
+/* ================= 搜索区 ================= */
+.search-wrap {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: #FAF6FE;
+  padding: 16rpx 0 4rpx;
+}
+
+.search {
+  margin: 0 32rpx;
+  height: 80rpx;
+  background: #FFFFFF;
+  border-radius: 40rpx;
+  display: flex;
+  align-items: center;
+  padding: 0 28rpx;
+  border: 2rpx solid #F2ECF8;
+}
+
+.search-input {
+  flex: 1;
+  font-size: 27rpx;
+  color: #12102A;
+}
+
+.search-ph {
+  color: #B9B5CB;
+  font-size: 26rpx;
+}
+
+.search-clear {
+  width: 40rpx;
+  height: 40rpx;
+  line-height: 40rpx;
+  text-align: center;
+  font-size: 22rpx;
+  color: #B9B5CB;
+  background: #FAF6FE;
+  border-radius: 50%;
+  margin-left: 12rpx;
+}
+
+.region-scroll {
+  white-space: nowrap;
+  width: 100%;
+  padding: 20rpx 0 6rpx 32rpx;
+  box-sizing: border-box;
+}
+
+.region-chip {
+  display: inline-block;
+  font-size: 24rpx;
+  color: #6E6A8A;
+  padding: 12rpx 26rpx;
+  border-radius: 28rpx;
+  margin-right: 12rpx;
+  background: #FFFFFF;
+  border: 2rpx solid #F2ECF8;
+}
+
+.region-on {
+  background: linear-gradient(135deg, #FF2E63 0%, #FF7A00 100%);
+  color: #FFFFFF;
+  border-color: transparent;
+  font-weight: 700;
+  box-shadow: 0 6rpx 18rpx rgba(255, 46, 99, 0.32);
+}
+
+/* ================= 列表 ================= */
+.list {
+  padding: 0 32rpx;
+}
+
+.region-head {
+  display: flex;
+  align-items: center;
+  margin: 34rpx 0 16rpx;
+}
+
+.region-name {
+  font-size: 24rpx;
+  font-weight: 700;
+  letter-spacing: 2rpx;
+  color: #45415F;
+}
+
+.region-line {
+  flex: 1;
+  height: 2rpx;
+  background: #E6E1F0;
+  margin: 0 16rpx;
+}
+
+.region-count {
+  font-size: 20rpx;
+  color: #B9B5CB;
+}
+
+.race-card {
+  background: #FFFFFF;
+  border-radius: 24rpx;
+  padding: 0 26rpx;
+}
+
+.race {
+  display: flex;
+  align-items: center;
+  padding: 26rpx 0;
+  border-bottom: 2rpx solid #F5EFFB;
+}
+
+.race-last {
+  border-bottom: none;
+}
+
+.race:active {
+  opacity: 0.6;
+}
+
+.race-main {
+  flex: 1;
+  min-width: 0;
+  padding-right: 16rpx;
+}
+
+.race-name {
+  font-size: 29rpx;
+  font-weight: 600;
+  letter-spacing: -0.3rpx;
+}
+
+.race-meta {
+  font-size: 21rpx;
+  color: #9A96B4;
+  margin-top: 8rpx;
+}
+
+.race-tags {
+  margin-top: 12rpx;
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.race-tag {
+  font-size: 17rpx;
+  color: #6E6A8A;
+  background: #FAF6FE;
+  border-radius: 6rpx;
+  padding: 4rpx 10rpx;
+  margin-right: 8rpx;
+  margin-bottom: 6rpx;
+}
+
+.race-right {
+  flex-shrink: 0;
+  text-align: center;
+  width: 90rpx;
+}
+
+.diff {
+  display: flex;
+  justify-content: center;
+}
+
+.diff-cell {
+  width: 8rpx;
+  height: 26rpx;
+  background: #EFE9F7;
+  border-radius: 3rpx;
+  margin: 0 2rpx;
+}
+
+.diff-on {
+  background: linear-gradient(135deg, #FF2E63 0%, #FF7A00 100%);
+  box-shadow: 0 0 10rpx rgba(255, 46, 99, 0.5);
+}
+
+.diff-label {
+  font-size: 17rpx;
+  color: #B9B5CB;
+  margin-top: 8rpx;
+  letter-spacing: 1rpx;
+}
+
+/* ================= 底部 ================= */
+.manual {
+  margin-top: 40rpx;
+  background: #FFFFFF;
+  border: 2rpx dashed #DCD7E8;
+  border-radius: 24rpx;
+  padding: 32rpx;
+  text-align: center;
+}
+
+.manual:active {
+  background: #FDFAFF;
+}
+
+.manual-title {
+  display: block;
+  font-size: 26rpx;
+  font-weight: 600;
+  color: #12102A;
+}
+
+.manual-sub {
+  display: block;
+  font-size: 21rpx;
+  color: #A9A5C0;
+  margin-top: 8rpx;
+}
+
+.tip {
+  text-align: center;
+  font-size: 19rpx;
+  color: #B9B5CB;
+  padding: 36rpx 20rpx 20rpx;
+  line-height: 1.6;
+}

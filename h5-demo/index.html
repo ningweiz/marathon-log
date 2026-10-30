@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="description" content="超能跑 —— 马拉松成绩账本。记下每一场完赛，自动识别 PB、点亮徽章、生成年度总结海报。">
+<title>超能跑 · 马拉松成绩账本</title>
+<link rel="stylesheet" href="css/style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%237C6CF0'/%3E%3Ctext x='16' y='22' font-size='16' text-anchor='middle' fill='%23D9F26B' font-family='sans-serif' font-weight='bold'%3E跑%3C/text%3E%3C/svg%3E">
+</head>
+<body>
+<div id="app" class="phone">
+
+  <!-- ==================== 主页 ==================== -->
+  <section class="screen active" id="screen-home">
+    <div class="hero">
+      <div class="hero-brand">超 能 跑</div>
+      <div class="hero-sub">马拉松成绩账本 · 1024 造物挑战参赛作品</div>
+      <div class="hero-year" id="home-year-hero"></div>
+      <div class="hero-nums" id="home-hero-nums"></div>
+    </div>
+
+    <div class="stats-bar" id="home-stats"></div>
+
+    <div class="card next-card" id="home-next" hidden></div>
+    <div class="card" id="home-recent"></div>
+
+    <div class="seed-banner" id="home-seed-banner" hidden>
+      <span>当前是示例数据，随便玩。</span>
+      <button class="link-btn" id="btn-clear-seed">清空示例</button>
+    </div>
+
+    <div class="foot-note">数据只存在这台手机的浏览器里 · 由 WorkBuddy 对话式创作</div>
+  </section>
+
+  <!-- ==================== 记一场 ==================== -->
+  <section class="screen" id="screen-edit">
+    <div class="edit-hero">记一场</div>
+
+    <div class="card">
+      <label class="field-label">比赛日期</label>
+      <input type="date" id="f-date" class="field-input" min="1949-01-01" max="2037-12-31">
+    </div>
+
+    <div class="card" id="race-card">
+      <div class="race-head">
+        <label class="field-label">赛事</label>
+        <button class="link-btn" id="btn-open-lib">赛事库 ›</button>
+      </div>
+      <div class="race-chosen" id="race-chosen" hidden></div>
+      <div class="race-empty" id="race-empty">从赛事库选一场，自动带出城市与赛道信息</div>
+    </div>
+
+    <div class="card">
+      <label class="field-label">项目</label>
+      <div class="chip-row" id="type-chips"></div>
+    </div>
+
+    <div class="card card-dark">
+      <label class="field-label light">完成时间（净计时）</label>
+      <input type="text" id="f-time" class="field-input big-num" placeholder="h:mm:ss，如 2:58:44" inputmode="numeric" autocomplete="off">
+      <div class="chip-row small" id="time-quick"></div>
+    </div>
+
+    <div class="card two-col">
+      <div>
+        <label class="field-label">天气</label>
+        <input type="text" id="f-weather" class="field-input" placeholder="晴 / 小雨…" autocomplete="off">
+      </div>
+      <div>
+        <label class="field-label">感受（1-5）</label>
+        <div class="chip-row" id="feeling-chips"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <label class="field-label">这一场的故事（选填）</label>
+      <textarea id="f-note" class="field-area" rows="3" placeholder="写下当天的状态、风景、崩溃与荣耀…"></textarea>
+    </div>
+
+    <button class="save-btn" id="btn-save">保存成绩</button>
+    <div class="foot-note" id="edit-hint"></div>
+  </section>
+
+  <!-- ==================== 战绩 ==================== -->
+  <section class="screen" id="screen-records">
+    <div class="edit-hero">战绩</div>
+    <div class="pb-hero" id="rec-pb-hero"></div>
+    <div class="chip-row filter" id="rec-filter"></div>
+    <div id="rec-list"></div>
+  </section>
+
+  <!-- ==================== 徽章 ==================== -->
+  <section class="screen" id="screen-badges">
+    <div class="edit-hero">成就徽章</div>
+    <div class="badge-head" id="badge-head"></div>
+    <div id="badge-groups"></div>
+  </section>
+
+  <!-- ==================== 年度 ==================== -->
+  <section class="screen" id="screen-year">
+    <div class="edit-hero">年度总结</div>
+    <div class="chip-row filter" id="year-tabs"></div>
+    <div class="year-nums" id="year-nums"></div>
+    <div class="card">
+      <div class="month-chart" id="year-months"></div>
+    </div>
+    <div class="card year-best" id="year-best"></div>
+    <button class="save-btn lime" id="btn-poster">生成年度海报</button>
+    <div class="poster-wrap" id="poster-wrap" hidden>
+      <canvas id="poster" width="1500" height="2000"></canvas>
+      <a class="save-btn" id="btn-download" download="chaonengpao-poster.png">保存海报图片</a>
+    </div>
+  </section>
+
+  <!-- ==================== 底部导航 ==================== -->
+  <nav class="tabbar">
+    <button class="tab active" data-tab="home"><span class="t-ico">🏠</span>主页</button>
+    <button class="tab" data-tab="edit"><span class="t-ico fab">＋</span>记一场</button>
+    <button class="tab" data-tab="records"><span class="t-ico">🏅</span>战绩</button>
+    <button class="tab" data-tab="badges"><span class="t-ico">🎖️</span>徽章</button>
+    <button class="tab" data-tab="year"><span class="t-ico">📊</span>年度</button>
+  </nav>
+
+  <!-- ==================== 赛事库抽屉 ==================== -->
+  <div class="mask" id="lib-mask" hidden>
+    <div class="sheet">
+      <div class="sheet-head">
+        <b>赛事库 <span class="sheet-count" id="lib-count"></span></b>
+        <button class="close-x" id="btn-close-lib">✕</button>
+      </div>
+      <input type="text" id="lib-search" class="field-input" placeholder="搜赛事 / 城市，如 杭州" autocomplete="off">
+      <div class="chip-row small" id="lib-regions"></div>
+      <div class="lib-list" id="lib-list"></div>
+    </div>
+  </div>
+
+  <!-- 保存成功浮条 -->
+  <div class="saved-bar" id="saved-bar" hidden>
+    <div class="sb-main">
+      <b id="sb-line"></b>
+      <span id="sb-sub"></span>
+    </div>
+    <button class="sb-x" id="sb-x">✕</button>
+  </div>
+
+  <div class="toast" id="toast" hidden></div>
+</div>
+
+<script src="js/registry.js"></script>
+<script src="js/format.js"></script>
+<script src="js/races.js"></script>
+<script src="js/medal-palette.js"></script>
+<script src="js/badges.js"></script>
+<script src="js/pb.js"></script>
+<script src="js/seed.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

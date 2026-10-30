@@ -1,0 +1,15 @@
+<view class="tabbar">
+  <view class="tabbar-inner">
+    <view
+      wx:for="{{list}}"
+      wx:key="text"
+      class="tab {{selected === index ? 'tab-on' : ''}}"
+      data-index="{{index}}"
+      bindtap="switchTab"
+    >
+      <view class="tab-ico ico ico-{{item.icon}}{{selected === index ? ' acc' : ''}}"></view>
+      <text class="tab-text">{{item.text}}</text>
+    </view>
+  </view>
+  <view class="tabbar-safe"></view>
+</view>

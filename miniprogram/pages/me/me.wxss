@@ -1,0 +1,408 @@
+.me-page {
+  padding-top: 24rpx;
+}
+
+/* ================= 头部卡 ================= */
+.head-card {
+  position: relative;
+  overflow: hidden;
+  background: #14140F;
+  box-shadow: 0 8rpx 24rpx rgba(20, 20, 15, 0.10);
+  border-radius: 28rpx;
+  padding: 36rpx 34rpx 34rpx;
+}
+
+
+.head-card > view {
+  position: relative;
+  z-index: 2;
+}
+
+.head-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.head-brand {
+  font-size: 26rpx;
+  font-weight: 700;
+  letter-spacing: 4rpx;
+  color: #FFFFFF;
+}
+
+.head-ver {
+  font-size: 19rpx;
+  color: rgba(255, 255, 255, 0.3);
+  letter-spacing: 1rpx;
+}
+
+.head-nums {
+  display: flex;
+  align-items: center;
+  margin-top: 36rpx;
+}
+
+.hn {
+  flex: 1;
+}
+
+.hn-val {
+  font-size: 48rpx;
+  font-weight: 700;
+  color: #FFFFFF;
+  letter-spacing: -1.5rpx;
+  line-height: 1.1;
+}
+
+.hn-label {
+  font-size: 19rpx;
+  color: rgba(255, 255, 255, 0.38);
+  margin-top: 8rpx;
+}
+
+.hn-line {
+  width: 2rpx;
+  height: 46rpx;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.head-desc {
+  margin-top: 28rpx;
+  padding-top: 24rpx;
+  border-top: 2rpx solid rgba(255, 255, 255, 0.1);
+  font-size: 21rpx;
+  color: rgba(255, 255, 255, 0.4);
+  letter-spacing: 1rpx;
+}
+
+/* ================= 记一场（数据管理主入口） ================= */
+.entry {
+  margin-top: 20rpx;
+  display: flex;
+  align-items: center;
+  background: #FFFFFF;
+  border-radius: 24rpx;
+  padding: 26rpx 26rpx;
+}
+
+.entry:active {
+  opacity: 0.85;
+}
+
+.entry-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.entry-t {
+  font-size: 30rpx;
+  font-weight: 700;
+  color: #14140F;
+  letter-spacing: 0.5rpx;
+}
+
+.entry-s {
+  margin-top: 6rpx;
+  font-size: 21rpx;
+  color: #9A9A91;
+}
+
+.entry-plus {
+  flex-shrink: 0;
+  margin-left: 16rpx;
+  width: 76rpx;
+  height: 76rpx;
+  border-radius: 50%;
+  background: #D9F26B;
+  color: #2A3306;
+  font-size: 40rpx;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.entry-alt {
+  margin-top: 14rpx;
+  text-align: center;
+  font-size: 21rpx;
+  color: #8B8B9C;
+}
+
+.entry-alt:active {
+  opacity: 0.7;
+}
+
+/* ================= 成就徽章 ================= */
+.badge-card {
+  padding: 28rpx 16rpx 22rpx;
+}
+
+.badge-card:active {
+  opacity: 0.85;
+}
+
+.bd-strip {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-around;
+}
+
+.bd-cell {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+}
+
+.bd-cell-name {
+  font-size: 20rpx;
+  font-weight: 600;
+  color: #14140F;
+  margin-top: 12rpx;
+  letter-spacing: 0.5rpx;
+}
+
+.bd-cell-name.dim {
+  font-weight: 400;
+  color: #B5B5C4;
+}
+
+.bd-empty {
+  font-size: 22rpx;
+  color: #A5A5B4;
+  line-height: 1.7;
+  padding: 10rpx 14rpx 6rpx;
+}
+
+.bd-sum {
+  display: flex;
+  align-items: baseline;
+  margin-top: 24rpx;
+  padding: 18rpx 12rpx 0;
+  border-top: 2rpx solid #F6F6FA;
+}
+
+.bd-sum-num {
+  font-size: 32rpx;
+  font-weight: 700;
+  color: #7C6CF0;
+  line-height: 1;
+}
+
+.bd-sum-total {
+  font-size: 21rpx;
+  color: #8B8B9C;
+  margin-left: 4rpx;
+}
+
+.bd-sum-next {
+  font-size: 21rpx;
+  color: #A5A5B4;
+  margin-left: 8rpx;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* ================= 菜单 ================= */
+.menulist {
+  padding: 4rpx 30rpx;
+}
+
+.menu {
+  display: flex;
+  align-items: center;
+  padding: 28rpx 0;
+  border-bottom: 2rpx solid #F1F1F6;
+}
+
+.menu-last {
+  border-bottom: none;
+}
+
+.menu:active {
+  opacity: 0.6;
+}
+
+.menu-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.menu-ico {
+  width: 36rpx;
+  height: 36rpx;
+  margin-right: 20rpx;
+}
+
+.menu-title {
+  font-size: 28rpx;
+  font-weight: 600;
+}
+
+.menu-danger {
+  color: #7C6CF0;
+}
+
+.menu-sub {
+  font-size: 21rpx;
+  color: #A5A5B4;
+  margin-top: 8rpx;
+  line-height: 1.5;
+}
+
+.menu-arrow {
+  font-size: 30rpx;
+  color: #C6C6D4;
+  margin-left: 16rpx;
+}
+
+/* ================= 说明 ================= */
+.help {
+  padding: 12rpx 30rpx;
+}
+
+.help-item {
+  display: flex;
+  padding: 26rpx 0;
+  border-bottom: 2rpx solid #F1F1F6;
+}
+
+.help-last {
+  border-bottom: none;
+}
+
+.help-num {
+  width: 56rpx;
+  font-size: 19rpx;
+  font-weight: 700;
+  color: #7C6CF0;
+  letter-spacing: 1rpx;
+  flex-shrink: 0;
+  padding-top: 6rpx;
+  font-family: "DIN Alternate", Arial, sans-serif;
+}
+
+.help-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.help-title {
+  font-size: 27rpx;
+  font-weight: 600;
+}
+
+.help-text {
+  font-size: 22rpx;
+  color: #8B8B9C;
+  line-height: 1.8;
+  margin-top: 8rpx;
+}
+
+/* ================= 页脚 ================= */
+.foot {
+  padding: 70rpx 0 40rpx;
+  text-align: center;
+}
+
+.foot-line {
+  width: 40rpx;
+  height: 4rpx;
+  background: #D5D5E0;
+  border-radius: 2rpx;
+  margin: 0 auto 24rpx;
+}
+
+.foot-beian {
+  margin-top: 16rpx;
+  font-size: 18rpx;
+  color: #C6C6D4;
+  letter-spacing: 0.5rpx;
+}
+
+/* ================= 数据管理 · 同步状态小字 ================= */
+/* 同步是全自动的，这里只留一行状态字：点了进账号页看详情 */
+.sync-state.sync-ok { color: #2F6E56; }
+.sync-state.sync-warn { color: #C2410C; }
+.sync-state.sync-gray { color: #8B8B9C; }
+
+/* 同步失败提示条：只有失败时才渲染，点整条 = 重试 */
+.sync-err {
+  display: flex;
+  align-items: center;
+  margin: 0 24rpx 16rpx;
+  padding: 16rpx 20rpx;
+  background: #FDF2EC;
+  border-radius: 14rpx;
+}
+.sync-err .se-main { flex: 1; min-width: 0; }
+.sync-err .se-t {
+  display: block;
+  font-size: 24rpx;
+  font-weight: 600;
+  color: #C2410C;
+}
+.sync-err .se-m {
+  display: block;
+  font-size: 22rpx;
+  color: #9A5B3C;
+  margin-top: 4rpx;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sync-err .se-go {
+  flex-shrink: 0;
+  margin-left: 16rpx;
+  font-size: 24rpx;
+  font-weight: 600;
+  color: #C2410C;
+  padding: 8rpx 20rpx;
+  border: 1rpx solid #EAB7A2;
+  border-radius: 999rpx;
+}
+
+/* 底部链接：隐私保护指引 / 复制诊断信息 */
+.about-links {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8rpx;
+  padding: 40rpx 0 4rpx;
+}
+
+.about-link {
+  font-size: 24rpx;
+  color: #8B8B9C;
+  padding: 10rpx 6rpx;
+}
+
+.about-link:active {
+  color: #7C6CF0;
+}
+
+.about-dot {
+  font-size: 24rpx;
+  color: #C9C9D6;
+}
+
+/* 有错误记录时挂个小柠檬绿数字，提醒「这里能拿到现场」 */
+.about-badge {
+  display: inline-block;
+  min-width: 26rpx;
+  height: 26rpx;
+  line-height: 26rpx;
+  padding: 0 6rpx;
+  margin-left: 6rpx;
+  border-radius: 13rpx;
+  background: #D9F26B;
+  color: #2A3306;
+  font-size: 18rpx;
+  font-weight: 700;
+  text-align: center;
+  vertical-align: 2rpx;
+}

@@ -1,0 +1,154 @@
+<view class="page">
+
+  <!-- ================= HERO ================= -->
+  <view class="hero" style="padding-top:{{navPad}}px">
+    <view class="hero-head">
+      <view class="hero-brand">超能跑</view>
+      <view class="hero-span" wx:if="{{spanText}}">{{spanText}}</view>
+    </view>
+
+    <block wx:if="{{hero}}">
+      <view class="pb-label">
+        <text class="pb-dot"></text>
+        {{hero.label}} · 个人最好
+      </view>
+      <view class="pb-time num">{{hero.timeText}}</view>
+      <view class="pb-meta">
+        <text class="pb-date num">{{hero.dateText}}</text>
+        <text class="pb-sep">/</text>
+        <text class="pb-race">{{hero.raceName}}</text>
+        <text class="pb-sep">/</text>
+        <text class="pb-pace num">{{hero.paceText}}/km</text>
+      </view>
+
+      <view class="sub-pb" wx:if="{{subPB}}">
+        <view class="sub-pb-left">
+          <view class="sub-pb-label">{{subPB.label}} 最好</view>
+          <view class="sub-pb-race">{{subPB.raceName}}</view>
+        </view>
+        <view class="sub-pb-right">
+          <view class="sub-pb-time num">{{subPB.timeText}}</view>
+          <view class="sub-pb-pace num">{{subPB.paceText}}/km</view>
+        </view>
+      </view>
+    </block>
+
+    <view class="hero-empty" wx:else>
+      <view class="hero-empty-title">还没有记录</view>
+      <view class="hero-empty-desc">添加第一场比赛，<br/>这里会自动算出你的个人最好成绩</view>
+    </view>
+  </view>
+
+  <!-- ================= 统计条 ================= -->
+  <view class="wrap">
+    <view class="stats-bar">
+      <view class="stat">
+        <view class="stat-num num">{{totals.count}}</view>
+        <view class="stat-label">完赛</view>
+      </view>
+      <view class="stat-line"></view>
+      <view class="stat">
+        <view class="stat-num num">{{totals.totalDistance}}</view>
+        <view class="stat-label">总公里</view>
+      </view>
+      <view class="stat-line"></view>
+      <view class="stat">
+        <view class="stat-num num">{{totals.cities}}</view>
+        <view class="stat-label">座城市</view>
+      </view>
+    </view>
+
+    <!-- ================= 年度分布 ================= -->
+    <block wx:if="{{yearBars.length}}">
+      <view class="section">
+        <view class="section-title">年度场次</view>
+        <view class="section-more" bindtap="goStats">全部数据 ›</view>
+      </view>
+      <view class="card yearcard">
+        <view class="bars">
+          <view class="bar-col" wx:for="{{yearBars}}" wx:key="fullYear">
+            <view class="bar-num num {{item.active ? 'bar-num-on' : ''}}">{{item.count}}</view>
+            <view class="bar-track">
+              <view class="bar-fill {{item.active ? 'bar-on' : ''}}" style="height:{{item.barPct}}%"></view>
+            </view>
+            <view class="bar-year num {{item.active ? 'bar-year-on' : ''}}">{{item.year}}</view>
+          </view>
+        </view>
+      </view>
+    </block>
+
+    <!-- ================= 最近战绩 ================= -->
+    <view class="section">
+      <view class="section-title">最近战绩</view>
+      <view class="section-more" bindtap="goRecords">全部 {{totals.count}} 场 ›</view>
+    </view>
+
+    <view class="card listcard" wx:if="{{recent.length}}">
+      <view
+        class="rec {{index === recent.length - 1 ? 'rec-last' : ''}}"
+        wx:for="{{recent}}"
+        wx:key="id"
+        data-id="{{item.id}}"
+        bindtap="goDetail"
+      >
+        <view class="rec-date">
+          <view class="rec-md num">{{item._dateInfo.md}}</view>
+          <view class="rec-year num">{{item._dateInfo.y}}</view>
+        </view>
+        <view class="rec-main">
+          <view class="rec-name-row">
+            <text class="rec-name ellipsis">{{item.raceName}}</text>
+            <text class="rec-badge" wx:if="{{item._isCurrentPB}}">PB</text>
+            <text class="rec-badge rec-badge-old" wx:elif="{{item._pbLabel === 'PB'}}">破</text>
+          </view>
+          <view class="rec-sub ellipsis">{{item.city}} · {{item._typeLabel}} · {{item._gainText}}</view>
+        </view>
+        <view class="rec-right">
+          <view class="rec-time num">{{item._timeText}}</view>
+          <view class="rec-pace num">{{item._paceText}}/km</view>
+        </view>
+      </view>
+    </view>
+
+    <view class="empty" wx:else>
+      <view class="empty-icon">🏃</view>
+      <view class="empty-title">从 2015 到 2026，先记下第一场</view>
+      <view class="empty-desc">选一场比赛，路书自动填好</view>
+    </view>
+
+    <!-- ================= PB 时刻 ================= -->
+    <block wx:if="{{pbPreview.length}}">
+      <view class="section">
+        <view class="section-title">PB 时刻</view>
+        <view class="section-more">每一次突破</view>
+      </view>
+      <view class="card tl">
+        <view class="tl-item" wx:for="{{pbPreview}}" wx:key="date">
+          <view class="tl-rail">
+            <view class="tl-dot {{index === 0 ? 'tl-dot-on' : ''}}"></view>
+            <view class="tl-line" wx:if="{{index !== pbPreview.length - 1}}"></view>
+          </view>
+          <view class="tl-body">
+            <view class="tl-top">
+              <text class="tl-date num">{{item.date}}</text>
+              <text class="tl-tag">{{item.typeLabel}}</text>
+            </view>
+            <view class="tl-mid">
+              <text class="tl-name ellipsis">{{item.raceName}}</text>
+              <text class="tl-time num {{index === 0 ? 'tl-time-on' : ''}}">{{item.timeText}}</text>
+            </view>
+            <view class="tl-imp">较上一场 {{item.improveText}}</view>
+          </view>
+        </view>
+      </view>
+    </block>
+
+    <view class="bottom-tip">数据保存在本机 · 可在「我的」里导出备份</view>
+  </view>
+
+  <!-- 悬浮添加按钮 -->
+  <view class="fab" bindtap="goAdd">
+    <view class="fab-plus">+</view>
+  </view>
+
+</view>

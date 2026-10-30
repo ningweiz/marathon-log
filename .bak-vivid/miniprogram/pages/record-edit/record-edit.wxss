@@ -1,0 +1,514 @@
+.edit-page {
+  min-height: 100vh;
+  padding: 24rpx 32rpx calc(200rpx + env(safe-area-inset-bottom));
+}
+
+/* ================= 通用面板 ================= */
+.sheet {
+  background: #FFFFFF;
+  border-radius: 24rpx;
+  padding: 4rpx 28rpx;
+  margin-bottom: 20rpx;
+}
+
+.sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 26rpx 0 6rpx;
+}
+
+.sheet-title {
+  font-size: 21rpx;
+  letter-spacing: 3rpx;
+  color: #8B87A8;
+  font-weight: 600;
+}
+
+.sheet-action {
+  font-size: 22rpx;
+  color: #FF2E63;
+}
+
+/* ================= 表单行 ================= */
+.field {
+  display: flex;
+  align-items: center;
+  min-height: 100rpx;
+  border-bottom: 2rpx solid #F5EFFB;
+}
+
+.field-last {
+  border-bottom: none;
+}
+
+.field-col {
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 26rpx 0;
+}
+
+.field-label {
+  width: 168rpx;
+  font-size: 27rpx;
+  color: #45415F;
+  flex-shrink: 0;
+}
+
+.field-col .field-label {
+  width: auto;
+  margin-bottom: 18rpx;
+  font-size: 24rpx;
+  color: #8B87A8;
+}
+
+.field-input {
+  flex: 1;
+  font-size: 28rpx;
+  text-align: right;
+  color: #12102A;
+}
+
+.field-value {
+  flex: 1;
+  font-size: 28rpx;
+  text-align: right;
+  color: #12102A;
+}
+
+.field-arrow {
+  font-size: 30rpx;
+  color: #C9C5D8;
+  margin-left: 10rpx;
+}
+
+.ph {
+  color: #C4C0D4;
+  font-size: 26rpx;
+}
+
+/* ================= 路书卡 ================= */
+.route-card {
+  padding: 10rpx 0 26rpx;
+}
+
+.route-title-wrap {
+  display: flex;
+  align-items: center;
+}
+
+.route-name {
+  font-size: 36rpx;
+  font-weight: 700;
+  letter-spacing: -0.5rpx;
+}
+
+.route-change {
+  font-size: 21rpx;
+  color: #FF2E63;
+  margin-left: 16rpx;
+  padding: 4rpx 12rpx;
+  background: #FFE8F0;
+  border-radius: 6rpx;
+}
+
+.route-meta {
+  font-size: 21rpx;
+  color: #9A96B4;
+  margin-top: 10rpx;
+}
+
+.route-body {
+  display: flex;
+  margin-top: 26rpx;
+  background: #FDFAFF;
+  border-radius: 16rpx;
+  padding: 26rpx 22rpx;
+}
+
+.route-rail {
+  width: 30rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex-shrink: 0;
+  padding: 6rpx 0;
+}
+
+.r-dot {
+  width: 14rpx;
+  height: 14rpx;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.r-dot-start {
+  background: #FF2E63;
+  box-shadow: 0 0 0 6rpx rgba(255, 46, 99, 0.12);
+}
+
+.r-dot-end {
+  background: #7B2EFF;
+  box-shadow: 0 0 0 5rpx rgba(123, 46, 255, 0.14);
+}
+
+.r-line {
+  flex: 1;
+  width: 2rpx;
+  min-height: 36rpx;
+  margin: 8rpx 0;
+  background: repeating-linear-gradient(
+    180deg,
+    #D8D3E4 0,
+    #D8D3E4 7rpx,
+    transparent 7rpx,
+    transparent 14rpx
+  );
+}
+
+.route-stops {
+  flex: 1;
+  min-width: 0;
+}
+
+.r-stop {
+  display: flex;
+  align-items: baseline;
+}
+
+.r-stop + .r-stop {
+  margin-top: 30rpx;
+}
+
+.r-stop-tag {
+  font-size: 19rpx;
+  color: #A9A5C0;
+  width: 64rpx;
+  flex-shrink: 0;
+}
+
+.r-stop-name {
+  font-size: 26rpx;
+  font-weight: 600;
+  color: #12102A;
+  flex: 1;
+  min-width: 0;
+}
+
+.route-diff {
+  display: flex;
+  align-items: center;
+  margin-top: 22rpx;
+}
+
+.rd-label {
+  font-size: 21rpx;
+  color: #9A96B4;
+  margin-right: 16rpx;
+}
+
+.rd-dots {
+  display: flex;
+}
+
+.rd-dot {
+  width: 30rpx;
+  height: 8rpx;
+  border-radius: 4rpx;
+  background: #EFE9F7;
+  margin-right: 6rpx;
+}
+
+.rd-on {
+  background: linear-gradient(135deg, #FF2E63 0%, #FF7A00 100%);
+  box-shadow: 0 0 12rpx rgba(255, 46, 99, 0.45);
+}
+
+.route-feature {
+  font-size: 22rpx;
+  color: #6E6A8A;
+  line-height: 1.75;
+  margin-top: 22rpx;
+  padding: 20rpx;
+  background: #FDFAFF;
+  border-radius: 14rpx;
+}
+
+.pick-hint {
+  font-size: 21rpx;
+  color: #FF2E63;
+  padding: 20rpx 0 24rpx;
+  line-height: 1.6;
+}
+
+/* ================= 项目类型 ================= */
+.type-chips {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.tchip {
+  font-size: 24rpx;
+  padding: 13rpx 26rpx;
+  border-radius: 10rpx;
+  background: #FAF6FE;
+  color: #6E6A8A;
+  margin-right: 12rpx;
+  margin-bottom: 12rpx;
+}
+
+.tchip-on {
+  background: linear-gradient(135deg, #FF2E63 0%, #FF7A00 100%);
+  color: #FFFFFF;
+  font-weight: 700;
+  box-shadow: 0 6rpx 18rpx rgba(255, 46, 99, 0.30);
+}
+
+/* ================= 成绩卡 ================= */
+.time-card {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(150deg, #2A1263 0%, #6B1B6E 42%, #C41E56 74%, #FF6A00 100%);
+  border-radius: 24rpx;
+  padding: 38rpx 34rpx 32rpx;
+  margin-bottom: 20rpx;
+  box-shadow: 0 12rpx 34rpx rgba(120, 20, 90, 0.26);
+}
+
+.time-card::before {
+  content: "";
+  position: absolute;
+  right: -140rpx;
+  top: -150rpx;
+  width: 420rpx;
+  height: 420rpx;
+  background: radial-gradient(circle, rgba(0, 224, 198, 0.42) 0%, rgba(0, 224, 198, 0) 68%);
+  pointer-events: none;
+}
+
+.time-card > view {
+  position: relative;
+  z-index: 2;
+}
+
+.time-card-label {
+  font-size: 21rpx;
+  color: rgba(255, 255, 255, 0.45);
+  letter-spacing: 2rpx;
+}
+
+.time-value {
+  font-size: 96rpx;
+  font-weight: 700;
+  color: #FFFFFF;
+  letter-spacing: -4rpx;
+  line-height: 1.25;
+  margin-top: 14rpx;
+  margin-left: -4rpx;
+}
+
+.time-tap {
+  font-size: 19rpx;
+  color: rgba(255, 255, 255, 0.28);
+  margin-top: 2rpx;
+}
+
+.time-metrics {
+  display: flex;
+  align-items: center;
+  margin-top: 32rpx;
+  padding-top: 26rpx;
+  border-top: 2rpx solid rgba(255, 255, 255, 0.1);
+}
+
+.tm {
+  flex: 1;
+}
+
+.tm-num {
+  font-size: 32rpx;
+  font-weight: 700;
+  color: #FFFFFF;
+}
+
+.tm-label {
+  font-size: 19rpx;
+  color: rgba(255, 255, 255, 0.35);
+  margin-top: 8rpx;
+}
+
+.tm-line {
+  width: 2rpx;
+  height: 50rpx;
+  background: rgba(255, 255, 255, 0.12);
+  margin: 0 24rpx;
+}
+
+/* ================= 更多信息 ================= */
+.more-toggle {
+  background: #FFFFFF;
+  border-radius: 24rpx;
+  padding: 30rpx 28rpx;
+  display: flex;
+  align-items: center;
+  margin-bottom: 20rpx;
+}
+
+.mt-text {
+  font-size: 27rpx;
+  font-weight: 600;
+}
+
+.mt-sub {
+  flex: 1;
+  font-size: 20rpx;
+  color: #B9B5CB;
+  margin-left: 16rpx;
+}
+
+.mt-arrow {
+  font-size: 26rpx;
+  color: #B9B5CB;
+  transition: transform 0.2s;
+}
+
+.mt-arrow-up {
+  transform: rotate(180deg);
+}
+
+.rank-row {
+  display: flex;
+  width: 100%;
+}
+
+.rank-input {
+  flex: 1;
+  background: #FCF8FF;
+  border-radius: 10rpx;
+  padding: 18rpx 12rpx;
+  font-size: 25rpx;
+  text-align: center;
+  margin-right: 12rpx;
+}
+
+.rank-input:last-child {
+  margin-right: 0;
+}
+
+.wchips {
+  display: flex;
+  flex-wrap: wrap;
+  width: 100%;
+}
+
+.wchip {
+  font-size: 24rpx;
+  padding: 12rpx 26rpx;
+  border-radius: 8rpx;
+  background: #FAF6FE;
+  color: #6E6A8A;
+  margin-right: 12rpx;
+  margin-bottom: 12rpx;
+}
+
+.wchip-on {
+  background: linear-gradient(135deg, #7B2EFF 0%, #FF2E63 100%);
+  color: #FFFFFF;
+  box-shadow: 0 6rpx 18rpx rgba(123, 46, 255, 0.30);
+}
+
+.temp-input {
+  width: 100%;
+  background: #FCF8FF;
+  border-radius: 10rpx;
+  padding: 18rpx 20rpx;
+  font-size: 26rpx;
+  margin-top: 6rpx;
+}
+
+.feel-row {
+  display: flex;
+  width: 100%;
+  align-items: flex-end;
+}
+
+.feel {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-right: 8rpx;
+  padding-bottom: 4rpx;
+}
+
+.feel-bar {
+  width: 100%;
+  background: #EFE9F7;
+  border-radius: 6rpx;
+  margin-bottom: 12rpx;
+}
+
+.feel-on .feel-bar {
+  background: #FF2E63;
+}
+
+.feel-label {
+  font-size: 19rpx;
+  color: #A9A5C0;
+}
+
+.feel-on .feel-label {
+  color: #12102A;
+  font-weight: 600;
+}
+
+.note-input {
+  width: 100%;
+  min-height: 150rpx;
+  font-size: 26rpx;
+  line-height: 1.7;
+  background: #FDFAFF;
+  border-radius: 12rpx;
+  padding: 22rpx;
+  color: #12102A;
+}
+
+.edit-tip {
+  text-align: center;
+  font-size: 19rpx;
+  color: #B9B5CB;
+  padding: 8rpx 20rpx 20rpx;
+  line-height: 1.6;
+}
+
+/* ================= 底部保存 ================= */
+.footer {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 16rpx 32rpx calc(16rpx + env(safe-area-inset-bottom));
+  background: rgba(250, 246, 254, 0.96);
+  backdrop-filter: blur(20rpx);
+  border-top: 2rpx solid #EDE7F5;
+  z-index: 100;
+}
+
+.save-btn {
+  height: 92rpx;
+  line-height: 92rpx;
+  border-radius: 46rpx;
+  background: #FF2E63;
+  color: #FFFFFF;
+  font-size: 30rpx;
+  font-weight: 700;
+  border: none;
+}
+
+.save-btn::after {
+  border: none;
+}
+
+.save-btn:active {
+  opacity: 0.85;
+}

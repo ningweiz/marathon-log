@@ -1,0 +1,58 @@
+<view class="page">
+  <view class="wrap">
+
+    <view class="tcard">
+      <view class="tlabel">赛事名称</view>
+      <view class="trow">
+        <input
+          class="tinput trow-input"
+          value="{{name}}"
+          placeholder="例：2026 上海马拉松"
+          placeholder-class="tph"
+          maxlength="30"
+          bindinput="onName"
+        />
+        <view class="tlib-btn" bindtap="onPickRace">赛事库选</view>
+      </view>
+      <view class="tlib-hint" wx:if="{{fromLib}}">已从赛事库带入名称，日期按惯例月份估的，记得校准</view>
+
+      <view class="tlabel">比赛日期</view>
+      <picker mode="date" value="{{date}}" start="{{minDate}}" end="{{maxDate}}" bindchange="onDate">
+        <view class="tpick {{date ? '' : 'tpick-empty'}}">
+          <text class="num">{{date ? dateText : '选一个日期'}}</text>
+          <text class="tpick-arrow">›</text>
+        </view>
+      </picker>
+
+      <view class="tlabel">项目</view>
+      <view class="tchips">
+        <view
+          class="tchip {{type === item.key ? 'on' : ''}}"
+          wx:for="{{types}}"
+          wx:key="key"
+          data-key="{{item.key}}"
+          bindtap="onType"
+        >{{item.label}}</view>
+      </view>
+
+      <!-- 订阅消息模板没配好之前，整块不出现：半成品开关比没有更伤信任 -->
+      <block wx:if="{{remindTmplOk}}">
+        <view class="tlabel">赛前提醒</view>
+        <view class="tremind" bindtap="onRemind">
+          <view class="tremind-main">
+            <view class="tremind-t">{{remind ? '已开赛前提醒' : '开赛前提醒我'}}</view>
+            <view class="tremind-d">开赛前一周推一条微信服务通知</view>
+          </view>
+          <view class="tswitch {{remind ? 'on' : ''}}"><view class="tswitch-dot"></view></view>
+        </view>
+      </block>
+    </view>
+
+    <view class="tsave" bindtap="onSave">保存</view>
+    <view class="tdel" wx:if="{{hasOld}}" bindtap="onDelete">删除目标赛事</view>
+
+    <view class="tnote">
+      倒计时按自然日算。赛后回到主页，点「记这场成绩」，赛事名和日期会自动带出来。
+    </view>
+  </view>
+</view>

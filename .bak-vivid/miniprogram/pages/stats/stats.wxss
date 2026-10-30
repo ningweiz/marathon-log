@@ -1,0 +1,326 @@
+.stats-page {
+  padding-top: 24rpx;
+}
+
+/* ================= 四宫格 ================= */
+.quad {
+  display: flex;
+  flex-wrap: wrap;
+  background: #FFFFFF;
+  border-radius: 24rpx;
+  padding: 10rpx 0;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 6rpx 24rpx rgba(80, 20, 120, 0.07);
+}
+
+.quad::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 8rpx;
+  background: var(--grad-3);
+}
+
+.qitem {
+  width: 50%;
+  padding: 26rpx 32rpx;
+}
+
+.qitem:nth-child(odd) {
+  border-right: 2rpx solid #FAF6FE;
+}
+
+.qitem:nth-child(1),
+.qitem:nth-child(2) {
+  border-bottom: 2rpx solid #FAF6FE;
+}
+
+.qlabel {
+  font-size: 20rpx;
+  color: #A9A5C0;
+  letter-spacing: 1rpx;
+}
+
+.qval {
+  font-size: 44rpx;
+  font-weight: 700;
+  margin-top: 10rpx;
+  letter-spacing: -1.5rpx;
+  line-height: 1.1;
+}
+
+.qunit {
+  font-size: 21rpx;
+  font-weight: 500;
+  color: #A9A5C0;
+  margin-left: 6rpx;
+  letter-spacing: 0;
+}
+
+/* ================= 年度柱状 ================= */
+.yearcard {
+  padding: 30rpx 20rpx 24rpx;
+}
+
+.bars {
+  display: flex;
+  align-items: flex-end;
+  height: 220rpx;
+}
+
+.bar-col {
+  flex: 1;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.bar-num {
+  font-size: 19rpx;
+  color: #B9B5CB;
+  margin-bottom: 8rpx;
+}
+
+.bar-track {
+  flex: 1;
+  width: 26rpx;
+  background: #FAF6FE;
+  border-radius: 8rpx;
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+}
+
+.bar-fill {
+  width: 100%;
+  background: linear-gradient(180deg, #FF7A00 0%, #FF2E63 100%);
+  border-radius: 8rpx;
+  min-height: 8rpx;
+  box-shadow: 0 0 12rpx rgba(255, 46, 99, 0.35);
+}
+
+.bar-year {
+  font-size: 19rpx;
+  color: #B9B5CB;
+  margin-top: 12rpx;
+}
+
+/* ================= 曲线 ================= */
+.legend {
+  display: flex;
+  align-items: center;
+}
+
+.lg {
+  display: flex;
+  align-items: center;
+  margin-left: 18rpx;
+  font-size: 19rpx;
+  color: #8B87A8;
+}
+
+.lg-dot {
+  width: 18rpx;
+  border-radius: 2rpx;
+  margin-right: 6rpx;
+}
+
+.lg-pb {
+  height: 5rpx;
+  background: linear-gradient(90deg, #7B2EFF 0%, #FF2E63 50%, #FF7A00 100%);
+}
+
+.lg-all {
+  height: 4rpx;
+  background: #DAD5E6;
+}
+
+.chart-card {
+  padding: 16rpx 12rpx 10rpx;
+}
+
+.chart-card {
+  box-shadow: 0 6rpx 24rpx rgba(80, 20, 120, 0.07);
+}
+
+.trend-canvas {
+  width: 100%;
+  height: 380rpx;
+  display: block;
+}
+
+.chart-empty {
+  padding: 90rpx 20rpx;
+  text-align: center;
+  font-size: 22rpx;
+  color: #B9B5CB;
+}
+
+/* ================= 时间轴 ================= */
+.tl {
+  padding: 32rpx 30rpx 8rpx;
+}
+
+.tl-item {
+  display: flex;
+}
+
+.tl-item:active {
+  opacity: 0.6;
+}
+
+.tl-rail {
+  width: 36rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.tl-dot {
+  width: 14rpx;
+  height: 14rpx;
+  border-radius: 50%;
+  background: #FFFFFF;
+  border: 3rpx solid #D8D3E4;
+  margin-top: 10rpx;
+  flex-shrink: 0;
+}
+
+.tl-dot-on {
+  border-color: #FF2E63;
+  background: linear-gradient(135deg, #FF2E63 0%, #FF7A00 100%);
+  box-shadow: 0 0 0 6rpx rgba(255, 46, 99, 0.16), 0 0 18rpx rgba(255, 46, 99, 0.55);
+}
+
+.tl-line {
+  flex: 1;
+  width: 2rpx;
+  background: #F2ECF8;
+  margin-top: 6rpx;
+}
+
+.tl-body {
+  flex: 1;
+  min-width: 0;
+  padding-bottom: 34rpx;
+  padding-left: 6rpx;
+}
+
+.tl-top {
+  display: flex;
+  align-items: center;
+}
+
+.tl-date {
+  font-size: 21rpx;
+  color: #A9A5C0;
+  letter-spacing: 0.5rpx;
+}
+
+.tl-tag {
+  font-size: 17rpx;
+  color: #12102A;
+  background: #F4EEFA;
+  border-radius: 5rpx;
+  padding: 2rpx 8rpx;
+  margin-left: 12rpx;
+  line-height: 1.5;
+}
+
+.tl-mid {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-top: 8rpx;
+}
+
+.tl-name {
+  font-size: 28rpx;
+  font-weight: 600;
+  flex: 1;
+  margin-right: 16rpx;
+}
+
+.tl-time {
+  font-size: 32rpx;
+  font-weight: 700;
+  letter-spacing: -0.5rpx;
+  flex-shrink: 0;
+}
+
+.tl-time-on {
+  color: #FF2E63;
+}
+
+.tl-imp {
+  font-size: 20rpx;
+  color: #9A96B4;
+  margin-top: 6rpx;
+}
+
+/* ================= 城市 / 项目分布 ================= */
+.citycard,
+.typecard {
+  padding: 24rpx 30rpx;
+}
+
+.city-row,
+.type-row {
+  display: flex;
+  align-items: center;
+  padding: 12rpx 0;
+}
+
+.city-name,
+.type-name {
+  font-size: 24rpx;
+  width: 132rpx;
+  flex-shrink: 0;
+  color: #45415F;
+}
+
+.city-track,
+.type-track {
+  flex: 1;
+  height: 14rpx;
+  background: #FAF6FE;
+  border-radius: 7rpx;
+  margin: 0 16rpx;
+  overflow: hidden;
+}
+
+.city-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #7B2EFF 0%, #FF2E63 100%);
+  border-radius: 7rpx;
+}
+
+.type-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #FF2E63 0%, #FF7A00 100%);
+  border-radius: 7rpx;
+}
+
+.city-count,
+.type-count {
+  font-size: 22rpx;
+  color: #8B87A8;
+  width: 46rpx;
+  text-align: right;
+  flex-shrink: 0;
+}
+
+/* ================= 其他 ================= */
+.bottom-tip {
+  text-align: center;
+  font-size: 20rpx;
+  color: #B9B5CB;
+  padding: 48rpx 0 24rpx;
+  letter-spacing: 1rpx;
+}

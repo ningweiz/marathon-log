@@ -1,0 +1,188 @@
+<view class="import-page">
+
+  <view class="lead">
+    <view class="lead-title">一次把历史成绩搬进来</view>
+    <view class="lead-sub">整段粘贴，边贴边认，一行一条。哪行没认出来，点一下就地改。</view>
+  </view>
+
+  <!-- ① 贴入成绩（边贴边解析） -->
+  <view class="card">
+    <view class="card-head">
+      <view class="ch">
+        <view class="ico ico-doc ch-ico"></view>
+        <text class="card-title">贴入成绩</text>
+      </view>
+      <text class="card-action" bindtap="onFillSample">填入示例</text>
+    </view>
+
+    <textarea
+      class="raw"
+      value="{{raw}}"
+      bindinput="onInput"
+      placeholder="2023-11-05  北京马拉松  3:28:45&#10;2024-03-24  无锡马拉松  2:53:55  全马&#10;2025-07-13  崇礼168越野赛  50km  8:12:30"
+      placeholder-class="ph"
+      maxlength="-1"
+      auto-height
+    ></textarea>
+
+    <view class="file-name" wx:if="{{fileName}}">已读入文件：{{fileName}}</view>
+
+    <view class="ops">
+      <view class="op" bindtap="onPaste">从剪贴板粘贴</view>
+      <view class="op" bindtap="onChooseFile">选聊天里的文件</view>
+      <view class="op {{ocrReady ? '' : 'op-ghost'}}" bindtap="onPickImages">选图识别</view>
+      <view class="op op-ghost" bindtap="onClear" wx:if="{{raw}}">清空</view>
+    </view>
+
+    <view class="ocr-busy" wx:if="{{ocrBusy}}">{{ocrProgress}}</view>
+
+    <!-- 实时解析结果 -->
+    <view class="live" wx:if="{{raw && parsed && stats}}">
+      <text class="live-ok">可导入 {{stats.ok}}</text>
+      <text class="live-bad" wx:if="{{stats.bad}}"> · 没认出 {{stats.bad}}</text>
+      <text class="live-dup" wx:if="{{stats.dup}}"> · 重复 {{stats.dup}}</text>
+      <text class="live-hint" wx:if="{{items.length}}">点任意一行可修改</text>
+    </view>
+  </view>
+
+  <!-- ② 格式帮助（默认收起，不打扰输入） -->
+  <view class="card">
+    <view class="card-head" bindtap="toggleHelp">
+      <view class="ch">
+        <view class="ico ico-award ch-ico"></view>
+        <text class="card-title">格式帮助 · 证书 / 田协成绩怎么弄</text>
+      </view>
+      <text class="card-action">{{helpOpen ? '收起' : '展开'}}</text>
+    </view>
+
+    <view class="guide" wx:if="{{helpOpen}}">
+      <view class="help-sec">证书截图怎么进来</view>
+      <view class="step">
+        <text class="step-n">1</text>
+        <view class="step-tx">
+          <text class="step-t">竖排证书也能认</text>
+          <text class="step-d">微信里长按证书截图 → 提取文字 → 复制，点上面「从剪贴板粘贴」。证书是「赛事名 → 参赛号 → 日期 → 成绩」一竖列，会自动认出赛事、日期、项目、净成绩、参赛号和名次。</text>
+        </view>
+      </view>
+      <view class="step">
+        <text class="step-n">2</text>
+        <view class="step-tx">
+          <text class="step-t">想连「提取文字」都省掉</text>
+          <text class="step-d">开通云开发并部署 cloudfunctions/ocr，上面「选图识别」一次选 9 张直接出文字。步骤见 README「成绩截图识别」，腾讯云 OCR 每月 1000 次免费。</text>
+        </view>
+      </view>
+      <view class="guide-demo" bindtap="onFillCertSample">填入一张证书的示例试试 ›</view>
+
+      <view class="help-sec">能认出来的写法</view>
+      <view class="rule-row">
+        <text class="rule-k">日期</text>
+        <text class="rule-v">2013-11-08 · 2013/11/8 · 2013年11月8日 · 20131108</text>
+      </view>
+      <view class="rule-row">
+        <text class="rule-k">成绩</text>
+        <text class="rule-v">3:28:45 · 3：28：45 · 3时28分45秒 · 3h28m45s</text>
+      </view>
+      <view class="rule-row">
+        <text class="rule-k">项目</text>
+        <text class="rule-v">全马 / 半马 / 越野 / 超马 / 10公里；不写就按距离或全马算</text>
+      </view>
+      <view class="rule-row">
+        <text class="rule-k">距离</text>
+        <text class="rule-v">42.195 · 50km · 100 公里（越野建议写上）</text>
+      </view>
+      <view class="rule-row">
+        <text class="rule-k">上限</text>
+        <text class="rule-v">全马 6:00:00、半马 3:00:00 以内才导入，超出的会标红跳过</text>
+      </view>
+      <view class="rule-tip">分隔符用空格、逗号、制表符都行；Excel 里的表格整列复制过来也能认。枪声、净成绩两列都有时，取净成绩。证书那种竖排的「标签：值」也能认，直接整段贴。</view>
+
+      <view class="help-sec">从中国田协 / 中国马拉松导成绩</view>
+      <view class="step">
+        <text class="step-n">1</text>
+        <view class="step-tx">
+          <text class="step-t">拿到成绩原文</text>
+          <text class="step-d">三处都行：① 每场比赛的官方成绩公示页 / 成绩证书；② 中国马拉松官网 runchina.org.cn 登录后「我的成绩」；③ 微信「中国马拉松」公众号或小程序里的成绩查询。</text>
+        </view>
+      </view>
+      <view class="step">
+        <text class="step-n">2</text>
+        <view class="step-tx">
+          <text class="step-t">复制后粘到上面</text>
+          <text class="step-d">长按选中成绩表格复制，点「从剪贴板粘贴」。一格一行地复制过来也能认，会自动把碎片拼回去。</text>
+        </view>
+      </view>
+      <view class="guide-note">
+        为什么不直接连田协账号自动抓：田协平台要实名登录 + 短信验证，还有风控，小程序里代登录既不合规也保不住你的账号安全。所以走「复制 → 粘贴」这条路。
+      </view>
+      <view class="guide-demo" bindtap="onFillTjSample">填入一段田协格式的示例试试 ›</view>
+    </view>
+  </view>
+
+  <!-- ③ 核对（每行可就地修改） -->
+  <block wx:if="{{parsed}}">
+    <view class="card" wx:if="{{items.length}}">
+      <view class="card-head">
+        <text class="card-title">核对一遍</text>
+        <text class="stat">共 {{stats.total}} 行 · 可导入 {{stats.ok}} · 跳过 {{stats.bad + stats.dup}}</text>
+      </view>
+
+      <block wx:for="{{items}}" wx:key="key">
+        <view class="item {{editingKey === item.key ? 'item-editing' : ''}}" data-key="{{item.key}}" bindtap="onItemTap">
+          <view class="it-main">
+            <view class="it-top">
+              <text class="it-date num">{{item.date || '日期?'}}</text>
+              <text class="it-type">{{item.typeLabel}}</text>
+            </view>
+            <view class="it-name">{{item.raceName || '赛事未识别'}}</view>
+            <view class="it-extra" wx:if="{{item.bib || item.rankOverall}}">
+              <text wx:if="{{item.bib}}">参赛号 {{item.bib}}</text>
+              <text wx:if="{{item.bib && item.rankOverall}}"> · </text>
+              <text wx:if="{{item.rankOverall}}">总名次 {{item.rankOverall}}</text>
+            </view>
+          </view>
+          <view class="it-right">
+            <text class="it-time num">{{item.timeText}}</text>
+            <text class="it-status it-{{item.status}}">{{item.statusText}}</text>
+          </view>
+        </view>
+
+        <!-- 就地修改面板 -->
+        <view class="ep" wx:if="{{editingKey === item.key}}" catchtap="noop">
+          <picker mode="date" value="{{item.date || '2020-01-01'}}" start="1949-01-01" data-key="{{item.key}}" bindchange="onEditDate">
+            <view class="ep-row">
+              <text class="ep-k">日期</text>
+              <text class="ep-v num {{item.date ? '' : 'ep-miss'}}">{{item.date || '选一个日期'}}</text>
+              <text class="ep-arrow">›</text>
+            </view>
+          </picker>
+          <view class="ep-row">
+            <text class="ep-k">赛事</text>
+            <input class="ep-input" value="{{item.raceName}}" data-key="{{item.key}}" bindinput="onEditName" placeholder="赛事名称" placeholder-class="ph" />
+          </view>
+          <view class="ep-row">
+            <text class="ep-k">成绩</text>
+            <input class="ep-input num" value="{{item.timeText}}" data-key="{{item.key}}" bindinput="onEditTime" bindblur="onEditTimeDone" bindconfirm="onEditTimeDone" placeholder="3:28:45 或 32845" placeholder-class="ph" />
+          </view>
+          <view class="ep-ops">
+            <text class="ep-del" data-key="{{item.key}}" catchtap="onEditDelete">删除这行</text>
+            <text class="ep-done" data-key="{{item.key}}" catchtap="onItemTap">收起</text>
+          </view>
+        </view>
+      </block>
+    </view>
+
+    <view class="empty" wx:else>
+      <view class="empty-icon">📄</view>
+      <view class="empty-title">这一批没认出成绩</view>
+      <view class="empty-desc">检查一下是不是每行都有日期和成绩，<br/>或者点「填入示例」看看格式。</view>
+      <view class="empty-btn" bindtap="onFillSample">看示例格式</view>
+    </view>
+  </block>
+
+  <view class="bottom-tip">导入后会自动同步到云端；没配云开发时只存在这台手机上，记得定期「我的 → 导出备份」</view>
+
+  <view class="footer" wx:if="{{parsed && stats.ok > 0}}">
+    <view class="save-btn" bindtap="onImport">导入 {{stats.ok}} 条记录</view>
+  </view>
+
+</view>

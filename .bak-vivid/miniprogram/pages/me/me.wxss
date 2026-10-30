@@ -1,0 +1,215 @@
+.me-page {
+  padding-top: 24rpx;
+}
+
+/* ================= 头部卡 ================= */
+.head-card {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(152deg, #2A1263 0%, #6B1B6E 40%, #C41E56 72%, #FF6A00 100%);
+  box-shadow: 0 14rpx 40rpx rgba(120, 20, 90, 0.28);
+  border-radius: 28rpx;
+  padding: 36rpx 34rpx 34rpx;
+}
+
+.head-card::before {
+  content: "";
+  position: absolute;
+  right: -170rpx;
+  top: -170rpx;
+  width: 480rpx;
+  height: 480rpx;
+  background: radial-gradient(circle, rgba(0, 224, 198, 0.45) 0%, rgba(0, 224, 198, 0) 68%);
+  pointer-events: none;
+}
+
+.head-card > view {
+  position: relative;
+  z-index: 2;
+}
+
+.head-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.head-brand {
+  font-size: 26rpx;
+  font-weight: 700;
+  letter-spacing: 4rpx;
+  color: #FFFFFF;
+}
+
+.head-ver {
+  font-size: 19rpx;
+  color: rgba(255, 255, 255, 0.3);
+  letter-spacing: 1rpx;
+}
+
+.head-nums {
+  display: flex;
+  align-items: center;
+  margin-top: 36rpx;
+}
+
+.hn {
+  flex: 1;
+}
+
+.hn-val {
+  font-size: 48rpx;
+  font-weight: 700;
+  color: #FFFFFF;
+  letter-spacing: -1.5rpx;
+  line-height: 1.1;
+}
+
+.hn-label {
+  font-size: 19rpx;
+  color: rgba(255, 255, 255, 0.38);
+  margin-top: 8rpx;
+}
+
+.hn-line {
+  width: 2rpx;
+  height: 46rpx;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.head-desc {
+  margin-top: 28rpx;
+  padding-top: 24rpx;
+  border-top: 2rpx solid rgba(255, 255, 255, 0.1);
+  font-size: 21rpx;
+  color: rgba(255, 255, 255, 0.4);
+  letter-spacing: 1rpx;
+}
+
+/* ================= 添加按钮 ================= */
+.add-btn {
+  margin-top: 20rpx;
+  height: 92rpx;
+  line-height: 92rpx;
+  text-align: center;
+  background: linear-gradient(135deg, #FF2E63 0%%, #FF7A00 100%%);
+  box-shadow: 0 10rpx 28rpx rgba(255, 46, 99, 0.34);
+  color: #FFFFFF;
+  font-size: 29rpx;
+  font-weight: 600;
+  border-radius: 46rpx;
+}
+
+.add-btn:active {
+  opacity: 0.85;
+}
+
+/* ================= 菜单 ================= */
+.menulist {
+  padding: 4rpx 30rpx;
+}
+
+.menu {
+  display: flex;
+  align-items: center;
+  padding: 28rpx 0;
+  border-bottom: 2rpx solid #F5EFFB;
+}
+
+.menu-last {
+  border-bottom: none;
+}
+
+.menu:active {
+  opacity: 0.6;
+}
+
+.menu-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.menu-title {
+  font-size: 28rpx;
+  font-weight: 600;
+}
+
+.menu-danger {
+  color: #FF2E63;
+}
+
+.menu-sub {
+  font-size: 21rpx;
+  color: #A9A5C0;
+  margin-top: 8rpx;
+  line-height: 1.5;
+}
+
+.menu-arrow {
+  font-size: 30rpx;
+  color: #C9C5D8;
+  margin-left: 16rpx;
+}
+
+/* ================= 说明 ================= */
+.help {
+  padding: 12rpx 30rpx;
+}
+
+.help-item {
+  display: flex;
+  padding: 26rpx 0;
+  border-bottom: 2rpx solid #F5EFFB;
+}
+
+.help-last {
+  border-bottom: none;
+}
+
+.help-num {
+  width: 56rpx;
+  font-size: 19rpx;
+  font-weight: 700;
+  color: #FF2E63;
+  letter-spacing: 1rpx;
+  flex-shrink: 0;
+  padding-top: 6rpx;
+  font-family: "DIN Alternate", Arial, sans-serif;
+}
+
+.help-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.help-title {
+  font-size: 27rpx;
+  font-weight: 600;
+}
+
+.help-text {
+  font-size: 22rpx;
+  color: #8B87A8;
+  line-height: 1.8;
+  margin-top: 8rpx;
+}
+
+/* ================= 页脚 ================= */
+.foot {
+  padding: 70rpx 0 40rpx;
+  text-align: center;
+}
+
+.foot-line {
+  width: 40rpx;
+  height: 4rpx;
+  background: #D8D3E4;
+  border-radius: 2rpx;
+  margin: 0 auto 24rpx;
+}
+
+.foot-text {
+  font-size: 20rpx;
+  color: #B9B5CB;
+  letter-spacing: 2rpx;
+}

@@ -1,0 +1,190 @@
+<view class="page me-page">
+
+  <!-- 头部：一句话看清自己跑了多少 -->
+  <view class="wrap">
+    <view class="head-card">
+      <view class="head-top">
+        <view class="head-brand">超 能 跑</view>
+        <view class="head-ver">v1.0</view>
+      </view>
+      <view class="head-nums">
+        <view class="hn">
+          <view class="hn-val num">{{totals.count}}</view>
+          <view class="hn-label">场完赛</view>
+        </view>
+        <view class="hn-line"></view>
+        <view class="hn">
+          <view class="hn-val num">{{totals.totalDistance}}</view>
+          <view class="hn-label">公里</view>
+        </view>
+        <view class="hn-line"></view>
+        <view class="hn">
+          <view class="hn-val num">{{totals.cities}}</view>
+          <view class="hn-label">座城市</view>
+        </view>
+      </view>
+      <view class="head-desc" wx:if="{{totals.span}}">{{totals.minYear}} — {{totals.maxYear}}，跑了 {{totals.span}} 年</view>
+    </view>
+
+    <!-- 成就徽章：紧跟在统计下面 -->
+    <view class="section">
+      <view class="section-title">成就徽章</view>
+      <view class="section-more" bindtap="goBadges">全部 {{badgeSummary.total}} 枚 ›</view>
+    </view>
+
+    <view class="card badge-card" bindtap="goBadges">
+      <view class="bd-strip" wx:if="{{badgeStrip.length}}">
+        <view class="bd-cell" wx:for="{{badgeStrip}}" wx:key="id" wx:for-item="b">
+          <view class="bdg bdg-sm bdg-{{b.img}} {{b.unlocked ? '' : 'dim'}}"></view>
+          <view class="bd-cell-name {{b.unlocked ? '' : 'dim'}}">{{b.name}}</view>
+        </view>
+      </view>
+
+      <view class="bd-empty" wx:else>还没有全马或半马记录，记下第一场，这里就会亮起来。</view>
+
+      <view class="bd-sum">
+        <text class="bd-sum-num num">{{badgeSummary.unlocked}}</text>
+        <text class="bd-sum-total">/{{badgeSummary.total}} 已点亮</text>
+        <text class="bd-sum-next" wx:if="{{!badgeSummary.allDone}}">· {{badgeSummary.nextText}}</text>
+        <text class="bd-sum-next" wx:else>· 十枚全亮</text>
+      </view>
+    </view>
+
+    <!-- 记一场：数据管理的主入口 -->
+    <view class="entry" bindtap="goAdd">
+      <view class="entry-main">
+        <view class="entry-t">记一场成绩</view>
+        <view class="entry-s">从赛事库选比赛，填净成绩，PB 自动算</view>
+      </view>
+      <view class="entry-plus">＋</view>
+    </view>
+    <view class="entry-alt" bindtap="goImport">有老账本？批量导入历史成绩 ›</view>
+
+    <!-- 数据管理：同步全程自动，这里只放动作 -->
+    <view class="section">
+      <view class="section-title">数据管理</view>
+      <view class="section-more sync-state sync-{{acct.tone}}" wx:if="{{acct.cloudOn}}" bindtap="goAccount">{{acct.stateText}} ›</view>
+    </view>
+
+    <!-- 同步失败提示：只在真的失败了才出现，点一下原地重试 -->
+    <view class="sync-err" wx:if="{{syncErr}}" bindtap="onRetrySync">
+      <view class="se-main">
+        <text class="se-t">同步没成功</text>
+        <text class="se-m">{{syncErr}}</text>
+      </view>
+      <text class="se-go">重试</text>
+    </view>
+
+    <view class="card menulist">
+      <view class="menu" wx:if="{{acct.cloudOn && !acct.loggedIn}}" bindtap="goAccount">
+        <view class="ico ico-user menu-ico acc"></view>
+        <view class="menu-main">
+          <view class="menu-title">微信登录</view>
+          <view class="menu-sub">登录后记录自动备份到云端，换手机不丢。不登录也能记。</view>
+        </view>
+        <view class="menu-arrow">›</view>
+      </view>
+
+      <view class="menu" bindtap="onExport">
+        <view class="ico ico-export menu-ico"></view>
+        <view class="menu-main">
+          <view class="menu-title">导出留底（可选）</view>
+          <view class="menu-sub">云端已经有一份；导出只是自己手里再留一份，可发文件或 CSV</view>
+        </view>
+        <view class="menu-arrow">›</view>
+      </view>
+
+      <view class="menu" wx:if="{{acct.syncable}}" bindtap="onClearCache">
+        <view class="ico ico-sync menu-ico"></view>
+        <view class="menu-main">
+          <view class="menu-title">清除本机缓存</view>
+          <view class="menu-sub">清完立刻从云端拉回来，验证「数据不在本机」</view>
+        </view>
+        <view class="menu-arrow">›</view>
+      </view>
+
+      <view class="menu" bindtap="onRemoveSeed" wx:if="{{seedCount > 0}}">
+        <view class="ico ico-trash menu-ico"></view>
+        <view class="menu-main">
+          <view class="menu-title">清空示例数据</view>
+          <view class="menu-sub">删除 {{seedCount}} 条示例，保留自己录的</view>
+        </view>
+        <view class="menu-arrow">›</view>
+      </view>
+
+      <view class="menu" bindtap="onClearAll">
+        <view class="ico ico-trash menu-ico acc"></view>
+        <view class="menu-main">
+          <view class="menu-title menu-danger">清空全部记录</view>
+          <view class="menu-sub">云端和本机一起清，不可恢复</view>
+        </view>
+        <view class="menu-arrow">›</view>
+      </view>
+
+      <view class="menu menu-last" bindtap="onPurgeAccount">
+        <view class="ico ico-trash menu-ico acc"></view>
+        <view class="menu-main">
+          <view class="menu-title menu-danger">注销账号</view>
+          <view class="menu-sub">{{acct.cloudOn ? '删除云端档案、全部记录和照片，之后按新用户重新建档' : '本机模式：删除全部记录、照片与账号缓存'}}</view>
+        </view>
+        <view class="menu-arrow">›</view>
+      </view>
+    </view>
+
+    <!-- 说明 -->
+    <view class="section">
+      <view class="section-title">怎么用</view>
+      <view class="section-more" bindtap="toggleHelp">{{showHelp ? '收起' : '展开'}}</view>
+    </view>
+
+    <view class="card help" wx:if="{{showHelp}}">
+      <view class="help-item">
+        <view class="help-num">01</view>
+        <view class="help-body">
+          <view class="help-title">点「＋」记一场</view>
+          <view class="help-text">先从赛事库选比赛（收录 {{raceCount}} 场主流赛事，含 10 场越野），城市、起终点、爬升、难度、赛道特点会自动填好，你只需要选成绩。</view>
+        </view>
+      </view>
+      <view class="help-item">
+        <view class="help-num">02</view>
+        <view class="help-body">
+          <view class="help-title">以前的成绩一次搬进来</view>
+          <view class="help-text">在「记一场成绩」下面有个「批量导入历史成绩」入口。有证书截图：微信里长按图片「提取文字」，复制后点「从剪贴板粘贴」，竖排的证书会自动认成一条记录。有文字：一行一场直接贴。也能选微信聊天里的 CSV 文件。解析预览确认后一次写入，导完再逐条微调。</view>
+        </view>
+      </view>
+      <view class="help-item">
+        <view class="help-num">03</view>
+        <view class="help-body">
+          <view class="help-title">起终点不对，直接改</view>
+          <view class="help-text">赛事库里越野、公路赛的起终点每年都可能变。录入时点路书卡上的「起终点不对？改一下」，改完会记住这场这一年，下次自动带出。</view>
+        </view>
+      </view>
+      <view class="help-item">
+        <view class="help-num">04</view>
+        <view class="help-body">
+          <view class="help-title">PB 是自动算的</view>
+          <view class="help-text">同一项目之间比较，用时最短的就是个人最好成绩。全马、半马、10 公里不会混着比；越野按 30K / 50K / 100K 距离档位分开算。</view>
+        </view>
+      </view>
+      <view class="help-item help-last">
+        <view class="help-num">05</view>
+        <view class="help-body">
+          <view class="help-title">数据自动同步，不用管</view>
+          <view class="help-text">登录后记完自动上云，换手机、清缓存、重装微信，用同一个微信打开就都回来。「数据管理」右上角那行小字就是同步状态；点「清除本机缓存」再自动拉回，可以亲手验证数据确实在云端。</view>
+        </view>
+      </view>
+    </view>
+
+    <view class="about-links">
+      <view class="about-link" bindtap="onPrivacy">隐私保护指引</view>
+      <text class="about-dot">·</text>
+      <view class="about-link" bindtap="onDiag">复制诊断信息<text class="about-badge" wx:if="{{diagCount}}">{{diagCount}}</text></view>
+    </view>
+
+    <view class="foot">
+      <view class="foot-line"></view>
+      <view class="foot-beian" wx:if="{{beianNo}}">{{beianNo}}</view>
+    </view>
+
+  </view>
+</view>

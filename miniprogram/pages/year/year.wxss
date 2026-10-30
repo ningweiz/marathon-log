@@ -1,0 +1,454 @@
+.year-page {
+  min-height: 100vh;
+  padding-bottom: 60rpx;
+}
+
+/* ================= 年份切换 ================= */
+.year-scroll {
+  white-space: nowrap;
+  width: 100%;
+  padding: 20rpx 0 6rpx 32rpx;
+  box-sizing: border-box;
+}
+
+.year-chip {
+  display: inline-block;
+  font-size: 25rpx;
+  color: #6E6E66;
+  padding: 12rpx 30rpx;
+  border-radius: 28rpx;
+  margin-right: 12rpx;
+  background: #FFFFFF;
+  border: 2rpx solid #F0F0F6;
+}
+
+.year-on {
+  background: #14140F;
+  color: #FFFFFF;
+  border-color: #14140F;
+  font-weight: 700;
+}
+
+/* ================= 深色 hero ================= */
+.hero {
+  margin: 20rpx 32rpx 0;
+  background: linear-gradient(150deg, #2E2870 0%, #191540 100%);
+  border-radius: 32rpx;
+  padding: 40rpx 36rpx 36rpx;
+  color: #FFFFFF;
+}
+
+.hero-year {
+  font-size: 76rpx;
+  font-weight: 800;
+  letter-spacing: 2rpx;
+  line-height: 1;
+  color: #D9F26B;
+}
+
+.hero-line {
+  margin-top: 16rpx;
+  font-size: 25rpx;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.hero-grid {
+  display: flex;
+  margin-top: 34rpx;
+}
+
+.hg {
+  flex: 1;
+  min-width: 0;
+}
+
+.hg-val {
+  font-size: 33rpx;
+  font-weight: 700;
+  color: #FFFFFF;
+}
+
+.hg-label {
+  margin-top: 6rpx;
+  font-size: 19rpx;
+  color: rgba(255, 255, 255, 0.55);
+}
+
+/* 月历 */
+.hero-months {
+  display: flex;
+  align-items: flex-end;
+  margin-top: 34rpx;
+  height: 90rpx;
+}
+
+.hm-col {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  height: 100%;
+}
+
+.hm-track {
+  flex: 1;
+  width: 12rpx;
+  display: flex;
+  align-items: flex-end;
+}
+
+.hm-fill {
+  width: 100%;
+  min-height: 6rpx;
+  border-radius: 6rpx;
+  background: #D9F26B;
+  opacity: 0.9;
+}
+
+.hm-m {
+  margin-top: 8rpx;
+  font-size: 17rpx;
+  color: rgba(255, 255, 255, 0.45);
+}
+
+/* 最提气的一刷 */
+.hero-imp {
+  margin-top: 30rpx;
+  border-top: 2rpx solid rgba(255, 255, 255, 0.12);
+  padding-top: 24rpx;
+}
+
+.hero-imp-label {
+  display: block;
+  font-size: 19rpx;
+  color: #D9F26B;
+  letter-spacing: 2rpx;
+}
+
+.hero-imp-text {
+  display: block;
+  margin-top: 8rpx;
+  font-size: 24rpx;
+  color: #FFFFFF;
+  line-height: 1.5;
+}
+
+/* ================= 区块标题 ================= */
+.section-title {
+  margin: 40rpx 36rpx 16rpx;
+  font-size: 26rpx;
+  font-weight: 700;
+  color: #14140F;
+}
+
+/* ================= 卡片通用 ================= */
+.card {
+  margin: 0 32rpx;
+  background: #FFFFFF;
+  border-radius: 24rpx;
+  padding: 6rpx 26rpx;
+}
+
+/* ---------- 年度最好 ---------- */
+.best-row {
+  display: flex;
+  align-items: center;
+  padding: 24rpx 0;
+  border-bottom: 2rpx solid #F1F1F6;
+}
+
+.best-row:last-child {
+  border-bottom: none;
+}
+
+.best-k {
+  flex-shrink: 0;
+  width: 128rpx;
+  font-size: 22rpx;
+  font-weight: 700;
+  color: #7C6CF0;
+  background: #EFECFE;
+  border-radius: 8rpx;
+  padding: 8rpx 0;
+  text-align: center;
+}
+
+.best-main {
+  flex: 1;
+  min-width: 0;
+  margin-left: 20rpx;
+}
+
+.best-race {
+  display: block;
+  font-size: 26rpx;
+  font-weight: 600;
+  color: #14140F;
+}
+
+.best-date {
+  display: block;
+  margin-top: 4rpx;
+  font-size: 20rpx;
+  color: #9A9A91;
+}
+
+.best-time {
+  flex-shrink: 0;
+  margin-left: 16rpx;
+  font-size: 28rpx;
+  font-weight: 700;
+  color: #14140F;
+}
+
+/* ---------- PB 时刻 ---------- */
+.pb-row {
+  display: flex;
+  align-items: center;
+  padding: 22rpx 0;
+  border-bottom: 2rpx solid #F1F1F6;
+}
+
+.pb-row:last-child {
+  border-bottom: none;
+}
+
+.pb-date {
+  flex-shrink: 0;
+  width: 118rpx;
+  font-size: 21rpx;
+  color: #8B8B9C;
+}
+
+.pb-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.pb-race {
+  display: block;
+  font-size: 24rpx;
+  font-weight: 600;
+  color: #14140F;
+}
+
+.pb-type {
+  display: block;
+  margin-top: 2rpx;
+  font-size: 19rpx;
+  color: #9A9A91;
+}
+
+.pb-right {
+  flex-shrink: 0;
+  text-align: right;
+  margin-left: 12rpx;
+}
+
+.pb-time {
+  display: block;
+  font-size: 24rpx;
+  font-weight: 700;
+  color: #14140F;
+}
+
+.pb-imp {
+  display: block;
+  margin-top: 2rpx;
+  font-size: 19rpx;
+  color: #7E9A0A;
+}
+
+/* ---------- 每一场 ---------- */
+.rl-row {
+  display: flex;
+  align-items: center;
+  padding: 24rpx 0;
+  border-bottom: 2rpx solid #F1F1F6;
+}
+
+.rl-last {
+  border-bottom: none;
+}
+
+.rl-date {
+  flex-shrink: 0;
+  width: 96rpx;
+  font-size: 22rpx;
+  font-weight: 600;
+  color: #4A4A55;
+}
+
+.rl-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.rl-race {
+  display: block;
+  font-size: 26rpx;
+  font-weight: 600;
+  color: #14140F;
+}
+
+.rl-sub {
+  display: block;
+  margin-top: 4rpx;
+  font-size: 19rpx;
+  color: #9A9A91;
+}
+
+.rl-time {
+  flex-shrink: 0;
+  margin-left: 12rpx;
+  font-size: 25rpx;
+  font-weight: 700;
+  color: #14140F;
+}
+
+/* 当年该项目最快的花环标记（跟战绩页一个待遇） */
+.pbm {
+  width: 46rpx;
+  height: 46rpx;
+  margin-left: 10rpx;
+  border-radius: 50%;
+  background-color: #F3FAD4;
+  background-size: 84% 84%;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+/* ================= 空状态 / 底部 ================= */
+.empty {
+  padding: 120rpx 60rpx;
+  text-align: center;
+}
+
+.empty-icon {
+  font-size: 64rpx;
+}
+
+.empty-title {
+  margin-top: 24rpx;
+  font-size: 30rpx;
+  font-weight: 700;
+  color: #14140F;
+}
+
+.empty-desc {
+  margin-top: 12rpx;
+  font-size: 24rpx;
+  color: #A5A5B4;
+  line-height: 1.6;
+}
+
+.bottom-tip {
+  text-align: center;
+  font-size: 19rpx;
+  color: #B5B5C4;
+  padding: 36rpx 20rpx 20rpx;
+  line-height: 1.6;
+}
+
+/* ================= 年度海报 ================= */
+
+.yposter {
+  margin: 28rpx 30rpx 0;
+  height: 92rpx;
+  border-radius: 46rpx;
+  border: 2rpx solid #DFEFAF;
+  background: #F6FBDD;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 29rpx;
+  font-weight: 600;
+  color: #14140F;
+}
+
+.yposter:active {
+  opacity: 0.75;
+}
+
+.yposter-ico {
+  width: 34rpx;
+  height: 34rpx;
+  margin-right: 12rpx;
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+}
+
+/* 离屏画布：只为出图，不占布局 */
+.share-canvas {
+  position: fixed;
+  left: -2000px;
+  top: -2000px;
+  width: 375px;
+  height: 500px;
+}
+
+.share-mask {
+  position: fixed;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(20, 20, 15, 0.72);
+  z-index: 90;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 60rpx 48rpx;
+}
+
+.share-box {
+  width: 100%;
+  max-height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.share-img {
+  width: 100%;
+  border-radius: 16rpx;
+  box-shadow: 0 16rpx 48rpx rgba(0, 0, 0, 0.4);
+}
+
+.share-actions {
+  display: flex;
+  margin-top: 28rpx;
+  width: 100%;
+}
+
+.share-act {
+  flex: 1;
+  height: 88rpx;
+  line-height: 88rpx;
+  text-align: center;
+  border-radius: 44rpx;
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #FFFFFF;
+  background: rgba(255, 255, 255, 0.16);
+  border: 2rpx solid rgba(255, 255, 255, 0.22);
+}
+
+.share-act.primary {
+  margin-left: 20rpx;
+  background: #7C6CF0;
+  border-color: #7C6CF0;
+}
+
+.share-act:active {
+  opacity: 0.8;
+}
+
+.share-hint {
+  margin-top: 18rpx;
+  font-size: 20rpx;
+  color: rgba(255, 255, 255, 0.5);
+  letter-spacing: 0.5rpx;
+}

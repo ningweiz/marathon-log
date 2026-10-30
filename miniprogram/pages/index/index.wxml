@@ -1,0 +1,233 @@
+<view class="page top-{{topKind}}">
+
+  <!-- ================= 首启引导 ================= -->
+  <view class="ob" wx:if="{{showOnboard}}">
+    <view class="ob-inner" style="padding-top:{{navPad + 40}}px">
+      <view class="ob-eyebrow">MARATHON LOG</view>
+      <view class="ob-title">先把过去的自己<text class="ob-em">记下来</text></view>
+      <view class="ob-desc">从第一场到现在，每一场都能补录，哪一年开始跑都行。PB、徽章、年度数据，都从这一条条记录里长出来。</view>
+
+      <view class="ob-step">
+        <view class="ob-num num">01</view>
+        <view class="ob-body">
+          <view class="ob-t">补录历史成绩</view>
+          <view class="ob-d">证书截图、田协成绩单、一行一场，三种都能进</view>
+        </view>
+      </view>
+      <view class="ob-step">
+        <view class="ob-num num">02</view>
+        <view class="ob-body">
+          <view class="ob-t">算得准，不是估的</view>
+          <view class="ob-d">每场都算「当时的 PB」，哪一场破的、破了多少都看得见</view>
+        </view>
+      </view>
+      <view class="ob-step">
+        <view class="ob-num num">03</view>
+        <view class="ob-body">
+          <view class="ob-t">攒够场次点亮徽章</view>
+          <view class="ob-d">全马半马各五级，5 场点亮第一枚「起跑」</view>
+        </view>
+      </view>
+
+      <view class="ob-actions">
+        <view class="ob-primary" bindtap="obImport">导入历史成绩</view>
+        <view class="ob-ghost" bindtap="obAdd">先记一场</view>
+      </view>
+      <view class="ob-skip" bindtap="obSkip">先看看示例数据 ›</view>
+    </view>
+  </view>
+
+  <!-- ================= HERO ================= -->
+  <view class="hero" style="padding-top:{{navPad}}px">
+    <!-- 背景标语：竖排水印，压在内容下层 -->
+    <view class="hero-slogan" style="top:{{navPad + 4}}px">
+      <view class="hs-col" wx:for="{{sloganCols}}" wx:key="id" wx:for-item="col">
+        <text class="hs-ch" wx:for="{{col.chars}}" wx:key="*this" wx:for-item="ch">{{ch}}</text>
+      </view>
+    </view>
+
+    <view class="hero-head">
+      <view class="hero-brand">超能跑</view>
+      <view class="hero-span" wx:if="{{spanText}}">{{spanText}}</view>
+    </view>
+
+    <block wx:if="{{hero}}">
+      <view class="pb-label">
+        <text class="pb-cat">{{hero.label}}</text>
+        <view class="pb-tag ico ico-pbmark limeb"></view>
+      </view>
+      <view class="pb-time num">{{hero.timeText}}</view>
+      <view class="pb-meta">
+        <text class="pb-date num">{{hero.dateText}}</text>
+        <text class="pb-sep">/</text>
+        <text class="pb-race">{{hero.raceName}}</text>
+        <text class="pb-sep">/</text>
+        <text class="pb-pace num">{{hero.paceText}}/km</text>
+      </view>
+
+      <view class="sub-pb" wx:if="{{subPB}}">
+        <view class="sub-pb-left">
+          <view class="sub-pb-label">
+            <text>{{subPB.label}}</text>
+            <view class="pb-tag pb-tag-sm ico ico-pbmark limeb"></view>
+          </view>
+          <view class="sub-pb-race">{{subPB.raceName}}</view>
+        </view>
+        <view class="sub-pb-right">
+          <view class="sub-pb-time num">{{subPB.timeText}}</view>
+          <view class="sub-pb-pace num">{{subPB.paceText}}/km</view>
+        </view>
+      </view>
+    </block>
+
+    <view class="hero-empty" wx:else>
+      <view class="hero-empty-title">还没有记录</view>
+      <view class="hero-empty-desc">添加第一场比赛，<br/>这里会自动算出你的个人最好成绩</view>
+    </view>
+  </view>
+
+  <!-- ================= 统计条 ================= -->
+  <view class="wrap">
+
+    <!-- 示例数据提示：不是你的成绩，一键清空 -->
+    <view class="seedbar" wx:if="{{seedCount > 0}}">
+      <view class="ico ico-info seedbar-ico"></view>
+      <view class="seedbar-main">
+        <text class="seedbar-strong">示例数据</text>
+        <text class="seedbar-text">这 {{seedCount}} 条是演示用的，不是你的成绩</text>
+      </view>
+      <view class="seedbar-act" bindtap="onClearSeed">清空</view>
+    </view>
+
+    <!-- 我的下一场 -->
+    <view class="tg {{target.tone === 'past' ? 'tg-past' : ''}}" wx:if="{{target}}" bindtap="goTarget">
+      <view class="tg-left">
+          <view class="tg-eyebrow">我的下一场<text class="tg-status {{target.statusClass}}" wx:if="{{target.statusText}}">{{target.statusText}}</text></view>
+          <view class="tg-name tg-clamp">{{target.name}}</view>
+        <view class="tg-meta num">{{target.dateText}}{{target.typeLabel ? ' · ' + target.typeLabel : ''}}{{target.remind ? ' · 已设提醒' : ''}}</view>
+      </view>
+      <view class="tg-right" wx:if="{{target.tone === 'future'}}">
+        <view class="tg-num num">{{target.numText}}</view>
+        <view class="tg-unit">{{target.unitText}}</view>
+      </view>
+      <view class="tg-today" wx:elif="{{target.tone === 'today'}}">今天开跑</view>
+      <view class="tg-done" wx:else catchtap="goRecordTarget">记这场成绩</view>
+    </view>
+
+    <view class="tg tg-empty" wx:else bindtap="goTarget">
+      <view class="tg-left">
+        <view class="tg-eyebrow">我的下一场</view>
+        <view class="tg-name">设一场目标赛事</view>
+        <view class="tg-meta">开赛前提醒你，赛后一键记成绩</view>
+      </view>
+      <view class="tg-plus">＋</view>
+    </view>
+
+    <view class="stats-bar">
+      <view class="stat">
+        <view class="stat-num num">{{totals.count}}</view>
+        <view class="stat-label">完赛</view>
+      </view>
+      <view class="stat-line"></view>
+      <view class="stat">
+        <view class="stat-num num">{{totals.totalDistance}}</view>
+        <view class="stat-label">总公里</view>
+      </view>
+      <view class="stat-line"></view>
+      <view class="stat">
+        <view class="stat-num num">{{totals.cities}}</view>
+        <view class="stat-label">座城市</view>
+      </view>
+    </view>
+
+    <!-- ================= 年度分布 ================= -->
+    <block wx:if="{{yearBars.length}}">
+      <view class="section">
+        <view class="section-title">年度场次</view>
+        <view class="section-more" bindtap="goStats">全部数据 ›</view>
+      </view>
+      <view class="card yearcard">
+        <view class="bars">
+          <view class="bar-col" wx:for="{{yearBars}}" wx:key="fullYear">
+            <view class="bar-num num {{item.active ? 'bar-num-on' : ''}}">{{item.count}}</view>
+            <view class="bar-track">
+              <view class="bar-fill {{item.active ? 'bar-on' : ''}}" style="height:{{item.barPct}}%"></view>
+            </view>
+            <view class="bar-year num {{item.active ? 'bar-year-on' : ''}}">{{item.year}}</view>
+          </view>
+        </view>
+
+        <!-- 今年目标：点了可设 / 可改 -->
+        <view class="goal" bindtap="onEditGoal">
+          <view class="goal-row">
+            <text class="goal-title">{{yearNow}} 年目标</text>
+            <view class="goal-val" wx:if="{{goal.goal > 0}}">
+              <text class="goal-cur num">{{goal.done}}</text>
+              <text class="goal-slash">/</text>
+              <text class="goal-total num">{{goal.goal}} 场</text>
+            </view>
+            <text class="goal-set" wx:else>设一个目标 ›</text>
+          </view>
+
+          <view class="goal-bar" wx:if="{{goal.goal > 0}}">
+            <view class="goal-fill {{goal.achieved ? 'goal-fill-done' : ''}}" style="width:{{goal.pct}}%"></view>
+          </view>
+
+          <view class="goal-foot" wx:if="{{goal.goal > 0}}">
+            <text class="goal-tip {{goal.achieved ? 'goal-tip-done' : ''}}">{{goal.tip}}</text>
+            <text class="goal-edit">改目标</text>
+          </view>
+        </view>
+      </view>
+    </block>
+
+    <!-- ================= 最近战绩 ================= -->
+    <view class="section">
+      <view class="section-title">最近战绩</view>
+      <view class="section-more" bindtap="goRecords">全部 {{totals.count}} 场 ›</view>
+    </view>
+
+    <view class="card listcard" wx:if="{{recent.length}}">
+      <view
+        class="rec {{index === recent.length - 1 ? 'rec-last' : ''}}"
+        wx:for="{{recent}}"
+        wx:key="id"
+        data-id="{{item.id}}"
+        bindtap="goDetail"
+      >
+        <view class="rec-date">
+          <view class="rec-md num">{{item._dateInfo.md}}</view>
+          <view class="rec-year num">{{item._dateInfo.y}}</view>
+        </view>
+        <view class="rec-main">
+          <view class="rec-name-row">
+            <text class="rec-name ellipsis">{{item.raceName}}</text>
+            <view class="pbm ico ico-pbmark lime" wx:if="{{item._isCurrentPB}}"></view>
+            <view class="pbm pbm-old ico ico-pbmark" wx:elif="{{item._pbLabel === 'PB'}}"></view>
+          </view>
+          <view class="rec-sub ellipsis">{{item.city}} · {{item._typeLabel}} · {{item._gainText}}</view>
+        </view>
+        <view class="rec-right">
+          <view class="rec-time num">{{item._timeText}}</view>
+          <view class="rec-pace num">{{item._paceText}}/km</view>
+        </view>
+      </view>
+    </view>
+
+    <view class="empty" wx:else>
+      <view class="empty-icon">🏃</view>
+      <view class="empty-title">先记下第一场</view>
+      <view class="empty-desc">哪一年的都行，选一场比赛，路书自动填好</view>
+    </view>
+
+    <!-- ================= PB 时刻（已收进「数据」页成绩曲线） ================= -->
+
+    <view class="bottom-tip" wx:if="{{!cloudOn}}">本机账本 · 登录一下换手机不丢，也能在「我的」里导出备份</view>
+  </view>
+
+  <!-- 悬浮添加按钮 -->
+  <view class="fab" bindtap="goAdd">
+    <view class="fab-plus">+</view>
+  </view>
+
+</view>

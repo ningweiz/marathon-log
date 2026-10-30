@@ -1,0 +1,420 @@
+.picker-page {
+  min-height: 100vh;
+  padding-bottom: 60rpx;
+}
+
+/* ================= 搜索区 ================= */
+.search-wrap {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: #F6F6FA;
+  padding: 16rpx 0 4rpx;
+}
+
+.search {
+  margin: 0 32rpx;
+  height: 80rpx;
+  background: #FFFFFF;
+  border-radius: 40rpx;
+  display: flex;
+  align-items: center;
+  padding: 0 28rpx;
+  border: 2rpx solid #F0F0F6;
+}
+
+.search-input {
+  flex: 1;
+  font-size: 27rpx;
+  color: #14140F;
+}
+
+.search-ph {
+  color: #B5B5C4;
+  font-size: 26rpx;
+}
+
+.search-clear {
+  width: 40rpx;
+  height: 40rpx;
+  line-height: 40rpx;
+  text-align: center;
+  font-size: 22rpx;
+  color: #B5B5C4;
+  background: #F6F6FA;
+  border-radius: 50%;
+  margin-left: 12rpx;
+}
+
+.region-scroll {
+  white-space: nowrap;
+  width: 100%;
+  padding: 20rpx 0 6rpx 32rpx;
+  box-sizing: border-box;
+}
+
+/* 地区：9 个档（全部 + 8 地区）固定挤在一行，等分宽度。
+   这样既不会像横向滚动那样把西北 / 东北 / 海外推到屏幕外，也不会占两行高度 */
+.region-wrap {
+  display: flex;
+  gap: 8rpx;
+  padding: 20rpx 32rpx 0;
+  box-sizing: border-box;
+}
+
+.region-wrap .region-chip {
+  flex: 1 1 0;
+  min-width: 0;
+  text-align: center;
+  padding: 13rpx 0;
+  margin-right: 0;
+  font-size: 22rpx;
+}
+
+/* 项目：5 个档一行放得下就一行，放不下自动换行兜底 */
+.type-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  padding: 10rpx 32rpx 0;
+  box-sizing: border-box;
+}
+
+.type-wrap .type-chip {
+  margin-bottom: 10rpx;
+}
+
+.region-chip {
+  display: inline-block;
+  font-size: 24rpx;
+  color: #6E6E66;
+  padding: 12rpx 26rpx;
+  border-radius: 28rpx;
+  margin-right: 12rpx;
+  background: #FFFFFF;
+  border: 2rpx solid #F0F0F6;
+  white-space: nowrap;
+}
+
+.region-on {
+  background: #14140F;
+  color: #FFFFFF;
+  border-color: #14140F;
+  font-weight: 600;
+}
+
+/* ---------- 项目筛选（更小一档，放在地区下面） ---------- */
+.type-scroll {
+  padding: 8rpx 0 2rpx 32rpx;
+}
+
+.type-chip {
+  display: inline-block;
+  font-size: 22rpx;
+  color: #8B8B9C;
+  padding: 8rpx 20rpx;
+  border-radius: 22rpx;
+  margin-right: 10rpx;
+  background: #F1F1F7;
+  border: 2rpx solid transparent;
+}
+
+.type-num {
+  font-size: 19rpx;
+  margin-left: 8rpx;
+  opacity: 0.55;
+}
+
+.type-on {
+  background: #EFECFE;
+  color: #7C6CF0;
+  border-color: #CFC7FB;
+  font-weight: 600;
+}
+
+.type-on .type-num {
+  opacity: 0.75;
+}
+
+/* ---------- 比赛类别筛选（田协 A/B/C 类） ---------- */
+.grade-scroll {
+  padding: 6rpx 0 2rpx 32rpx;
+}
+
+.grade-chip {
+  display: inline-block;
+  font-size: 21rpx;
+  color: #6E6E66;
+  padding: 7rpx 18rpx;
+  border-radius: 20rpx;
+  margin-right: 10rpx;
+  background: transparent;
+  border: 2rpx solid #E5E5EE;
+}
+
+.grade-on {
+  background: #7C6CF0;
+  color: #FFFFFF;
+  border-color: #7C6CF0;
+  font-weight: 600;
+}
+
+.grade-on .type-num {
+  opacity: 0.8;
+}
+
+/* ================= 列表 ================= */
+.list {
+  padding: 0 32rpx;
+}
+
+.region-head {
+  display: flex;
+  align-items: center;
+  margin: 34rpx 0 16rpx;
+}
+
+.region-name {
+  font-size: 24rpx;
+  font-weight: 700;
+  letter-spacing: 2rpx;
+  color: #4A4A55;
+}
+
+.region-line {
+  flex: 1;
+  height: 2rpx;
+  background: #E8E8E2;
+  margin: 0 16rpx;
+}
+
+.region-count {
+  font-size: 20rpx;
+  color: #B5B5C4;
+}
+
+.race-card {
+  background: #FFFFFF;
+  border-radius: 24rpx;
+  padding: 0 26rpx;
+}
+
+.race {
+  display: flex;
+  align-items: center;
+  padding: 26rpx 0;
+  border-bottom: 2rpx solid #F1F1F6;
+}
+
+.race-last {
+  border-bottom: none;
+}
+
+.race:active {
+  opacity: 0.6;
+}
+
+.race-main {
+  flex: 1;
+  min-width: 0;
+  padding-right: 16rpx;
+}
+
+.race-name {
+  font-size: 29rpx;
+  font-weight: 600;
+  letter-spacing: -0.3rpx;
+}
+
+.race-meta {
+  font-size: 21rpx;
+  color: #9A9A91;
+  margin-top: 8rpx;
+}
+
+.race-tags {
+  margin-top: 12rpx;
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.race-tag {
+  font-size: 17rpx;
+  color: #6E6E66;
+  background: #F6F6FA;
+  border-radius: 6rpx;
+  padding: 4rpx 10rpx;
+  margin-right: 8rpx;
+  margin-bottom: 6rpx;
+}
+
+.race-right {
+  flex-shrink: 0;
+  text-align: center;
+  width: 90rpx;
+}
+
+.diff {
+  display: flex;
+  justify-content: center;
+}
+
+.diff-cell {
+  width: 8rpx;
+  height: 26rpx;
+  background: #F1F1F6;
+  border-radius: 3rpx;
+  margin: 0 2rpx;
+}
+
+.diff-on {
+  background: #7C6CF0;
+}
+
+.diff-label {
+  font-size: 17rpx;
+  color: #B5B5C4;
+  margin-top: 8rpx;
+  letter-spacing: 1rpx;
+}
+
+/* ---------- 想跑标记 ---------- */
+/* 名字后面的小绿牌 */
+.race-want {
+  font-size: 17rpx;
+  font-weight: 700;
+  color: #2A3306;
+  background: #D9F26B;
+  border-radius: 5rpx;
+  padding: 2rpx 8rpx;
+  margin-left: 10rpx;
+  flex-shrink: 0;
+  vertical-align: 2rpx;
+}
+
+/* 状态跟着往下走：想跑=柠檬绿，已报名=紫罗兰，已中签=深绿，完赛=灰，未完赛=橙 */
+.race-want.st-signed {
+  color: #FFFFFF;
+  background: #7C6CF0;
+}
+
+.race-want.st-won {
+  color: #FFFFFF;
+  background: #2F6B4F;
+}
+
+.race-want.st-done {
+  color: #6E6E66;
+  background: #EFEFF4;
+}
+
+.race-want.st-dnf {
+  color: #C2410C;
+  background: #FDF0E6;
+}
+
+/* 右上角的小旗按钮 */
+.mk {
+  width: 52rpx;
+  height: 52rpx;
+  border-radius: 50%;
+  background: #F6F6FA;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 14rpx;
+}
+
+.mk:active {
+  opacity: 0.6;
+}
+
+.mk-on {
+  background: #EFECFE;
+}
+
+/* ================= 底部 ================= */
+.manual {
+  margin-top: 40rpx;
+  background: #FFFFFF;
+  border: 2rpx dashed #D8D8CE;
+  border-radius: 24rpx;
+  padding: 32rpx;
+  text-align: center;
+}
+
+.manual:active {
+  background: #FAFAF7;
+}
+
+.manual-title {
+  display: block;
+  font-size: 26rpx;
+  font-weight: 600;
+  color: #14140F;
+}
+
+.manual-sub {
+  display: block;
+  font-size: 21rpx;
+  color: #A5A5B4;
+  margin-top: 8rpx;
+}
+
+.tip {
+  text-align: center;
+  font-size: 19rpx;
+  color: #B5B5C4;
+  padding: 36rpx 20rpx 20rpx;
+  line-height: 1.6;
+}
+
+/* ---------- 卡片上的路线信息 ---------- */
+/* 比赛类别徽章：A 墨底、B 描边、C 浅灰 */
+.race-grade {
+  display: inline-block;
+  font-size: 17rpx;
+  font-weight: 700;
+  letter-spacing: 0.5rpx;
+  border-radius: 5rpx;
+  padding: 2rpx 8rpx;
+  margin-right: 8rpx;
+  vertical-align: 2rpx;
+}
+
+.g-a {
+  background: #14140F;
+  color: #FFFFFF;
+}
+
+.g-b {
+  background: #FFFFFF;
+  color: #14140F;
+  border: 2rpx solid #D8D8D0;
+  padding: 0 8rpx;
+}
+
+.g-c {
+  background: #F1F1F7;
+  color: #8B8B9C;
+}
+
+.race-road {
+  font-size: 17rpx;
+  font-weight: 700;
+  color: #7C6CF0;
+  background: #EFECFE;
+  border-radius: 5rpx;
+  padding: 2rpx 8rpx;
+  margin-left: 10rpx;
+  flex-shrink: 0;
+}
+
+.race-route {
+  font-size: 22rpx;
+  color: #4A4A55;
+  margin-top: 6rpx;
+  line-height: 1.4;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

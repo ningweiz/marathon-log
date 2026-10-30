@@ -1,0 +1,113 @@
+<view class="page me-page">
+
+  <!-- 头部 -->
+  <view class="wrap">
+    <view class="head-card">
+      <view class="head-top">
+        <view class="head-brand">超能跑</view>
+        <view class="head-ver">v1.0</view>
+      </view>
+      <view class="head-nums">
+        <view class="hn">
+          <view class="hn-val num">{{totals.count}}</view>
+          <view class="hn-label">场完赛</view>
+        </view>
+        <view class="hn-line"></view>
+        <view class="hn">
+          <view class="hn-val num">{{totals.totalDistance}}</view>
+          <view class="hn-label">公里</view>
+        </view>
+        <view class="hn-line"></view>
+        <view class="hn">
+          <view class="hn-val num">{{totals.cities}}</view>
+          <view class="hn-label">座城市</view>
+        </view>
+      </view>
+      <view class="head-desc" wx:if="{{totals.span}}">{{totals.minYear}} — {{totals.maxYear}}，跑了 {{totals.span}} 年</view>
+    </view>
+
+    <view class="add-btn" bindtap="goAdd">＋ 记录一场比赛</view>
+
+    <!-- 数据管理 -->
+    <view class="section">
+      <view class="section-title">数据管理</view>
+    </view>
+
+    <view class="card menulist">
+      <view class="menu" bindtap="onExport">
+        <view class="menu-main">
+          <view class="menu-title">导出备份</view>
+          <view class="menu-sub">复制到剪贴板，发给文件传输助手留底</view>
+        </view>
+        <view class="menu-arrow">›</view>
+      </view>
+
+      <view class="menu" bindtap="onImport">
+        <view class="menu-main">
+          <view class="menu-title">从剪贴板恢复</view>
+          <view class="menu-sub">换新手机时，复制备份后来这里恢复</view>
+        </view>
+        <view class="menu-arrow">›</view>
+      </view>
+
+      <view class="menu" bindtap="onRemoveSeed" wx:if="{{seedCount > 0}}">
+        <view class="menu-main">
+          <view class="menu-title">清空示例数据</view>
+          <view class="menu-sub">删除 {{seedCount}} 条示例，保留自己录的</view>
+        </view>
+        <view class="menu-arrow">›</view>
+      </view>
+
+      <view class="menu menu-last" bindtap="onClearAll">
+        <view class="menu-main">
+          <view class="menu-title menu-danger">清空全部记录</view>
+          <view class="menu-sub">不可恢复，请先导出</view>
+        </view>
+        <view class="menu-arrow">›</view>
+      </view>
+    </view>
+
+    <!-- 说明 -->
+    <view class="section">
+      <view class="section-title">怎么用</view>
+      <view class="section-more" bindtap="toggleHelp">{{showHelp ? '收起' : '展开'}}</view>
+    </view>
+
+    <view class="card help" wx:if="{{showHelp}}">
+      <view class="help-item">
+        <view class="help-num">01</view>
+        <view class="help-body">
+          <view class="help-title">点「＋」记一场</view>
+          <view class="help-text">先从赛事库选比赛（收录 50 场主流赛事），城市、起终点、爬升、难度、赛道特点会自动填好，你只需要选成绩。</view>
+        </view>
+      </view>
+      <view class="help-item">
+        <view class="help-num">02</view>
+        <view class="help-body">
+          <view class="help-title">补录 2015 年以来的比赛</view>
+          <view class="help-text">一场一场加，每天补 3 场，一周就能补完。日期改到当年即可，程序会自动按时间排序，重新计算每年的最好成绩。</view>
+        </view>
+      </view>
+      <view class="help-item">
+        <view class="help-num">03</view>
+        <view class="help-body">
+          <view class="help-title">PB 是自动算的</view>
+          <view class="help-text">同一项目（全马、半马…）之间比较，用时最短的就是个人最好成绩。跨项目不会混着比，10 公里成绩不会影响全马 PB。</view>
+        </view>
+      </view>
+      <view class="help-item help-last">
+        <view class="help-num">04</view>
+        <view class="help-body">
+          <view class="help-title">数据只在你手机上</view>
+          <view class="help-text">不存在任何服务器，不联网也能用。换手机或删小程序前，记得先导出一份备份。</view>
+        </view>
+      </view>
+    </view>
+
+    <view class="foot">
+      <view class="foot-line"></view>
+      <view class="foot-text">为自己跑的每一步，都值得记下来</view>
+    </view>
+
+  </view>
+</view>

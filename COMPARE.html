@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>超能跑 · 和市面上的小程序比，差在哪</title>
+<style>
+  :root{
+    --ink:#14140F;
+    --paper:#F7F7F2;
+    --card:#FFFFFF;
+    --orange:#FF5C1A;
+    --line:#E4E4DC;
+    --muted:#8B8B82;
+    --faint:#B5B5AC;
+    --num:'DIN Alternate','Helvetica Neue',Helvetica,Arial,sans-serif;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{
+    background:var(--paper);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif;
+    -webkit-font-smoothing:antialiased;
+    padding:28px 18px 70px;
+  }
+  .wrap{max-width:900px;margin:0 auto;}
+
+  /* ---------- 头部 ---------- */
+  .head{
+    position:relative;overflow:hidden;
+    background:var(--ink);color:#fff;border-radius:22px;
+    padding:32px 30px 28px;
+  }
+  .head .brand{font-size:12px;letter-spacing:3px;color:rgba(255,255,255,.42);}
+  .head h1{font-size:27px;font-weight:700;letter-spacing:.5px;margin-top:10px;line-height:1.35;}
+  .head .sub{font-size:13px;color:rgba(255,255,255,.52);margin-top:10px;line-height:1.75;max-width:600px;}
+  .head .stats{display:flex;gap:30px;margin-top:22px;flex-wrap:wrap;}
+  .head .st b{font-family:var(--num);font-size:23px;font-weight:700;letter-spacing:-.5px;}
+  .head .st span{display:block;font-size:11px;color:rgba(255,255,255,.38);margin-top:4px;}
+  .head .mark{
+    position:absolute;right:14px;top:16px;
+    display:flex;flex-direction:row-reverse;pointer-events:none;
+  }
+  .head .mark i{display:block;font-style:normal;font-size:13px;line-height:21px;
+    color:rgba(255,255,255,.1);font-weight:600;text-align:center;}
+
+  /* ---------- 一句话结论 ---------- */
+  .verdict{
+    background:var(--card);border-radius:14px;border:1px solid var(--line);
+    border-left:3px solid var(--orange);
+    padding:18px 20px;margin-top:16px;
+  }
+  .verdict .k{font-size:10.5px;letter-spacing:2px;color:var(--faint);font-weight:700;}
+  .verdict .v{font-size:16px;font-weight:600;line-height:1.7;margin-top:8px;letter-spacing:.2px;}
+  .verdict .v em{font-style:normal;color:var(--orange);}
+  .verdict .n{font-size:12.5px;color:var(--muted);line-height:1.7;margin-top:8px;}
+
+  /* ---------- 通用段落 ---------- */
+  .sec{margin-top:34px;}
+  .sec-h{display:flex;align-items:baseline;gap:10px;margin-bottom:4px;}
+  .sec-h .no{font-family:var(--num);font-size:12px;font-weight:700;color:var(--orange);letter-spacing:1px;}
+  .sec-h h2{font-size:17px;font-weight:700;letter-spacing:.3px;}
+  .sec-s{font-size:12.5px;color:var(--muted);line-height:1.7;margin:6px 0 14px;}
+
+  /* ---------- 格局四类 ---------- */
+  .quad{display:grid;grid-template-columns:1fr 1fr;gap:11px;}
+  .q{
+    background:var(--card);border:1px solid var(--line);border-radius:13px;padding:16px 17px;
+  }
+  .q.me{border-color:#FFC9AE;background:#FFFBF8;box-shadow:0 6px 20px rgba(255,92,26,.07);}
+  .q .qk{font-size:10px;letter-spacing:1.5px;font-weight:700;color:var(--faint);}
+  .q.me .qk{color:var(--orange);}
+  .q .qt{font-size:14.5px;font-weight:600;margin-top:7px;}
+  .q .qn{font-size:11.5px;color:#9A9A90;margin-top:5px;line-height:1.6;}
+  .q .qd{font-size:12.5px;color:#5E5E55;margin-top:9px;line-height:1.7;}
+
+  /* ---------- 对比表 ---------- */
+  .tbl-wrap{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;}
+  .tbl-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;}
+  table{border-collapse:collapse;width:100%;min-width:640px;}
+  thead th{
+    font-size:11px;font-weight:700;letter-spacing:.6px;color:var(--muted);
+    text-align:left;padding:13px 14px;background:#FAFAF5;
+    border-bottom:1px solid var(--line);white-space:nowrap;
+  }
+  thead th.us{color:var(--orange);background:#FFF6F1;}
+  tbody td{
+    font-size:12.5px;padding:13px 14px;border-bottom:1px solid #F0F0E9;
+    vertical-align:top;line-height:1.65;color:#4A4A42;
+  }
+  tbody tr:last-child td{border-bottom:none;}
+  tbody td:first-child{font-weight:600;color:var(--ink);white-space:nowrap;}
+  tbody td.us{background:#FFFBF8;color:var(--ink);}
+  tbody td.us b{color:var(--orange);}
+  .yes{color:#2F6E56;font-weight:600;}
+  .no{color:#B5B5AC;}
+
+  /* ---------- 差异卡 ---------- */
+  .diff{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-bottom:11px;}
+  .diff-top{display:flex;align-items:center;gap:9px;flex-wrap:wrap;}
+  .diff-no{
+    font-family:var(--num);font-size:11px;font-weight:700;color:#fff;background:var(--ink);
+    width:20px;height:20px;border-radius:6px;display:flex;align-items:center;justify-content:center;
+  }
+  .diff-t{font-size:15px;font-weight:600;letter-spacing:.2px;}
+  .diff-badge{
+    font-size:10.5px;padding:2px 7px;border-radius:4px;font-weight:600;
+    background:rgba(255,92,26,.11);color:#D9480F;
+  }
+  .diff-badge.gray{background:#F1F1EA;color:#7E7E74;}
+  .diff-body{font-size:13px;color:#5E5E55;line-height:1.8;margin-top:10px;}
+  .diff-body code{
+    font-family:var(--num);font-size:12px;background:#F4F4EF;border-radius:4px;
+    padding:1.5px 5px;color:#3A3A33;
+  }
+  .cmp{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px;}
+  .cmp > div{border-radius:9px;padding:11px 13px;font-size:12px;line-height:1.7;}
+  .cmp .old{background:#F5F5F0;color:#7E7E74;}
+  .cmp .new{background:#FFF4ED;color:#8A4520;}
+  .cmp .lb{display:block;font-size:10px;letter-spacing:1.2px;font-weight:700;margin-bottom:5px;opacity:.65;}
+
+  /* ---------- 短板 ---------- */
+  .gap{background:#FAFAF5;border:1px dashed #DCDCD2;border-radius:14px;padding:18px 20px;}
+  .gap-row{display:flex;gap:12px;padding:9px 0;border-bottom:1px solid #EDEDE5;font-size:12.5px;line-height:1.7;}
+  .gap-row:last-child{border-bottom:none;padding-bottom:0;}
+  .gap-row:first-child{padding-top:0;}
+  .gap-row .g1{font-weight:600;min-width:132px;flex-shrink:0;color:#3A3A33;}
+  .gap-row .g2{color:#6E6E66;}
+
+  /* ---------- 话术 ---------- */
+  .say{background:var(--ink);color:#fff;border-radius:14px;padding:22px 22px 20px;margin-top:12px;}
+  .say .sk{font-size:10.5px;letter-spacing:2px;color:rgba(255,255,255,.4);font-weight:700;}
+  .say p{font-size:14px;line-height:1.9;margin-top:11px;color:rgba(255,255,255,.9);}
+  .say p em{font-style:normal;color:var(--orange);font-weight:600;}
+  .say .fine{font-size:11.5px;color:rgba(255,255,255,.4);line-height:1.7;margin-top:14px;
+    border-top:1px solid rgba(255,255,255,.1);padding-top:12px;}
+
+  .foot{font-size:11px;color:var(--faint);line-height:1.8;margin-top:26px;text-align:center;}
+
+  @media (max-width:640px){
+    body{padding:16px 12px 50px;}
+    .head{padding:24px 20px 22px;border-radius:18px;}
+    .head h1{font-size:21px;}
+    .head .stats{gap:20px;}
+    .head .st b{font-size:19px;}
+    .quad{grid-template-columns:1fr;}
+    .cmp{grid-template-columns:1fr;}
+    .diff{padding:15px 16px;}
+    .gap-row{flex-direction:column;gap:3px;}
+    .gap-row .g1{min-width:0;}
+    .verdict .v{font-size:15px;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="head">
+    <div class="brand">超能跑 · 竞 品 对 照</div>
+    <h1>和市面上的小程序比，差在哪</h1>
+    <div class="sub">
+      查了四类共六款在售产品，只对比能打开验证的功能，不看宣传语。
+      结论先说：<b style="color:rgba(255,255,255,.85)">省录入功夫，打不过 MAKAKA；读懂自己的成绩，目前没人做。</b>
+    </div>
+    <div class="stats">
+      <div class="st"><b>4</b><span>类产品形态</span></div>
+      <div class="st"><b>8</b><span>个对比维度</span></div>
+      <div class="st"><b>3</b><span>处真差异</span></div>
+      <div class="st"><b>4</b><span>处明显短板</span></div>
+    </div>
+    <div class="mark">
+      <i>为</i><i>自</i><i>己</i><i>跑</i><i>的</i><i>每</i><i>一</i><i>步</i>
+    </div>
+  </div>
+
+  <div class="verdict">
+    <div class="k">一 句 话 定 位</div>
+    <div class="v">别人做的是<em>收纳箱</em>，这个做的是<em>成绩单</em>。</div>
+    <div class="n">
+      MAKAKA 帮你把比赛存下来（成绩、证书、照片、奖牌、轨迹），
+      这个帮你看懂自己到底跑得怎么样（每一场的 PB 位置、同一条赛道快了多少、越野不同距离不能混着比）。
+      两者不冲突，但只有前者能靠官方合作自动同步，也只有后者愿意在你手机上算 30 场的演进。
+    </div>
+  </div>
+
+  <!-- ================= 1 格局 ================= -->
+  <div class="sec">
+    <div class="sec-h"><span class="no">01</span><h2>市面上的四种形态</h2></div>
+    <div class="sec-s">同样叫「跑步小程序」，解决的是完全不同的事。先分清楚谁在跟谁抢用户。</div>
+
+    <div class="quad">
+      <div class="q">
+        <div class="qk">A 类 · 轨迹训练</div>
+        <div class="qt">悦跑圈 / 咕咚 / Keep</div>
+        <div class="qn">悦跑圈、咕咚、Keep</div>
+        <div class="qd">记「今天跑了多少」。GPS 轨迹、配速、心率，强项是日常训练和社交裂变。比赛只是其中一个数据点，历史成绩要一场场翻记录，没有赛事维度的档案。</div>
+      </div>
+
+      <div class="q">
+        <div class="qk">B 类 · 成绩收纳</div>
+        <div class="qt">MAKAKA / 赛历365</div>
+        <div class="qn">MAKAKA 跑者超级收纳、赛历365</div>
+        <div class="qd">记「这场比赛的一切」。MAKAKA 绑定身份后自动同步历史参赛记录，把成绩、证书、赛道照片、数字奖牌、ITRA 表现分一起收进来，靠赛事官方合作铺量。赛历365 用 AI 识别证书照片写入成绩。</div>
+      </div>
+
+      <div class="q">
+        <div class="qk">C 类 · 跑者工具箱</div>
+        <div class="qt">马拉松小工具 / 疆来跑者助手</div>
+        <div class="qn">爱跑步「马拉松小工具」、疆来跑者助手</div>
+        <div class="qd">记「比赛 + 一堆小工具」。配速计算器、完赛推算、大众等级查询、BMI、足迹地图。成绩是列表，PB 就是全马、半马两个数字，没有演进过程。</div>
+      </div>
+
+      <div class="q me">
+        <div class="qk">D 类 · 你 这 个</div>
+        <div class="qt">成绩档案 + 分析引擎</div>
+        <div class="qn">超能跑</div>
+        <div class="qd">记「我这些年到底怎么跑的」。逐场还原当时的 PB、同一条赛道的历次对比、越野按 30/50/80/100/168 分档；赛前有按年份版本化的起终点路书。不登录、不上传、不收费。</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 2 对比表 ================= -->
+  <div class="sec">
+    <div class="sec-h"><span class="no">02</span><h2>八项硬碰硬</h2></div>
+    <div class="sec-s">左列是行业普遍做法，右列是这个的做法。有输有赢，输的地方不藏。</div>
+
+    <div class="tbl-wrap">
+      <div class="tbl-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:96px">维度</th>
+              <th>市面普遍做法</th>
+              <th class="us" style="width:270px">超能跑</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>成绩从哪来</td>
+              <td>MAKAKA 靠赛事官方合作自动同步，绑定即出历史记录；其余靠手输或拍照识别</td>
+              <td class="us">纯手动，但把「手动」做到最省：证书竖排文字、田协双列成绩单、Excel 整列、CSV 文件四种格式都能认，20 张证书 7ms 解析完</td>
+            </tr>
+            <tr>
+              <td>PB 怎么算</td>
+              <td>全马一个数、半马一个数，最多加个 ITRA 表现分</td>
+              <td class="us"><b>逐场还原</b>：2019 年那场是当时的 PB、比现在慢 12:30、第几次破三，一条时间线全看得见</td>
+            </tr>
+            <tr>
+              <td>赛道维度</td>
+              <td>存一条官方轨迹图，看看而已</td>
+              <td class="us"><b>同赛道历次对比 + 赛道最佳（CB）</b>：北京马拉松跑过 5 次，哪次最快、差多少、当时什么配速</td>
+            </tr>
+            <tr>
+              <td>越野怎么处理</td>
+              <td>单独列一个「越野」分类，30K 和 100K 混在一起排</td>
+              <td class="us"><b>按距离分档</b>：30 / 50 / 80 / 100 / 168 各自算 PB，不会拿 50K 的成绩去比 100K</td>
+            </tr>
+            <tr>
+              <td>赛前能看什么</td>
+              <td>赛事日历、报名时间、倒计时</td>
+              <td class="us"><b>路书</b>：60 场赛事的起终点、累计爬升、赛道难度，且<b>按比赛年份版本化</b>——2023 年的北马和 2016 年的起点不是同一个地方</td>
+            </tr>
+            <tr>
+              <td>认证等级</td>
+              <td>少数产品能查大众选手等级（按成绩算你是一级还是二级）</td>
+              <td class="us">赛事侧标 <b>田协 A / B / C 类</b>，选比赛时就知道这场是什么规格，能和地区、项目叠加筛</td>
+            </tr>
+            <tr>
+              <td>账号与隐私</td>
+              <td>要微信登录、绑定身份、上传数据；有跑友圈、排行榜、可见范围设置</td>
+              <td class="us"><b>零账号</b>：不登录、不上传、断网照用。数据只在微信本地存储里，导出是一份 JSON</td>
+            </tr>
+            <tr>
+              <td>收费</td>
+              <td>基础免费 + 会员（存储空间、识别次数、模板、照片下载都要解锁）</td>
+              <td class="us"><b>全免费</b>，没有会员、没有广告、没有积分商城。成本近乎为零，因为服务器一分钱不花</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 3 真差异 ================= -->
+  <div class="sec">
+    <div class="sec-h"><span class="no">03</span><h2>三处别人短期补不上的差异</h2></div>
+    <div class="sec-s">不是「我们也有」，是「做这个要重写数据层」。这些差异都能在小程序里当场验证。</div>
+
+    <div class="diff">
+      <div class="diff-top">
+        <span class="diff-no">1</span>
+        <span class="diff-t">PB 不是一个数字，是一段历史</span>
+        <span class="diff-badge">算法差异</span>
+      </div>
+      <div class="diff-body">
+        别人的 PB 是 <code>max()</code> 取最小值，一个字段就够。这里要按时间正序回放整个成绩序列，算出每一场「跑完那一刻的个人最好」，
+        再和最终的 PB 做差。所以数据页能给出一句话：<code>2019-11-03 北京马拉松 3:12:40，当时 PB</code>——
+        这类信息在别的产品里根本不存在，因为他们的数据模型里没有「当时」这个概念。
+      </div>
+      <div class="cmp">
+        <div class="old"><span class="lb">别 人 给 你 的</span>全马 PB 2:58:44<br>半马 PB 1:24:10</div>
+        <div class="new"><span class="lb">这 个 给 你 的</span>全马 PB 2:58:44 · 2026-03-22 无锡<br>比上一版快 3:47 · 生涯第 6 次破三<br>首马 2015-11-08 4:26:15，十一年快了 1:27:31</div>
+      </div>
+    </div>
+
+    <div class="diff">
+      <div class="diff-top">
+        <span class="diff-no">2</span>
+        <span class="diff-t">赛道路线按年份版本化</span>
+        <span class="diff-badge">数据结构差异</span>
+      </div>
+      <div class="diff-body">
+        大多数赛事的起终点、路线每年都在调。竞品的赛事库是一条记录不带年份，顶多存一张当年官方轨迹图。
+        这里的赛事库给每场赛事挂了 <code>ROUTE_HISTORY</code>，录 2018 年的比赛就调 2018 年的路线，
+        录 2025 年的调 2025 年的；你还能自己改，改动按「赛事 + 年份」单独记住，刷新赛事库不会覆盖你的版本。
+      </div>
+      <div class="cmp">
+        <div class="old"><span class="lb">别 人 给 你 的</span>北京马拉松 · 天安门广场 → 奥林匹克公园<br><span style="color:#B5B5AC">（哪一年都是这一条）</span></div>
+        <div class="new"><span class="lb">这 个 给 你 的</span>2016 版：天安门广场 → 奥林匹克公园<br>2023 版：天安门广场 → 奥林匹克中心区景观大道<br>2025 版：自己改过的，标着「我的路线」</div>
+      </div>
+    </div>
+
+    <div class="diff">
+      <div class="diff-top">
+        <span class="diff-no">3</span>
+        <span class="diff-t">越野按距离分档，不混着比</span>
+        <span class="diff-badge">领域细节</span>
+      </div>
+      <div class="diff-body">
+        越野赛每年距离都不一样，崇礼 168 有 30K、50K、70K、100K、168K 五个组。
+        竞品通常只分「马拉松 / 越野」两类，或者干脆只给一个 ITRA 表现分。
+        这里按 <code>trail_30 / 50 / 80 / 100 / 168</code> 五个档位各自算 PB，
+        录的时候可以自填实际距离和爬升——因为同一个人 50K 的 PB 和 100K 的 PB 本来就该分开看。
+      </div>
+      <div class="cmp">
+        <div class="old"><span class="lb">别 人 给 你 的</span>越野 PB：8:12:30<br><span style="color:#B5B5AC">（50K 和 168K 放在一起）</span></div>
+        <div class="new"><span class="lb">这 个 给 你 的</span>30K 4:12:05 · 50K 8:12:30<br>100K 15:48:20 · 168K 32:10:44</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 4 短板 ================= -->
+  <div class="sec">
+    <div class="sec-h"><span class="no">04</span><h2>四处明显短板</h2></div>
+    <div class="sec-s">推广时一定会被人问到的四点，先想清楚怎么答，别等用户来告诉你。</div>
+
+    <div class="gap">
+      <div class="gap-row">
+        <div class="g1">没有官方数据合作</div>
+        <div class="g2">MAKAKA 是赛事官方数据合作伙伴，用户绑一次身份，十年记录自己就长出来了。这是平台级能力，靠写代码补不上——要么去谈赛事合作，要么接受「手动录入」这个前提，把录入体验做到极致。</div>
+      </div>
+      <div class="gap-row">
+        <div class="g1">赛事库只有 60 场</div>
+        <div class="g2">一个人跑十年大概 30—60 场，其中总有几场是小赛事、境外赛事、早年赛事。库里没有就只能手填名字和城市，没有路书、没有等级。下一轮最该补的是「赛事库里没有？自己加一场」，存本地、下次直接选。</div>
+      </div>
+      <div class="gap-row">
+        <div class="g1">不存证书、照片、奖牌</div>
+        <div class="g2">「收纳」这个场景直接让给 MAKAKA，别去抢。用户完全可以两个都用：MAKAKA 存记忆，这个看成绩。硬要什么都做，反而两头都不深。</div>
+      </div>
+      <div class="gap-row">
+        <div class="g1">数据只在本地，丢了就没了</div>
+        <div class="g2">不登录是卖点，也是风险。换手机、清缓存、卸载重装都会丢，现在只能手动导出 JSON 再恢复。这是「零账号」的代价，短期建议：首次进入就把「导出备份」摆在显眼位置，别藏在「我的」里第三屏。</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 5 话术 ================= -->
+  <div class="sec">
+    <div class="sec-h"><span class="no">05</span><h2>对外怎么说</h2></div>
+    <div class="sec-s">三句话，按场合挑一句用。别贬低竞品——很多跑者手机里本来就装着悦跑圈和 MAKAKA。</div>
+
+    <div class="say">
+      <div class="sk">给 跑 了 五 年 以 上 的 人</div>
+      <p>
+        你还记得自己第一次破四是什么时候吗？<em>这个能告诉你：哪一场、当时排第几、比上一次快了多少、离破三还差几分几秒。</em>
+        别的 App 只记你的最好成绩，它记你每一次变好的过程。
+      </p>
+      <div class="fine">切入口：老跑者的「PB 焦虑」和「回忆需求」，不是「录入效率」。</div>
+    </div>
+
+    <div class="say" style="margin-top:12px">
+      <div class="sk">给 不 想 被 收 集 数 据 的 人</div>
+      <p>
+        不用登录、不用绑定身份、不上传任何一条成绩，<em>断网也能用</em>。
+        你的比赛记录只存在你自己手机的微信里，导出来是一份 JSON，随时能带走。
+      </p>
+      <div class="fine">切入口：隐私敏感人群，以及越野跑者（很多人不愿意把身份信息交给第三方平台）。</div>
+    </div>
+
+    <div class="say" style="margin-top:12px">
+      <div class="sk">给 跑 团 里 的 小 白</div>
+      <p>
+        第一次跑完不用研究记哪儿——<em>把证书截图长按提取文字，粘进来，它自己认日期、认赛事、认净成绩</em>。
+        顺手告诉你这场在田协是 A 类还是 B 类，起终点在哪，爬升多少。跑完十场，你的曲线自己就出来了。
+      </p>
+      <div class="fine">切入口：新人第一场比赛后的「然后呢」，这是转化率最高的时刻。</div>
+    </div>
+  </div>
+
+  <div class="foot">
+    竞品信息来自公开可查的产品介绍与用户测评（2026 年 8—10 月），功能以各家小程序实际版本为准。<br>
+    本页只做定位参考，不构成对任何产品的评价。
+  </div>
+
+</div>
+</body>
+</html>

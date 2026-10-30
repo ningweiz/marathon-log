@@ -1,0 +1,51 @@
+@import "../styles/icons.wxss";
+
+.tabbar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 999;
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(20rpx);
+  border-top: 2rpx solid #E8E8E2;
+}
+
+.tabbar-inner {
+  display: flex;
+  height: 104rpx;
+}
+
+.tab {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  transition: all 0.2s;
+}
+
+/* tab 小图标（icon 源在 tools/build-icons.js，随 icons.wxss 生成） */
+.tab-ico {
+  width: 44rpx;
+  height: 44rpx;
+  margin-bottom: 6rpx;
+}
+
+.tab-text {
+  font-size: 24rpx;
+  color: #8B8B9C;
+  letter-spacing: 1rpx;
+  transition: all 0.2s;
+}
+
+.tab-on .tab-text {
+  color: #14140F;
+  font-weight: 700;
+}
+
+.tabbar-safe {
+  height: env(safe-area-inset-bottom);
+  background: #FFFFFF;
+}

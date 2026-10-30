@@ -1,0 +1,466 @@
+.detail-page {
+  min-height: 100vh;
+  padding-bottom: calc(200rpx + env(safe-area-inset-bottom));
+}
+
+/* ================= HERO ================= */
+.hero {
+  margin: 24rpx 32rpx 0;
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(152deg, #2A1263 0%, #6B1B6E 40%, #C41E56 72%, #FF6A00 100%);
+  box-shadow: 0 14rpx 40rpx rgba(120, 20, 90, 0.28);
+  border-radius: 28rpx;
+  padding: 34rpx 32rpx 38rpx;
+}
+
+.hero::before {
+  content: "";
+  position: absolute;
+  right: -170rpx;
+  top: -180rpx;
+  width: 500rpx;
+  height: 500rpx;
+  background: radial-gradient(circle, rgba(0, 224, 198, 0.48) 0%, rgba(0, 224, 198, 0) 68%);
+  pointer-events: none;
+}
+
+.hero::after {
+  content: "";
+  position: absolute;
+  left: -160rpx;
+  bottom: -210rpx;
+  width: 540rpx;
+  height: 540rpx;
+  background: radial-gradient(circle, rgba(255, 200, 0, 0.4) 0%, rgba(255, 200, 0, 0) 70%);
+  pointer-events: none;
+}
+
+.hero > view {
+  position: relative;
+  z-index: 2;
+}
+
+.hero-top {
+  display: flex;
+  align-items: center;
+}
+
+.hero-date {
+  font-size: 22rpx;
+  color: rgba(255, 255, 255, 0.5);
+  letter-spacing: 1rpx;
+}
+
+.hero-sep {
+  margin: 0 10rpx;
+  color: rgba(255, 255, 255, 0.25);
+  font-size: 20rpx;
+}
+
+.hero-wd {
+  font-size: 22rpx;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.hero-type {
+  margin-left: auto;
+  font-size: 19rpx;
+  color: #FFFFFF;
+  background: rgba(255, 255, 255, 0.14);
+  padding: 6rpx 14rpx;
+  border-radius: 6rpx;
+  letter-spacing: 1rpx;
+}
+
+.hero-name {
+  font-size: 42rpx;
+  font-weight: 700;
+  color: #FFFFFF;
+  margin-top: 20rpx;
+  letter-spacing: -0.5rpx;
+  line-height: 1.3;
+}
+
+.hero-city {
+  font-size: 21rpx;
+  color: rgba(255, 255, 255, 0.38);
+  margin-top: 8rpx;
+}
+
+.hero-divider {
+  height: 2rpx;
+  background: rgba(255, 255, 255, 0.1);
+  margin: 30rpx 0 26rpx;
+}
+
+.hero-time {
+  font-size: 104rpx;
+  font-weight: 700;
+  color: #FFFFFF;
+  letter-spacing: -5rpx;
+  line-height: 1.05;
+  margin-left: -4rpx;
+  text-shadow: 0 0 46rpx rgba(255, 214, 120, 0.5), 0 8rpx 28rpx rgba(60, 0, 40, 0.35);
+}
+
+.hero-pace {
+  font-size: 21rpx;
+  color: rgba(255, 255, 255, 0.42);
+  margin-top: 14rpx;
+  letter-spacing: 0.5rpx;
+}
+
+/* ================= PB 横幅 ================= */
+.banner {
+  margin: 20rpx 32rpx 0;
+  border-radius: 16rpx;
+  padding: 24rpx 26rpx;
+  display: flex;
+  align-items: center;
+}
+
+.banner-pb {
+  background: linear-gradient(135deg, #FF2E63 0%%, #FF7A00 100%%);
+  box-shadow: 0 8rpx 24rpx rgba(255, 46, 99, 0.34);
+}
+
+.banner-keep {
+  background: #FFE8F0;
+}
+
+.banner-first {
+  background: #F4EEFA;
+}
+
+.banner-gap {
+  background: #FFFFFF;
+}
+
+.banner-icon {
+  font-size: 20rpx;
+  margin-right: 12rpx;
+}
+
+.banner-text {
+  font-size: 24rpx;
+  font-weight: 600;
+}
+
+.banner-pb .banner-text,
+.banner-pb .banner-icon {
+  color: #FFFFFF;
+}
+
+.banner-keep .banner-text,
+.banner-keep .banner-icon {
+  color: #FF2E63;
+}
+
+.banner-first .banner-text {
+  color: #45415F;
+}
+
+.banner-first .banner-icon {
+  color: #8B87A8;
+}
+
+.banner-gap .banner-text {
+  color: #8B87A8;
+  font-weight: 500;
+}
+
+.banner-gap .banner-icon {
+  color: #C9C5D8;
+}
+
+/* ================= 指标网格 ================= */
+.grid {
+  display: flex;
+  flex-wrap: wrap;
+  background: #FFFFFF;
+  border-radius: 24rpx;
+  margin-top: 20rpx;
+  padding: 12rpx 0;
+}
+
+.gitem {
+  width: 33.333%;
+  padding: 22rpx 8rpx;
+  text-align: center;
+}
+
+.gval {
+  font-size: 31rpx;
+  font-weight: 700;
+  letter-spacing: -0.5rpx;
+  line-height: 1.2;
+}
+
+.glabel {
+  font-size: 19rpx;
+  color: #A9A5C0;
+  margin-top: 8rpx;
+}
+
+/* ================= 赛道 ================= */
+.course {
+  padding: 30rpx 28rpx;
+}
+
+.course-row {
+  display: flex;
+}
+
+.crail {
+  width: 30rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex-shrink: 0;
+  padding: 8rpx 0;
+}
+
+.cdot {
+  width: 14rpx;
+  height: 14rpx;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.cdot-start {
+  background: #FF2E63;
+  box-shadow: 0 0 0 6rpx rgba(255, 46, 99, 0.12);
+}
+
+.cdot-end {
+  background: #12102A;
+}
+
+.cline {
+  flex: 1;
+  width: 2rpx;
+  min-height: 34rpx;
+  margin: 8rpx 0;
+  background: repeating-linear-gradient(
+    180deg,
+    #D8D3E4 0,
+    #D8D3E4 7rpx,
+    transparent 7rpx,
+    transparent 14rpx
+  );
+}
+
+.cstops {
+  flex: 1;
+  min-width: 0;
+}
+
+.cstop {
+  display: flex;
+  align-items: center;
+}
+
+.cstop + .cstop {
+  margin-top: 30rpx;
+}
+
+.ctag {
+  font-size: 19rpx;
+  color: #A9A5C0;
+  width: 64rpx;
+  flex-shrink: 0;
+}
+
+.cname {
+  flex: 1;
+  font-size: 27rpx;
+  font-weight: 600;
+  min-width: 0;
+}
+
+.cmap {
+  font-size: 20rpx;
+  color: #FF2E63;
+  padding: 4rpx 12rpx;
+  background: #FFE8F0;
+  border-radius: 6rpx;
+  flex-shrink: 0;
+  margin-left: 12rpx;
+}
+
+.course-metrics {
+  display: flex;
+  align-items: flex-start;
+  margin-top: 30rpx;
+  padding-top: 26rpx;
+  border-top: 2rpx solid #F5EFFB;
+}
+
+.cm {
+  flex: 1;
+  text-align: center;
+}
+
+.cm-val {
+  height: 34rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 30rpx;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.cm-dots {
+  height: 34rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cmd {
+  width: 20rpx;
+  height: 8rpx;
+  border-radius: 4rpx;
+  background: #EFE9F7;
+  margin: 0 2rpx;
+}
+
+.cmd-on {
+  background: linear-gradient(135deg, #FF2E63 0%, #FF7A00 100%);
+}
+
+.cm-label {
+  font-size: 19rpx;
+  color: #A9A5C0;
+  margin-top: 10rpx;
+}
+
+.cm-line {
+  width: 2rpx;
+  height: 46rpx;
+  background: #F5EFFB;
+  margin-top: 4rpx;
+}
+
+.course-feature {
+  font-size: 23rpx;
+  color: #6E6A8A;
+  line-height: 1.8;
+  margin-top: 26rpx;
+  padding: 22rpx;
+  background: #FDFAFF;
+  border-radius: 14rpx;
+}
+
+/* ================= 同赛道历次 ================= */
+.runs {
+  padding: 4rpx 28rpx;
+}
+
+.run {
+  display: flex;
+  align-items: center;
+  padding: 24rpx 0;
+  border-bottom: 2rpx solid #F5EFFB;
+}
+
+.run:last-child {
+  border-bottom: none;
+}
+
+.run-date {
+  font-size: 23rpx;
+  color: #8B87A8;
+  width: 210rpx;
+  flex-shrink: 0;
+}
+
+.run-mid {
+  flex: 1;
+}
+
+.run-type {
+  font-size: 21rpx;
+  color: #A9A5C0;
+}
+
+.run-cur-tag {
+  font-size: 17rpx;
+  color: #FF2E63;
+  background: #FFE8F0;
+  padding: 3rpx 8rpx;
+  border-radius: 5rpx;
+  margin-left: 10rpx;
+}
+
+.run-time {
+  font-size: 32rpx;
+  font-weight: 700;
+  letter-spacing: -0.5rpx;
+}
+
+.run-best {
+  color: #FF2E63;
+}
+
+/* ================= 赛记 ================= */
+.note-card {
+  padding: 32rpx 30rpx;
+}
+
+.note-text {
+  font-size: 26rpx;
+  line-height: 1.9;
+  color: #45415F;
+}
+
+.detail-tip {
+  text-align: center;
+  font-size: 20rpx;
+  color: #B9B5CB;
+  padding: 40rpx 20rpx;
+  line-height: 1.6;
+}
+
+/* ================= 底部操作 ================= */
+.footer {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  padding: 16rpx 32rpx calc(16rpx + env(safe-area-inset-bottom));
+  background: rgba(250, 246, 254, 0.96);
+  backdrop-filter: blur(20rpx);
+  border-top: 2rpx solid #EDE7F5;
+  z-index: 100;
+}
+
+.fbtn {
+  height: 92rpx;
+  line-height: 92rpx;
+  border-radius: 46rpx;
+  text-align: center;
+  font-size: 29rpx;
+  font-weight: 600;
+}
+
+.fbtn-ghost {
+  width: 180rpx;
+  background: #FFFFFF;
+  color: #8B87A8;
+  margin-right: 16rpx;
+  border: 2rpx solid #EDE7F5;
+}
+
+.fbtn-main {
+  flex: 1;
+  background: #12102A;
+  color: #FFFFFF;
+}
+
+.fbtn:active {
+  opacity: 0.8;
+}

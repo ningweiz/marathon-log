@@ -1,0 +1,164 @@
+<view class="page year-page">
+
+  <!-- 年份切换 -->
+  <scroll-view class="year-scroll" scroll-x show-scrollbar="{{false}}">
+    <view
+      class="year-chip num {{activeYear === item ? 'year-on' : ''}}"
+      wx:for="{{years}}"
+      wx:key="*this"
+      data-year="{{item}}"
+      bindtap="onYearTap"
+    >{{item}}</view>
+  </scroll-view>
+
+  <block wx:if="{{rep}}">
+
+    <!-- ============ 年度成绩单（深色 hero） ============ -->
+    <view class="hero">
+      <view class="hero-year num">{{rep.year}}</view>
+      <view class="hero-line">{{rep.headline || '这一年还没有完赛记录'}}</view>
+
+      <view class="hero-grid">
+        <view class="hg">
+          <view class="hg-val num">{{rep.count}}</view>
+          <view class="hg-label">完赛（场）</view>
+        </view>
+        <view class="hg">
+          <view class="hg-val num">{{rep.totalDistance}}</view>
+          <view class="hg-label">里程（km）</view>
+        </view>
+        <view class="hg">
+          <view class="hg-val num">{{rep.totalTimeText}}</view>
+          <view class="hg-label">在跑时间</view>
+        </view>
+        <view class="hg">
+          <view class="hg-val num">{{rep.cities}}</view>
+          <view class="hg-label">城市</view>
+        </view>
+      </view>
+
+      <!-- 月历：这一年每个月跑了几场 -->
+      <view class="hero-months" wx:if="{{!rep.empty}}">
+        <view class="hm-col" wx:for="{{months}}" wx:key="m" wx:for-item="mo">
+          <view class="hm-track">
+            <view class="hm-fill" style="height:{{mo.pct}}%"></view>
+          </view>
+          <view class="hm-m num">{{mo.m}}</view>
+        </view>
+      </view>
+
+      <!-- 最提气的一刷 -->
+      <view class="hero-imp" wx:if="{{rep.bigImprove}}">
+        <text class="hero-imp-label">最提气的一刷</text>
+        <text class="hero-imp-text">{{rep.bigImprove.raceName}} {{rep.bigImprove.typeLabel}} {{rep.bigImprove.timeText}}，{{rep.bigImprove.improveText}}</text>
+      </view>
+    </view>
+
+    <!-- ============ 年度最好 ============ -->
+    <block wx:if="{{!rep.empty}}">
+      <view class="section-title">年度最好</view>
+      <view class="card bestcard">
+        <view class="best-row" wx:if="{{rep.bestFull}}">
+          <text class="best-k">全马最好</text>
+          <view class="best-main">
+            <text class="best-race ellipsis">{{rep.bestFull.raceName}}</text>
+            <text class="best-date">{{rep.bestFull.city}} · {{rep.bestFull.dateText}}</text>
+          </view>
+          <text class="best-time num">{{rep.bestFull.timeText}}</text>
+        </view>
+        <view class="best-row" wx:if="{{rep.bestHalf}}">
+          <text class="best-k">半马最好</text>
+          <view class="best-main">
+            <text class="best-race ellipsis">{{rep.bestHalf.raceName}}</text>
+            <text class="best-date">{{rep.bestHalf.city}} · {{rep.bestHalf.dateText}}</text>
+          </view>
+          <text class="best-time num">{{rep.bestHalf.timeText}}</text>
+        </view>
+        <view class="best-row" wx:if="{{rep.bestTrail}}">
+          <text class="best-k">{{rep.bestTrail.typeLabel}}</text>
+          <view class="best-main">
+            <text class="best-race ellipsis">{{rep.bestTrail.raceName}}</text>
+            <text class="best-date">{{rep.bestTrail.city}} · {{rep.bestTrail.dateText}}</text>
+          </view>
+          <text class="best-time num">{{rep.bestTrail.timeText}}</text>
+        </view>
+      </view>
+
+      <!-- ============ PB 时刻 ============ -->
+      <block wx:if="{{rep.pbEvents.length}}">
+        <view class="section-title">PB 时刻</view>
+        <view class="card pbcard">
+          <view
+            class="pb-row"
+            wx:for="{{rep.pbEvents}}"
+            wx:key="date"
+            data-id="{{item.recordId}}"
+            bindtap="goDetail"
+          >
+            <text class="pb-date num">{{item.date}}</text>
+            <view class="pb-main">
+              <text class="pb-race ellipsis">{{item.raceName}}</text>
+              <text class="pb-type">{{item.typeLabel}}</text>
+            </view>
+            <view class="pb-right">
+              <text class="pb-time num">{{item.timeText}}</text>
+              <text class="pb-imp">{{item.improveText}}</text>
+            </view>
+          </view>
+        </view>
+      </block>
+
+      <!-- ============ 每一场 ============ -->
+      <view class="section-title">每一场</view>
+      <view class="card racelist">
+        <view
+          class="rl-row {{idx === rep.races.length - 1 ? 'rl-last' : ''}}"
+          wx:for="{{rep.races}}"
+          wx:key="id"
+          wx:for-index="idx"
+          data-id="{{item.id}}"
+          bindtap="goDetail"
+        >
+          <text class="rl-date num">{{item.dateText}}</text>
+          <view class="rl-main">
+            <text class="rl-race ellipsis">{{item.raceName}}</text>
+            <text class="rl-sub">{{item.city}} · {{item.typeLabel}} · {{item.paceText}}/km</text>
+          </view>
+          <view class="pbm ico ico-pbmark lime" wx:if="{{item.isBest}}"></view>
+          <text class="rl-time num">{{item.timeText}}</text>
+        </view>
+      </view>
+
+      <view class="yposter" wx:if="{{!rep.empty}}" bindtap="makePoster">
+        <view class="ico ico-award yposter-ico"></view>
+        <text>{{posterBusy ? '正在生成…' : '生成年度海报'}}</text>
+      </view>
+
+      <view class="bottom-tip">花环标记的是当年这个项目的最好成绩 · 海报可以直接发给跑友</view>
+    </block>
+
+    <!-- 空年份 -->
+    <view class="empty" wx:if="{{rep.empty}}">
+      <view class="empty-icon">🗓</view>
+      <view class="empty-title">{{rep.year}} 年还没有记录</view>
+      <view class="empty-desc">换一年看看，或者去记一场</view>
+    </view>
+
+  </block>
+
+  <!-- 离屏画布：只为生成海报，不参与布局 -->
+  <canvas type="2d" id="yearCanvas" class="share-canvas"></canvas>
+
+  <!-- 海报预览 -->
+  <view class="share-mask" wx:if="{{sharing}}" catchtap="closeShare">
+    <view class="share-box" catchtap="noop">
+      <image class="share-img" src="{{sharePath}}" mode="widthFix" show-menu-by-longpress="{{true}}" />
+      <view class="share-actions">
+        <view class="share-act" bindtap="savePoster">保存到相册</view>
+        <view class="share-act primary" bindtap="sendPoster">发给朋友</view>
+      </view>
+      <view class="share-hint">3:4 竖版 · 长按图片也能保存</view>
+    </view>
+  </view>
+
+</view>

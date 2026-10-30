@@ -1,0 +1,221 @@
+<view class="edit-page">
+
+  <!-- ========== 1. 赛事 / 路书 ========== -->
+  <view class="sheet">
+    <view class="sheet-head">
+      <text class="sheet-title">赛事</text>
+      <text class="sheet-action" bindtap="goPickRace">赛事库 ›</text>
+    </view>
+
+    <!-- 已选：路书卡 -->
+    <view class="route-card" wx:if="{{race}}">
+      <view class="route-top">
+        <view class="route-title-wrap">
+          <text class="route-name">{{race.name}}</text>
+          <text class="route-change" bindtap="goPickRace">更换</text>
+        </view>
+        <view class="route-meta">{{race.city}} · {{race.month}} 月 · 爬升 {{race.gain}}m · 海拔 {{race.altitude}}m</view>
+      </view>
+
+      <view class="route-body">
+        <view class="route-rail">
+          <view class="r-dot r-dot-start"></view>
+          <view class="r-line"></view>
+          <view class="r-dot r-dot-end"></view>
+        </view>
+        <view class="route-stops">
+          <view class="r-stop">
+            <text class="r-stop-tag">起点</text>
+            <text class="r-stop-name">{{race.start}}</text>
+          </view>
+          <view class="r-stop">
+            <text class="r-stop-tag">终点</text>
+            <text class="r-stop-name">{{race.finish}}</text>
+          </view>
+        </view>
+      </view>
+
+      <view class="route-diff">
+        <text class="rd-label">赛道难度</text>
+        <view class="rd-dots">
+          <view class="rd-dot {{race.difficulty >= 1 ? 'rd-on' : ''}}"></view>
+          <view class="rd-dot {{race.difficulty >= 2 ? 'rd-on' : ''}}"></view>
+          <view class="rd-dot {{race.difficulty >= 3 ? 'rd-on' : ''}}"></view>
+          <view class="rd-dot {{race.difficulty >= 4 ? 'rd-on' : ''}}"></view>
+          <view class="rd-dot {{race.difficulty >= 5 ? 'rd-on' : ''}}"></view>
+        </view>
+      </view>
+
+      <view class="route-feature" wx:if="{{race.feature}}">{{race.feature}}</view>
+    </view>
+
+    <!-- 手动填写 -->
+    <view wx:else>
+      <view class="field">
+        <text class="field-label">赛事名称</text>
+        <input
+          class="field-input"
+          placeholder="例如：2026 城市半程马拉松"
+          placeholder-class="ph"
+          value="{{raceNameInput}}"
+          bindinput="onRaceNameInput"
+        />
+      </view>
+      <view class="field field-last">
+        <text class="field-label">城市</text>
+        <input
+          class="field-input"
+          placeholder="例如：杭州"
+          placeholder-class="ph"
+          value="{{cityInput}}"
+          bindinput="onCityInput"
+        />
+      </view>
+      <view class="pick-hint" bindtap="goPickRace">从赛事库选一场，城市、起终点、爬升全自动填好 ›</view>
+    </view>
+  </view>
+
+  <!-- ========== 2. 日期 + 项目 ========== -->
+  <view class="sheet">
+    <picker mode="date" value="{{date}}" start="{{dateStart}}" end="{{dateEnd}}" bindchange="onDateChange">
+      <view class="field">
+        <text class="field-label">比赛日期</text>
+        <view class="field-value num">{{date}}</view>
+        <text class="field-arrow">›</text>
+      </view>
+    </picker>
+
+    <view class="field field-last field-col">
+      <text class="field-label">项目</text>
+      <view class="type-chips">
+        <view
+          class="tchip {{typeIndex === index ? 'tchip-on' : ''}}"
+          wx:for="{{typeChips}}"
+          wx:key="key"
+          data-index="{{index}}"
+          bindtap="onTypeTap"
+        >{{item.label}}</view>
+      </view>
+    </view>
+
+    <view class="field field-last" wx:if="{{typeChips[typeIndex].key === 'other'}}">
+      <text class="field-label">距离 (km)</text>
+      <input
+        class="field-input num"
+        type="digit"
+        placeholder="30"
+        placeholder-class="ph"
+        value="{{customDistance}}"
+        bindinput="onDistanceInput"
+      />
+    </view>
+  </view>
+
+  <!-- ========== 3. 成绩 ========== -->
+  <view class="time-card">
+    <view class="time-card-label">完成时间 · 净成绩</view>
+
+    <picker mode="multiSelector" range="{{timeCols}}" value="{{timeValue}}" bindchange="onTimeChange">
+      <view class="time-value num">{{timeText}}</view>
+      <view class="time-tap">轻触数字滚动选择</view>
+    </picker>
+
+    <view class="time-metrics">
+      <view class="tm">
+        <view class="tm-num num">{{paceText}}</view>
+        <view class="tm-label">平均配速 /km</view>
+      </view>
+      <view class="tm-line"></view>
+      <view class="tm">
+        <view class="tm-num num">{{speedText}}</view>
+        <view class="tm-label">平均时速 km/h</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- ========== 4. 更多信息 ========== -->
+  <view class="more-toggle" bindtap="toggleMore">
+    <text class="mt-text">更多信息</text>
+    <text class="mt-sub">枪声成绩 · 名次 · 天气 · 感受 · 赛记</text>
+    <text class="mt-arrow {{showMore ? 'mt-arrow-up' : ''}}">⌄</text>
+  </view>
+
+  <view class="sheet" wx:if="{{showMore}}">
+    <view class="field">
+      <text class="field-label">枪声成绩</text>
+      <input
+        class="field-input num"
+        placeholder="3:30:12，不填默认同净成绩"
+        placeholder-class="ph"
+        value="{{gunTime}}"
+        bindinput="onGunInput"
+      />
+    </view>
+
+    <view class="field field-col">
+      <text class="field-label">名次</text>
+      <view class="rank-row">
+        <input class="rank-input num" type="number" placeholder="总名次" placeholder-class="ph" value="{{rankOverall}}" data-k="rankOverall" bindinput="onRankInput" />
+        <input class="rank-input num" type="number" placeholder="性别" placeholder-class="ph" value="{{rankGender}}" data-k="rankGender" bindinput="onRankInput" />
+        <input class="rank-input num" type="number" placeholder="年龄组" placeholder-class="ph" value="{{rankGroup}}" data-k="rankGroup" bindinput="onRankInput" />
+      </view>
+    </view>
+
+    <view class="field field-col">
+      <text class="field-label">天气</text>
+      <view class="wchips">
+        <view
+          class="wchip {{weather === item ? 'wchip-on' : ''}}"
+          wx:for="{{weatherChips}}"
+          wx:key="*this"
+          data-v="{{item}}"
+          bindtap="onWeatherTap"
+        >{{item}}</view>
+      </view>
+      <input
+        class="temp-input num"
+        placeholder="气温，例如 12°C"
+        placeholder-class="ph"
+        value="{{temp}}"
+        bindinput="onTempInput"
+      />
+    </view>
+
+    <view class="field field-col">
+      <text class="field-label">跑完的感受</text>
+      <view class="feel-row">
+        <view
+          class="feel {{feeling === item.v ? 'feel-on' : ''}}"
+          wx:for="{{feelings}}"
+          wx:key="v"
+          data-v="{{item.v}}"
+          bindtap="onFeelingTap"
+        >
+          <view class="feel-bar" style="height:{{item.v * 8 + 12}}rpx"></view>
+          <text class="feel-label">{{item.label}}</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="field field-last field-col">
+      <text class="field-label">赛记</text>
+      <textarea
+        class="note-input"
+        placeholder="这场比赛发生了什么？天气、配速、崩掉的地方、冲线的感觉…"
+        placeholder-class="ph"
+        value="{{note}}"
+        maxlength="500"
+        bindinput="onNoteInput"
+        auto-height
+      />
+    </view>
+  </view>
+
+  <view class="edit-tip">路书信息来自赛事库，可在「详情 → 编辑」里改成实际数据</view>
+
+  <!-- ========== 底部保存 ========== -->
+  <view class="footer">
+    <button class="save-btn" bindtap="onSave">{{isEdit ? '保存修改' : '保存这场记录'}}</button>
+  </view>
+
+</view>

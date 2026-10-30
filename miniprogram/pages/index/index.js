@@ -1,0 +1,353 @@
+const store = require('../../utils/store');
+const auth = require('../../utils/auth');
+const { analyze } = require('../../utils/pb');
+const fmt = require('../../utils/format');
+const tgt = require('../../utils/target');
+const shareCover = require('../../utils/share-cover');
+
+const ONBOARD_KEY = 'marathon_onboard_v1';
+const GOAL_KEY = 'marathon_year_goal_v1';
+
+/** 读取今年目标（跨年自动作废，不打扰用户） */
+function readGoal(year) {
+  try {
+    const v = wx.getStorageSync(GOAL_KEY);
+    if (v && Number(v.year) === year) return Number(v.goal) || 0;
+  } catch (e) { /* 忽略 */ }
+  return 0;
+}
+
+/** 目标视图模型：进度百分比 + 一句人话 */
+function buildGoal(year, done) {
+  const goal = readGoal(year);
+  if (!goal) return { goal: 0, done: done, pct: 0, tip: '', achieved: false };
+
+  const pct = Math.min(100, Math.round((done / goal) * 100));
+  const achieved = done >= goal;
+  return {
+    goal: goal,
+    done: done,
+    pct: pct,
+    achieved: achieved,
+    tip: achieved
+      ? (done > goal ? '已达成 · 超额 ' + (done - goal) + ' 场' : '目标达成 · 正好跑满')
+      : '还差 ' + (goal - done) + ' 场'
+  };
+}
+
+Page({
+  data: {
+    navPad: 88,
+    ready: false,
+    hasData: false,
+    // 首启引导
+    showOnboard: false,
+    // 示例数据提示
+    seedCount: 0,
+    topKind: 'tg',
+    cloudOn: false,
+    // 我的下一场
+    target: null,
+    // 主页背景标语（竖排两列：右列先读）
+    sloganCols: [
+      { id: 'a', chars: '为自己跑的每一步'.split('') },
+      { id: 'b', chars: '都值得记下来'.split('') }
+    ],
+    hero: null,
+    subPB: null,
+    totals: null,
+    spanText: '',
+    recent: [],
+    yearBars: [],
+    yearNow: 2026,
+    yearCount: 0,
+    goal: { goal: 0, done: 0, pct: 0, tip: '', achieved: false }
+  },
+
+  onLoad() {
+    // 计算状态栏 + 胶囊按钮高度，避免内容被挡住
+    let navPad = 88;
+    try {
+      const win = wx.getWindowInfo ? wx.getWindowInfo() : wx.getSystemInfoSync();
+      const menu = wx.getMenuButtonBoundingClientRect();
+      const statusBar = win.statusBarHeight || 20;
+      const navH = (menu.top - statusBar) * 2 + menu.height;
+      navPad = statusBar + (isNaN(navH) ? 44 : navH) + 10;
+    } catch (e) {
+      navPad = 88;
+    }
+    this.setData({ navPad: navPad });
+
+    // 首启引导：第一次打开才出现，看完任意出口就不再打扰
+    let onboardDone = false;
+    try { onboardDone = !!wx.getStorageSync(ONBOARD_KEY); } catch (e) { onboardDone = true; }
+    if (!onboardDone) this.setData({ showOnboard: true });
+  },
+
+  onShow() {
+    if (typeof this.getTabBar === 'function' && this.getTabBar()) {
+      this.getTabBar().setData({ selected: 0 });
+    }
+    this.refresh();
+  },
+
+  onPullDownRefresh() {
+    this.refresh();
+    wx.stopPullDownRefresh();
+  },
+
+  refresh() {
+    const raw = store.all();
+    const a = analyze(raw);
+    const yearNow = new Date().getFullYear();
+
+    // ---- 主 PB：优先全马，没有全马则用半马 ----
+    let hero = null;
+    let subPB = null;
+
+    if (a.pbs.full) {
+      hero = this.buildHero(a.pbs.full, '全程马拉松');
+      if (a.pbs.half) subPB = this.buildPB(a.pbs.half);
+    } else if (a.pbs.half) {
+      hero = this.buildHero(a.pbs.half, '半程马拉松');
+    } else {
+      const keys = Object.keys(a.pbs);
+      if (keys.length) hero = this.buildHero(a.pbs[keys[0]], a.pbs[keys[0]].typeFull);
+    }
+
+    // ---- 统计条 ----
+    const totals = a.totals;
+    const spanText = totals.minYear
+      ? totals.minYear + ' — ' + totals.maxYear + ' · ' + totals.span + ' 年'
+      : '';
+
+    // ---- 最近 3 场 ----
+    const recent = a.list.filter(function (r) { return r._valid; }).slice(0, 3);
+
+    // ---- 年度柱状（最近 8 年） ----
+    const yearBars = a.yearStats.slice(-8).map(function (y) {
+      return {
+        year: String(y.year).slice(2),
+        fullYear: y.year,
+        count: y.count,
+        barPct: y.barPct,
+        active: y.year === yearNow
+      };
+    });
+
+    const yStat = a.yearStats.filter(function (y) { return y.year === yearNow; })[0];
+
+    // 示例数据条数（用来提醒「这不是你的成绩」）
+    const all = store.all();
+    let seedCount = 0;
+    all.forEach(function (r) { if (r.isSeed) seedCount++; });
+
+    // 目标赛事如果也在赛事库里标过状态（已报名 / 已中签），卡片上直接挂出来
+    const goalRace = tgt.get();
+    const targetView = tgt.view(goalRace);
+    if (targetView && goalRace && goalRace.raceId) {
+      const st = store.raceStatus(goalRace.raceId);
+      targetView.statusText = store.STATUS_MAP[st] || '';
+      targetView.statusClass = st ? 'tg-st-' + st : '';
+    }
+
+    this.setData({
+      ready: true,
+      hasData: totals.count > 0,
+      hero: hero,
+      subPB: subPB,
+      totals: totals,
+      spanText: spanText,
+      recent: recent,
+      yearBars: yearBars,
+      yearNow: yearNow,
+      yearCount: yStat ? yStat.count : 0,
+      goal: buildGoal(yearNow, yStat ? yStat.count : 0),
+      seedCount: seedCount,
+      // 谁排在 hero 下面，就由谁向上压 72rpx（负边距只给第一个块，避免压住下一张卡）
+      topKind: seedCount > 0 ? 'seed' : 'tg',
+      // 底部那句「数据存在哪」要跟着真实状态走：已连云端就说云端，没连就说本机
+      cloudOn: auth.isCloud(),
+      target: targetView
+    });
+  },
+
+  buildHero(pb, label) {
+    return {
+      label: label,
+      timeText: pb.timeText,
+      paceText: pb.paceText,
+      raceName: pb.raceName,
+      dateText: pb.record._dateInfo.y + '.' + pb.record._dateInfo.md,
+      count: this.countByType(pb.type)
+    };
+  },
+
+  buildPB(pb) {
+    return {
+      label: pb.typeLabel,
+      timeText: pb.timeText,
+      paceText: pb.paceText,
+      raceName: pb.raceName,
+      dateText: pb.record._dateInfo.y + '.' + pb.record._dateInfo.md
+    };
+  },
+
+  countByType(type) {
+    const raw = store.all();
+    let n = 0;
+    for (let i = 0; i < raw.length; i++) {
+      if (raw[i].type === type && raw[i].chipTime > 0) n++;
+    }
+    return n;
+  },
+
+  goDetail(e) {
+    wx.navigateTo({ url: '/pages/record-detail/record-detail?id=' + e.currentTarget.dataset.id });
+  },
+
+  goAdd() {
+    wx.navigateTo({ url: '/pages/record-edit/record-edit' });
+  },
+
+  goRecords() {
+    wx.switchTab({ url: '/pages/records/records' });
+  },
+
+  goStats() {
+    wx.switchTab({ url: '/pages/stats/stats' });
+  },
+
+  /* ================= 今年目标 ================= */
+
+  /** 面板：常用档位一键选，不够再自定义 */
+  onEditGoal() {
+    const that = this;
+    const cur = (this.data.goal && this.data.goal.goal) || 0;
+    const items = ['3 场', '5 场', '10 场', '12 场', '自定义…'];
+    if (cur) items.push('清除目标');
+
+    wx.showActionSheet({
+      itemList: items,
+      success: function (r) {
+        if (r.tapIndex < 4) { that.setGoal([3, 5, 10, 12][r.tapIndex]); return; }
+        if (r.tapIndex === 4) { that.askGoalNumber(); return; }
+        that.clearGoal();
+      }
+    });
+  },
+
+  /** 自定义场次（可编辑弹窗需基础库 ≥2.17.1，低版本仅提示，以官方文档核实） */
+  askGoalNumber() {
+    const that = this;
+    const cur = (this.data.goal && this.data.goal.goal) || 0;
+    wx.showModal({
+      title: '今年打算跑几场？',
+      editable: true,
+      placeholderText: '填个数字，比如 6',
+      content: cur ? String(cur) : '',
+      confirmText: '保存',
+      confirmColor: '#7C6CF0',
+      success: function (r) {
+        if (!r.confirm) return;
+        const n = parseInt(String(r.content || '').replace(/\D/g, ''), 10);
+        if (!n || n < 1) {
+          wx.showToast({ title: '请输入 1 以上的数字', icon: 'none' });
+          return;
+        }
+        that.setGoal(n);
+      }
+    });
+  },
+
+  setGoal(n) {
+    const year = new Date().getFullYear();
+    const goal = Math.min(99, Math.max(1, Math.round(n)));
+    try { wx.setStorageSync(GOAL_KEY, { year: year, goal: goal }); } catch (e) { /* 忽略 */ }
+    this.refresh();
+    wx.showToast({ title: '今年目标：' + goal + ' 场', icon: 'none' });
+  },
+
+  clearGoal() {
+    try { wx.removeStorageSync(GOAL_KEY); } catch (e) { /* 忽略 */ }
+    this.refresh();
+    wx.showToast({ title: '已清除今年目标', icon: 'none' });
+  },
+
+  /* ================= 首启引导 ================= */
+
+  dismissOnboard() {
+    try { wx.setStorageSync(ONBOARD_KEY, 1); } catch (e) { /* 忽略 */ }
+    this.setData({ showOnboard: false });
+  },
+
+  obImport() {
+    this.dismissOnboard();
+    wx.navigateTo({ url: '/pages/import/import' });
+  },
+
+  obAdd() {
+    this.dismissOnboard();
+    wx.navigateTo({ url: '/pages/record-edit/record-edit' });
+  },
+
+  obSkip() {
+    this.dismissOnboard();
+    wx.showToast({ title: '这是示例数据，随时可清空', icon: 'none' });
+  },
+
+  /* ================= 示例数据 ================= */
+
+  onClearSeed() {
+    const that = this;
+    wx.showModal({
+      title: '清空示例数据',
+      content: '这 ' + this.data.seedCount + ' 条是演示用的示例，不是你的成绩。清掉后自己录入的会全部保留。',
+      confirmText: '清空示例',
+      confirmColor: '#7C6CF0',
+      success: function (r) {
+        if (!r.confirm) return;
+        store.removeSeed();
+        getApp().touch();
+        that.refresh();
+        wx.showToast({ title: '已清空示例', icon: 'success' });
+      }
+    });
+  },
+
+  /* ================= 我的下一场 ================= */
+
+  goTarget() {
+    wx.navigateTo({ url: '/pages/target/target' });
+  },
+
+  /** 赛事已过：把这场的名字、日期、项目带进录入页 */
+  goRecordTarget() {
+    const t = this.data.target;
+    if (!t) return;
+    const url = '/pages/record-edit/record-edit?raceName=' + encodeURIComponent(t.name) +
+      '&date=' + t.date + '&type=' + t.type;
+    wx.navigateTo({ url: url });
+  },
+
+  /* ================= 分享 ================= */
+
+  onShareAppMessage() {
+    const h = this.data.hero;
+    const n = this.data.totals ? this.data.totals.count : 0;
+    const title = h
+      ? '我跑了 ' + n + ' 场马拉松，全马 PB ' + h.timeText
+      : '超能跑 · 记录每一场马拉松';
+    return shareCover.withCover({ title: title, path: '/pages/index/index' });
+  },
+
+  onShareTimeline() {
+    const h = this.data.hero;
+    const n = this.data.totals ? this.data.totals.count : 0;
+    return {
+      title: h
+        ? '超能跑 · ' + n + ' 场马拉松，PB ' + h.timeText
+        : '超能跑 · 记录每一场马拉松'
+    };
+  }
+});

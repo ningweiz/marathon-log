@@ -1,0 +1,280 @@
+/* ==========================================================
+   超能跑 · 全局样式
+   设计基调：清爽的运动数据面板
+   冷灰纸底 / 纯白大圆角卡片 / 墨黑大字 / 紫罗兰主色 / 柠檬绿点睛
+   ========================================================== */
+
+@import "./styles/icons.wxss";
+@import "./styles/badges.wxss";
+
+page {
+  --ink: #14140F;
+  --ink-2: #4A4A55;
+  --sub: #8B8B9C;
+  --line: #EDEDF2;
+  --paper: #F6F6FA;
+  --card: #FFFFFF;
+
+  /* 主色 */
+  --accent: #7C6CF0;        /* 紫罗兰 */
+  --accent-2: #C9A227;      /* 金：里程碑 */
+  --accent-3: #14140F;      /* 墨黑：辅助 */
+  --accent-4: #0E8F5F;      /* 墨绿：正向 */
+  --accent-soft: #EFECFE;
+  --lime: #D9F26B;          /* 柠檬绿：行动点睛 */
+  --green: #0E8F5F;
+  --gold: #C9A227;
+
+  /* 主色 / 深底 */
+  --grad: #7C6CF0;
+  --grad-3: #7C6CF0;
+  --shadow-card: 0 8rpx 28rpx rgba(52, 44, 122, 0.06);
+  --grad-deep: #14140F;
+
+  background-color: var(--paper);
+  color: var(--ink);
+  font-family: -apple-system, "PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif;
+  font-size: 28rpx;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+view, text, scroll-view, button, input, textarea, picker {
+  box-sizing: border-box;
+}
+
+/* ---------- 数字：等宽，运动数据感 ---------- */
+.num {
+  font-family: "DIN Alternate", "SF Pro Display", "Helvetica Neue", Arial, sans-serif;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum";
+  letter-spacing: -0.5rpx;
+}
+
+/* ---------- 布局 ---------- */
+.page {
+  min-height: 100vh;
+  padding-bottom: calc(140rpx + env(safe-area-inset-bottom));
+}
+
+.wrap {
+  padding: 0 32rpx;
+}
+
+.card {
+  background: var(--card);
+  border-radius: 28rpx;
+  padding: 32rpx;
+  box-shadow: var(--shadow-card);
+}
+
+.card + .card {
+  margin-top: 20rpx;
+}
+
+/* ---------- 文字层级 ---------- */
+.eyebrow {
+  font-size: 20rpx;
+  letter-spacing: 3rpx;
+  text-transform: uppercase;
+  color: var(--sub);
+  font-weight: 600;
+}
+
+.h1 {
+  font-size: 52rpx;
+  font-weight: 700;
+  letter-spacing: -1rpx;
+  line-height: 1.15;
+}
+
+.h2 {
+  font-size: 34rpx;
+  font-weight: 700;
+  letter-spacing: -0.5rpx;
+}
+
+.sub {
+  font-size: 24rpx;
+  color: var(--sub);
+}
+
+/* ---------- 章节标题：左侧竖条 ---------- */
+.section {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 40rpx 0 20rpx;
+}
+
+.section-title {
+  font-size: 26rpx;
+  font-weight: 700;
+  letter-spacing: 1rpx;
+  position: relative;
+  padding-left: 18rpx;
+}
+
+.section-title::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 6rpx;
+  height: 26rpx;
+  background: var(--grad);
+  border-radius: 3rpx;
+}
+
+.section-more {
+  font-size: 22rpx;
+  color: var(--sub);
+}
+
+/* ---------- 标签 ---------- */
+.tag {
+  display: inline-block;
+  font-size: 20rpx;
+  line-height: 1;
+  padding: 8rpx 12rpx;
+  border-radius: 8rpx;
+  background: #F0F0F6;
+  color: var(--ink-2);
+  margin-right: 8rpx;
+}
+
+.tag-accent {
+  background: #F6FBDD;
+  color: #2A3306;
+  font-weight: 700;
+}
+
+.tag-ink {
+  background: #14140F;
+  color: #fff;
+  font-weight: 700;
+}
+
+.tag-green {
+  background: #E7F6EF;
+  color: #0E8F5F;
+  font-weight: 700;
+}
+
+/* ---------- 按钮 ---------- */
+.btn {
+  height: 92rpx;
+  line-height: 92rpx;
+  border-radius: 46rpx;
+  text-align: center;
+  font-size: 30rpx;
+  font-weight: 600;
+  border: none;
+}
+
+.btn::after {
+  border: none;
+}
+
+.btn-primary {
+  background: #14140F;
+  color: #fff;
+}
+
+.btn-accent {
+  background: #7C6CF0;
+  color: #fff;
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--ink);
+  border: 2rpx solid var(--line);
+}
+
+.btn:active {
+  opacity: 0.8;
+}
+
+/* ---------- 空状态 ---------- */
+.empty {
+  padding: 100rpx 40rpx;
+  text-align: center;
+}
+
+.empty-icon {
+  font-size: 72rpx;
+  opacity: 0.25;
+  margin-bottom: 24rpx;
+}
+
+.empty-title {
+  font-size: 30rpx;
+  font-weight: 600;
+  margin-bottom: 12rpx;
+}
+
+.empty-desc {
+  font-size: 24rpx;
+  color: var(--sub);
+  line-height: 1.7;
+}
+
+/* ---------- 分隔线 ---------- */
+.hr {
+  height: 2rpx;
+  background: var(--line);
+  margin: 24rpx 0;
+}
+
+/* ---------- 弹性工具类 ---------- */
+.flex {
+  display: flex;
+  align-items: center;
+}
+
+.flex-between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.flex-1 {
+  flex: 1;
+  min-width: 0;
+}
+
+.ellipsis {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* ---------- 悬浮添加按钮（多个页面共用） ---------- */
+.fab {
+  position: fixed;
+  right: 36rpx;
+  bottom: calc(150rpx + env(safe-area-inset-bottom));
+  width: 108rpx;
+  height: 108rpx;
+  border-radius: 54rpx;
+  background: var(--lime);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 10rpx 30rpx rgba(52, 44, 122, 0.18);
+  z-index: 90;
+}
+
+.fab:active {
+  transform: scale(0.92);
+}
+
+.fab-plus {
+  color: #14140F;
+  font-size: 56rpx;
+  font-weight: 300;
+  line-height: 1;
+  margin-top: -4rpx;
+}

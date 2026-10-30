@@ -1,0 +1,1817 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>超能跑 · 界面预览</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #F6F6FA;
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    color: #14140F;
+    padding: 48px 32px 80px;
+    -webkit-font-smoothing: antialiased;
+  }
+  .head { max-width: 1180px; margin: 0 auto 40px; }
+  .head h1 { font-size: 30px; letter-spacing: -0.5px; margin-bottom: 10px; }
+  .head p { font-size: 14px; color: #6E6E66; line-height: 1.8; }
+  .head .tagline {
+    display: inline-block; margin-top: 16px; padding: 7px 14px;
+    background: #7C6CF0; color: #fff; font-size: 12px; border-radius: 6px;
+    letter-spacing: 1px;
+  }
+
+  .stage {
+    display: flex; gap: 34px; overflow-x: auto; padding: 10px 4px 30px;
+    max-width: 1180px; margin: 0 auto;
+  }
+  .frame { flex: 0 0 375px; }
+  .phone {
+    width: 375px; height: 760px; background: #F6F6FA; border-radius: 38px;
+    overflow: hidden; position: relative;
+    box-shadow: 0 20px 50px rgba(42,36,110,.16), 0 0 0 9px #1A1A16, 0 0 0 11px #2E2E28;
+    display: flex; flex-direction: column;
+  }
+  .screen { flex: 1; overflow: hidden; position: relative; }
+  .caption { margin-top: 22px; text-align: center; }
+  .caption b { font-size: 14px; display: block; margin-bottom: 6px; }
+  .caption span { font-size: 12px; color: #7C7C73; line-height: 1.6; display: block; }
+
+  .num { font-family: "DIN Alternate", "SF Pro Display", Helvetica, Arial, sans-serif;
+         font-variant-numeric: tabular-nums; letter-spacing: -0.3px; }
+
+  /* ---------- 状态栏 ---------- */
+  .statusbar {
+    height: 44px; display: flex; align-items: center; justify-content: space-between;
+    padding: 0 22px; font-size: 12px; font-weight: 600; flex-shrink: 0;
+  }
+  .statusbar .dots { letter-spacing: 1px; }
+
+  /* ================= 主页 ================= */
+  .hero {
+    position: relative; overflow: hidden; flex-shrink: 0;
+    background: linear-gradient(160deg,#2E2870 0%,#1D1850 55%,#141230 100%);
+    padding: 0 20px 55px; color: #fff;
+  }
+  .hero > * { position: relative; z-index: 2; }
+  .hero-slogan { position: absolute; right: 13px; top: 4px; display: flex; flex-direction: row-reverse; z-index: 1; }
+  .hs-col { display: flex; flex-direction: column; align-items: center; margin-left: 9px; }
+  .hs-ch { font-size: 14px; line-height: 21px; font-weight: 600; color: rgba(255,255,255,.18); }
+  .hero-brand { font-size: 15px; font-weight: 700; letter-spacing: 3px; }
+  .hero-span { font-size: 11px; color: rgba(255,255,255,.4); letter-spacing: 1px; margin-top: 4px; }
+  .pb-label {
+    font-size: 11px; color: rgba(255,255,255,.5); letter-spacing: 1px;
+    margin-top: 26px; display: flex; align-items: center;
+  }
+  .pb-tag { width: 21px; height: 21px; margin-left: 7px; flex-shrink: 0;
+             background: no-repeat center/100% 100% url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRDlGMjZCIiBzdHJva2Utd2lkdGg9IjEuNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNMTEuNSAyMC42QzcuMyAxOS44IDQuMiAxNi40IDQuMiAxMi4xYzAtMy4yIDEuNC02IDMuOS03LjciLz48cGF0aCBkPSJNMTIuNSAyMC42YzQuMi0uOCA3LjMtNC4yIDcuMy04LjUgMC0zLjItMS40LTYtMy45LTcuNyIvPjxwYXRoIGQ9Ik02LjkgOC40QzUuNyA3LjcgNSA2LjkgNC42IDUuOGMxLjMtLjIgMi4zLjEgMy4xLjkiLz48cGF0aCBkPSJNNS41IDExLjljLTEuMy0uMi0yLjItLjctMi45LTEuNSAxLjEtLjcgMi4xLS44IDMuMS0uMyIvPjxwYXRoIGQ9Ik01LjYgMTUuNGMtMS4yLjMtMi4zIDAtMy4yLS42LjgtMSAxLjctMS40IDIuOC0xLjIiLz48cGF0aCBkPSJNNy4yIDE4LjRjLTEgLjctMi4xLjktMy4yLjYuNS0xLjEgMS4yLTEuOCAyLjMtMiIvPjxwYXRoIGQ9Ik0xNy4xIDguNGMxLjItLjcgMS45LTEuNSAyLjMtMi42LTEuMy0uMi0yLjMuMS0zLjEuOSIvPjxwYXRoIGQ9Ik0xOC41IDExLjljMS4zLS4yIDIuMi0uNyAyLjktMS41LTEuMS0uNy0yLjEtLjgtMy4xLS4zIi8+PHBhdGggZD0iTTE4LjQgMTUuNGMxLjIuMyAyLjMgMCAzLjItLjYtLjgtMS0xLjctMS40LTIuOC0xLjIiLz48cGF0aCBkPSJNMTYuOCAxOC40YzEgLjcgMi4xLjkgMy4yLjYtLjUtMS4xLTEuMi0xLjgtMi4zLTIiLz48dGV4dCB4PSIxMiIgeT0iMTUuMSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1mYW1pbHk9IkFyaWFsLEhlbHZldGljYSxzYW5zLXNlcmlmIiBmb250LXNpemU9IjcuOSIgZm9udC13ZWlnaHQ9IjgwMCIgbGV0dGVyLXNwYWNpbmc9Ii0wLjQiIGZpbGw9IiNEOUYyNkIiIHN0cm9rZT0ibm9uZSI+UEI8L3RleHQ+PC9zdmc+"); }
+  .pb-tag.sm { width: 18px; height: 18px; margin-left: 5px; }
+  .pb-time { font-size: 56px; font-weight: 700; line-height: 1.1; letter-spacing: -2px; margin: 6px 0 0 -3px; }
+  .pb-meta { font-size: 11px; color: rgba(255,255,255,.55); margin-top: 7px; }
+  .pb-meta i { color: rgba(255,255,255,.22); font-style: normal; margin: 0 5px; }
+  .sub-pb {
+    margin-top: 20px; background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.22); border-radius: 9px;
+    padding: 13px 15px; display: flex; justify-content: space-between; align-items: center;
+  }
+  .sub-pb .l1 { font-size: 12px; color: #fff; font-weight: 700; display: flex; align-items: center; }
+  .sub-pb .l2 { font-size: 10px; color: rgba(255,255,255,.35); margin-top: 3px; }
+  .sub-pb .r1 { font-size: 21px; font-weight: 700; text-align: right; color: #FFFFFF; }
+  .sub-pb .r2 { font-size: 10px; color: rgba(255,255,255,.35); text-align: right; margin-top: 2px; }
+
+  .tg {
+    margin: -36px 16px 0; padding: 13px 14px; border-radius: 11px;
+    background: linear-gradient(135deg, #2E2870 0%, #191540 100%);
+    display: flex; align-items: center; position: relative; z-index: 2;
+    box-shadow: 0 4px 12px rgba(42,36,110,.18);
+  }
+  .tg .eyebrow { font-size: 9px; letter-spacing: 1.5px; font-weight: 600; color: rgba(255,255,255,.38); }
+  .tg .nm { font-size: 15px; font-weight: 700; color: #fff; margin-top: 5px; }
+  .tg .meta { font-size: 10px; color: rgba(255,255,255,.45); margin-top: 4px; }
+  .tg .l { flex: 1; min-width: 0; }
+  .tg .r { flex-shrink: 0; margin-left: 10px; text-align: right; }
+  .tg .r .n { font-size: 32px; font-weight: 700; line-height: 1; color: #D9F26B; letter-spacing: -1px; }
+  .tg .r .u { font-size: 9px; color: rgba(255,255,255,.45); margin-top: 4px; }
+
+  .stats-bar {
+    margin: 12px 16px 0; background: #fff; border-radius: 12px;
+    padding: 17px 0; display: flex; align-items: center; overflow: hidden;
+    box-shadow: 0 6px 20px rgba(42,36,110,.16); position: relative; z-index: 2;
+  }
+  .stat { flex: 1; text-align: center; }
+  .stat .v { font-size: 23px; font-weight: 700; letter-spacing: -.5px; }
+  .stat .k { font-size: 10px; color: #8B8B9C; margin-top: 4px; }
+  .stat-line { width: 1px; height: 26px; background: #F0F0F6; }
+
+  .sec { display: flex; align-items: center; justify-content: space-between; margin: 20px 16px 10px; }
+  .sec-title { font-size: 13px; font-weight: 700; letter-spacing: .5px; position: relative; padding-left: 9px; }
+  .sec-title::before {
+    content: ""; position: absolute; left: 0; top: 50%; transform: translateY(-50%);
+    width: 3px; height: 13px; border-radius: 2px;
+    background: #7C6CF0;
+  }
+  .sec-more { font-size: 11px; color: #8B8B9C; }
+
+  .card { background: #fff; border-radius: 12px; margin: 0 16px; }
+
+  .bars { display: flex; align-items: flex-end; height: 88px; padding: 15px 10px 12px; }
+
+  /* 今年目标 */
+  .goal { margin: 0 10px; padding-top: 12px; border-top: 1px solid #F1F1F6; }
+  .goal-row { display: flex; align-items: baseline; justify-content: space-between; }
+  .goal-title { font-size: 12.5px; font-weight: 700; color: #14140F; }
+  .goal-val { display: flex; align-items: baseline; }
+  .goal-cur { font-size: 19px; font-weight: 800; color: #7C6CF0; line-height: 1; }
+  .goal-slash { margin: 0 4px; font-size: 12px; color: #C8C8D4; }
+  .goal-total { font-size: 13px; font-weight: 700; color: #8B8B9C; }
+  .goal-bar { height: 7px; margin-top: 9px; background: #F1F1F6; border-radius: 4px; overflow: hidden; }
+  .goal-fill { height: 100%; background: #D9F26B; border-radius: 4px; }
+  .goal-foot { display: flex; align-items: center; justify-content: space-between; margin-top: 6px; }
+  .goal-tip { font-size: 11px; color: #8B8B9C; }
+  .goal-edit { font-size: 11px; color: #B5B5C4; }
+  .bar-col { flex: 1; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; }
+  .bar-num { font-size: 10px; color: #B5B5C4; margin-bottom: 4px; }
+  .bar-num.on { color: #7C6CF0; font-weight: 700; }
+  .bar-track { flex: 1; width: 14px; background: #F6F6FA; border-radius: 4px; display: flex; align-items: flex-end; overflow: hidden; }
+  .bar-fill { width: 100%; background: #D5D5E0; border-radius: 4px; }
+  .bar-fill.on { background: #D9F26B;
+    box-shadow: 0 4px 14px rgba(20, 20, 15, 0.10); }
+  .bar-year { font-size: 10px; color: #B5B5C4; margin-top: 6px; }
+  .bar-year.on { color: #14140F; font-weight: 700; }
+
+  .listcard { padding: 3px 15px; }
+  .rec { display: flex; align-items: center; padding: 14px 0; border-bottom: 1px solid #F1F1F6; }
+  .rec:last-child { border-bottom: none; }
+  .rec-date { width: 44px; flex-shrink: 0; }
+  .rec-md { font-size: 14px; font-weight: 700; }
+  .rec-year { font-size: 9px; color: #A5A5B4; margin-top: 1px; }
+  .rec-main { flex: 1; min-width: 0; padding-right: 8px; }
+  .rec-name { font-size: 14px; font-weight: 600; display: flex; align-items: center; }
+  .rec-sub { font-size: 10.5px; color: #9A9A91; margin-top: 4px; }
+  .rec-right { text-align: right; flex-shrink: 0; }
+  .rec-time { font-size: 17px; font-weight: 700; line-height: 1.2; }
+  .rec-pace { font-size: 9.5px; color: #A5A5B4; margin-top: 2px; }
+  .pbm { width: 23px; height: 23px; margin-left: 5px; border-radius: 50%; flex-shrink: 0;
+         background-color: #F3FAD4; background-repeat: no-repeat; background-position: center;
+         background-size: 84% 84%; background-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjN0U5QTBBIiBzdHJva2Utd2lkdGg9IjEuNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNMTEuNSAyMC42QzcuMyAxOS44IDQuMiAxNi40IDQuMiAxMi4xYzAtMy4yIDEuNC02IDMuOS03LjciLz48cGF0aCBkPSJNMTIuNSAyMC42YzQuMi0uOCA3LjMtNC4yIDcuMy04LjUgMC0zLjItMS40LTYtMy45LTcuNyIvPjxwYXRoIGQ9Ik02LjkgOC40QzUuNyA3LjcgNSA2LjkgNC42IDUuOGMxLjMtLjIgMi4zLjEgMy4xLjkiLz48cGF0aCBkPSJNNS41IDExLjljLTEuMy0uMi0yLjItLjctMi45LTEuNSAxLjEtLjcgMi4xLS44IDMuMS0uMyIvPjxwYXRoIGQ9Ik01LjYgMTUuNGMtMS4yLjMtMi4zIDAtMy4yLS42LjgtMSAxLjctMS40IDIuOC0xLjIiLz48cGF0aCBkPSJNNy4yIDE4LjRjLTEgLjctMi4xLjktMy4yLjYuNS0xLjEgMS4yLTEuOCAyLjMtMiIvPjxwYXRoIGQ9Ik0xNy4xIDguNGMxLjItLjcgMS45LTEuNSAyLjMtMi42LTEuMy0uMi0yLjMuMS0zLjEuOSIvPjxwYXRoIGQ9Ik0xOC41IDExLjljMS4zLS4yIDIuMi0uNyAyLjktMS41LTEuMS0uNy0yLjEtLjgtMy4xLS4zIi8+PHBhdGggZD0iTTE4LjQgMTUuNGMxLjIuMyAyLjMgMCAzLjItLjYtLjgtMS0xLjctMS40LTIuOC0xLjIiLz48cGF0aCBkPSJNMTYuOCAxOC40YzEgLjcgMi4xLjkgMy4yLjYtLjUtMS4xLTEuMi0xLjgtMi4zLTIiLz48dGV4dCB4PSIxMiIgeT0iMTUuMSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1mYW1pbHk9IkFyaWFsLEhlbHZldGljYSxzYW5zLXNlcmlmIiBmb250LXNpemU9IjcuOSIgZm9udC13ZWlnaHQ9IjgwMCIgbGV0dGVyLXNwYWNpbmc9Ii0wLjQiIGZpbGw9IiM3RTlBMEEiIHN0cm9rZT0ibm9uZSI+UEI8L3RleHQ+PC9zdmc+"); }
+  .pbm.pbm-old { background-color: #F1F1F5; background-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjOEI4QjgyIiBzdHJva2Utd2lkdGg9IjEuNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNMTEuNSAyMC42QzcuMyAxOS44IDQuMiAxNi40IDQuMiAxMi4xYzAtMy4yIDEuNC02IDMuOS03LjciLz48cGF0aCBkPSJNMTIuNSAyMC42YzQuMi0uOCA3LjMtNC4yIDcuMy04LjUgMC0zLjItMS40LTYtMy45LTcuNyIvPjxwYXRoIGQ9Ik02LjkgOC40QzUuNyA3LjcgNSA2LjkgNC42IDUuOGMxLjMtLjIgMi4zLjEgMy4xLjkiLz48cGF0aCBkPSJNNS41IDExLjljLTEuMy0uMi0yLjItLjctMi45LTEuNSAxLjEtLjcgMi4xLS44IDMuMS0uMyIvPjxwYXRoIGQ9Ik01LjYgMTUuNGMtMS4yLjMtMi4zIDAtMy4yLS42LjgtMSAxLjctMS40IDIuOC0xLjIiLz48cGF0aCBkPSJNNy4yIDE4LjRjLTEgLjctMi4xLjktMy4yLjYuNS0xLjEgMS4yLTEuOCAyLjMtMiIvPjxwYXRoIGQ9Ik0xNy4xIDguNGMxLjItLjcgMS45LTEuNSAyLjMtMi42LTEuMy0uMi0yLjMuMS0zLjEuOSIvPjxwYXRoIGQ9Ik0xOC41IDExLjljMS4zLS4yIDIuMi0uNyAyLjktMS41LTEuMS0uNy0yLjEtLjgtMy4xLS4zIi8+PHBhdGggZD0iTTE4LjQgMTUuNGMxLjIuMyAyLjMgMCAzLjItLjYtLjgtMS0xLjctMS40LTIuOC0xLjIiLz48cGF0aCBkPSJNMTYuOCAxOC40YzEgLjcgMi4xLjkgMy4yLjYtLjUtMS4xLTEuMi0xLjgtMi4zLTIiLz48dGV4dCB4PSIxMiIgeT0iMTUuMSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1mYW1pbHk9IkFyaWFsLEhlbHZldGljYSxzYW5zLXNlcmlmIiBmb250LXNpemU9IjcuOSIgZm9udC13ZWlnaHQ9IjgwMCIgbGV0dGVyLXNwYWNpbmc9Ii0wLjQiIGZpbGw9IiM4QjhCODIiIHN0cm9rZT0ibm9uZSI+UEI8L3RleHQ+PC9zdmc+"); }
+
+  .fab {
+    position: absolute; right: 18px; bottom: 78px; width: 54px; height: 54px;
+    border-radius: 27px; display: flex; align-items: center;
+    background: #D9F26B;
+    justify-content: center; color: #14140F; font-size: 28px; font-weight: 300;
+    box-shadow: 0 5px 15px rgba(52,44,122,.18);
+  }
+
+  /* ---------- tabbar ---------- */
+  .tabbar {
+    height: 52px; background: #fff; border-top: 1px solid #E5E5EE;
+    display: flex; flex-shrink: 0;
+  }
+  .tab { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .tab .i {
+    width: 19px; height: 19px; margin-bottom: 3px;
+    fill: none; stroke: #8B8B9C; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round;
+  }
+  .tab .t { font-size: 12px; color: #8B8B9C; letter-spacing: .5px; }
+  .tab.on .i { stroke: #7C6CF0; }
+  .tab.on .t { color: #14140F; font-weight: 700; }
+
+  /* ---------- 导航栏 ---------- */
+  .navbar { height: 44px; display: flex; align-items: center; justify-content: center;
+            font-size: 16px; font-weight: 600; flex-shrink: 0; background: #F6F6FA; position: relative; }
+  .navbar .back { position: absolute; left: 16px; font-size: 18px; color: #14140F; }
+
+  /* ================= 战绩页 ================= */
+  .chips { display: flex; gap: 7px; padding: 10px 16px 0; overflow: hidden; }
+  .chip {
+    height: 33px; padding: 0 12px; border-radius: 17px; background: #fff;
+    border: 1px solid #F0F0F6; display: flex; align-items: center; gap: 4px;
+    font-size: 13px; font-weight: 600; color: #4A4A55; flex-shrink: 0;
+  }
+  .chip.on { background: #14140F; border-color: #14140F; color: #fff; }
+  .chip em { font-size: 10px; font-style: normal; color: #A5A5B4; }
+  .chip.on em { color: rgba(255,255,255,.5); }
+
+  .typerow { display: flex; gap: 5px; padding: 10px 16px 0; }
+
+  /* 搜索 + 排序 */
+  .sbox {
+    display: flex; align-items: center; height: 36px; margin: 8px 16px 0;
+    padding: 0 12px; background: #fff; border: 1px solid #F0F0F6; border-radius: 18px;
+  }
+  .sbox svg { width: 15px; height: 15px; opacity: .5; flex-shrink: 0; }
+  .sbox span { margin-left: 7px; font-size: 12.5px; color: #B5B5C4; }
+  .sumrow { display: flex; align-items: center; justify-content: space-between; padding: 10px 16px 0; }
+  .sumleft { font-size: 12.5px; color: #8B8B9C; }
+  .sumleft b { font-size: 17px; color: #14140F; }
+  .sortseg { display: flex; gap: 2px; padding: 2px; background: #fff; border: 1px solid #F0F0F6; border-radius: 14px; }
+  .seg { font-size: 11px; font-weight: 600; color: #8B8B9C; padding: 3px 10px; border-radius: 11px; }
+  .seg.on { background: #D9F26B; color: #2A3306; font-weight: 700; }
+  .tchip { font-size: 12px; color: #8B8B9C; padding: 5px 11px; border-radius: 5px; }
+  .tchip.on { background: #EAEAE3; color: #14140F; font-weight: 700; }
+
+  .grp-head { display: flex; align-items: baseline; margin: 20px 16px 8px; }
+  .grp-year { font-size: 20px; font-weight: 700; letter-spacing: -.5px; }
+  .grp-count { font-size: 10px; color: #8B8B9C; margin-left: 6px; }
+  .grp-line { flex: 1; height: 1px; background: #E8E8E2; margin: 0 8px; }
+  .grp-best { font-size: 11px; font-weight: 700; color: #7C6CF0; }
+
+  .gcard { padding: 2px 14px; }
+  .rec2 { display: flex; align-items: center; padding: 13px 0; border-bottom: 1px solid #F1F1F6; }
+  .rec2:last-child { border-bottom: none; }
+  .rec2 .left { width: 41px; flex-shrink: 0; }
+  .rec2 .md { font-size: 15px; font-weight: 700; }
+  .rec2 .wd { font-size: 9px; color: #A5A5B4; margin-top: 2px; }
+  .rec2 .mid { flex: 1; min-width: 0; padding-right: 6px; }
+  .rec2 .name { font-size: 14px; font-weight: 600; display: flex; align-items: center; }
+  .rec2 .sub { font-size: 10.5px; color: #9A9A91; margin-top: 4px; }
+  .rec2 .right { text-align: right; }
+  .rec2 .time { font-size: 17px; font-weight: 700; }
+  .rec2 .delta { font-size: 9.5px; color: #A5A5B4; margin-top: 2px; }
+  .rec2 .delta.pb { color: #7C6CF0; font-weight: 700; }
+
+  /* ================= 数据页 ================= */
+  .quad { display: flex; flex-wrap: wrap; background: #fff; border-radius: 12px; margin: 14px 16px 0; padding: 5px 0; }
+  .qitem { width: 50%; padding: 13px 16px; }
+  .qitem:nth-child(odd) { border-right: 1px solid #F6F6FA; }
+  .qitem:nth-child(1), .qitem:nth-child(2) { border-bottom: 1px solid #F6F6FA; }
+  .qlabel { font-size: 10px; color: #A5A5B4; }
+  .qval { font-size: 22px; font-weight: 700; margin-top: 5px; letter-spacing: -.7px; }
+  .qval small { font-size: 10.5px; font-weight: 500; color: #A5A5B4; margin-left: 3px; }
+
+  .legend { display: flex; align-items: center; gap: 9px; }
+  .lg { display: flex; align-items: center; gap: 3px; font-size: 9.5px; color: #8B8B9C; }
+  .lg i { display: block; width: 9px; height: 2.5px; border-radius: 1px; }
+  .lg .pb { height: 3px; background: #7C6CF0; }
+  .lg .all { background: #D6D6CC; height: 2px; }
+
+  .chartcard { padding: 9px 6px 6px; }
+  .chartcard svg { display: block; width: 100%; height: 172px; }
+
+  .ttabs { display: flex; gap: 6px; padding: 0 8px 5px; }
+  .ttab {
+    display: flex; align-items: center; gap: 4px; cursor: pointer;
+    font-size: 10.5px; color: #6E6E66; background: #F6F6FA;
+    border-radius: 11px; padding: 3px 10px;
+  }
+  .ttab i { font-style: normal; font-size: 9px; color: #B5B5C4; }
+  .ttab.on { background: #D9F26B; color: #2A3306; font-weight: 700; }
+  .ttab.on i { color: rgba(42, 51, 6, .66); }
+  .cfoot { padding: 1px 12px 4px; font-size: 9.5px; color: #8B8B9C; }
+
+  .tl { padding: 16px 15px 4px; }
+  .tl-item { display: flex; }
+  .tl-rail { width: 18px; display: flex; flex-direction: column; align-items: center; flex-shrink: 0; }
+  .tl-dot { width: 7px; height: 7px; border-radius: 50%; background: #fff; border: 1.5px solid #D5D5E0; margin-top: 5px; flex-shrink: 0; }
+  .tl-dot.on { border-color: #7C6CF0; background: #7C6CF0; box-shadow: 0 0 0 3px rgba(124,108,240,.12); }
+  .tl-line { flex: 1; width: 1px; background: #F0F0F6; margin-top: 3px; }
+  .tl-body { flex: 1; padding-bottom: 17px; padding-left: 3px; }
+  .tl-top { display: flex; align-items: center; gap: 6px; }
+  .tl-date { font-size: 10.5px; color: #A5A5B4; }
+  .tl-tag { font-size: 8.5px; color: #14140F; background: #EAEAE3; border-radius: 3px; padding: 1px 4px; font-weight: 700; }
+  .tl-mid { display: flex; justify-content: space-between; align-items: baseline; margin-top: 4px; }
+  .tl-name { font-size: 14px; font-weight: 600; }
+  .tl-time { font-size: 16px; font-weight: 700; }
+  .tl-time.on { color: #7C6CF0; }
+  .tl-imp { font-size: 10px; color: #9A9A91; margin-top: 3px; }
+
+  /* ================= 详情页 ================= */
+  .dhero { margin: 12px 16px 0; position: relative; overflow: hidden; border-radius: 14px; padding: 17px 16px 19px;
+    color: #fff; background: #14140F;
+    box-shadow: 0 8px 24px rgba(20,20,15,.16); }
+  .dhero > * { position: relative; z-index: 2; }
+  .dhero .top { display: flex; align-items: center; font-size: 11px; color: rgba(255,255,255,.5); }
+  .dhero .type { margin-left: auto; font-size: 9.5px; background: rgba(255,255,255,.14); padding: 3px 7px; border-radius: 3px; color: #fff; }
+  .dhero .dgrade { margin-left: 5px; font-size: 9.5px; font-weight: 700; background: #7C6CF0; color: #14140F; padding: 3px 7px; border-radius: 3px; }
+  .dhero .name { font-size: 21px; font-weight: 700; margin-top: 10px; letter-spacing: -.3px; }
+  .dhero .city { font-size: 10.5px; color: rgba(255,255,255,.38); margin-top: 4px; }
+  .dhero .div { height: 1px; background: rgba(255,255,255,.1); margin: 15px 0 13px; }
+  .dhero .time { font-size: 52px; font-weight: 700; letter-spacing: -2.5px; line-height: 1.05; }
+  .dhero .pace { font-size: 10.5px; color: rgba(255,255,255,.42); margin-top: 7px; }
+
+  .banner {
+    margin: 10px 16px 0; border-radius: 8px; padding: 12px 13px;
+    display: flex; align-items: center; gap: 6px;
+    background: #7C6CF0;
+    color: #fff; font-size: 12px; font-weight: 600;
+    box-shadow: 0 4px 14px rgba(20, 20, 15, 0.10);
+  }
+
+  .grid2 { display: flex; flex-wrap: wrap; background: #fff; border-radius: 12px; margin: 10px 16px 0; padding: 6px 0; }
+  .gitem { width: 33.333%; padding: 11px 4px; text-align: center; }
+  .gval { font-size: 15px; font-weight: 700; }
+  .glabel { font-size: 9.5px; color: #A5A5B4; margin-top: 4px; }
+
+  /* ---------- ④ 详情：证书与照片 ---------- */
+  .dsec { display: flex; justify-content: space-between; align-items: baseline; margin: 15px 17px 8px; font-size: 11px; font-weight: 700; letter-spacing: .4px; }
+  .dsec .more { font-size: 10px; color: #A5A5B4; font-weight: 400; }
+  .dphotos { display: flex; gap: 8px; margin: 0 16px; }
+  .dph {
+    width: 78px; height: 78px; border-radius: 10px; font-size: 10px; font-weight: 600;
+    display: flex; align-items: center; justify-content: center;
+    background: linear-gradient(135deg, #EFECFE, #DCD6FE); color: #6B5AD8;
+  }
+  .dph + .dph { background: linear-gradient(135deg, #F1F8D6, #E2F0AE); color: #5F7A08; }
+  .dph-add {
+    flex-direction: column; background: #FAFAFD; border: 1px dashed #D6D6E2;
+    color: #7C6CF0; font-size: 17px; font-weight: 400;
+  }
+  .dph-add i { font-style: normal; font-size: 9px; color: #8B8B9C; margin-top: 2px; }
+
+  .course { margin: 10px 16px 0; background: #fff; border-radius: 12px; padding: 15px 14px; }
+  .course-row { display: flex; }
+  .crail { width: 15px; display: flex; flex-direction: column; align-items: center; padding: 4px 0; }
+  .cdot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+  .cdot.s { background: #7C6CF0; box-shadow: 0 0 0 3px rgba(124,108,240,.12); }
+  .cdot.e { background: #14140F; }
+  .cline { flex: 1; width: 1px; min-height: 17px; margin: 4px 0;
+          background: repeating-linear-gradient(180deg,#D5D5E0 0,#D5D5E0 3.5px,transparent 3.5px,transparent 7px); }
+  .cstops { flex: 1; }
+  .cstop { display: flex; align-items: center; }
+  .cstop + .cstop { margin-top: 15px; }
+  .ctag { font-size: 9.5px; color: #A5A5B4; width: 32px; flex-shrink: 0; }
+  .cname { flex: 1; font-size: 13.5px; font-weight: 600; }
+  .cmap { font-size: 10px; color: #7C6CF0; background: #EFECFE; padding: 2px 6px; border-radius: 3px; }
+
+  .cver {
+    margin-top: 11px; padding: 8px 10px; background: #F7F7F3;
+    border-radius: 6px; font-size: 9.5px; color: #6E6E66; line-height: 1.6;
+  }
+
+  .cmetrics { display: flex; align-items: flex-start; margin-top: 15px; padding-top: 13px; border-top: 1px solid #F1F1F6; }
+  .cm { flex: 1; text-align: center; }
+  .cm-v { height: 17px; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 700; }
+  .cm-d { height: 17px; display: flex; align-items: center; justify-content: center; gap: 2px; }
+  .cm-d i { width: 10px; height: 4px; border-radius: 2px; background: #F1F1F6; display: block; }
+  .cm-d i.on { background: #7C6CF0; }
+  .cm-l { font-size: 9.5px; color: #A5A5B4; margin-top: 5px; }
+  .cm-line { width: 1px; height: 23px; background: #F1F1F6; }
+
+  .feature { font-size: 11.5px; color: #6E6E66; line-height: 1.8; margin-top: 13px; padding: 11px; background: #FAFAF7; border-radius: 7px; }
+
+  /* ---------- ⑤ 赛事库 ---------- */
+  .searchbar {
+    margin: 10px 16px 0; height: 34px; background: #fff; border-radius: 17px;
+    display: flex; align-items: center; padding: 0 14px; gap: 7px;
+    box-shadow: 0 2px 8px rgba(20,20,15,.05);
+  }
+  .sicon { font-size: 12px; opacity: .45; }
+  .sph { font-size: 12px; color: #A5A5B4; }
+
+  .tchips { display: flex; flex-wrap: wrap; gap: 6px; margin: 7px 16px 0; }
+  .tchip {
+    font-size: 10px; color: #8B8B9C; background: #EFEFE9;
+    border: 1px solid transparent; border-radius: 11px; padding: 3px 9px; white-space: nowrap;
+  }
+  .tchip.on { background: #EFECFE; border-color: #CFC7FB; color: #7C6CF0; font-weight: 600; }
+
+  /* 地区档：9 个等分挤一行（真机也是这样，西北不会掉出屏幕） */
+  .regchips { display: flex; gap: 4px; margin: 11px 16px 0; }
+  .regchip {
+    flex: 1 1 0; min-width: 0; text-align: center;
+    font-size: 9px; color: #6E6E66; background: #fff;
+    border: 1px solid #F0F0F6; border-radius: 12px; padding: 4px 0; white-space: nowrap;
+  }
+  .regchip.on { background: #14140F; border-color: #14140F; color: #fff; font-weight: 600; }
+
+  /* 比赛类别筛选（田协 A/B/C 类） */
+  .gchips { display: flex; gap: 6px; margin: 6px 16px 0; }
+  .gchip {
+    font-size: 10px; color: #6E6E66; background: transparent;
+    border: 1px solid #E5E5EE; border-radius: 10px; padding: 2.5px 9px; white-space: nowrap;
+  }
+  .gchip.on { background: #7C6CF0; border-color: #7C6CF0; color: #fff; font-weight: 600; }
+
+  .rtrail {
+    font-size: 8.5px; font-weight: 700; color: #6E6E66;
+    background: #F1F1F7; border-radius: 3px; padding: 1.5px 4px;
+  }
+
+  /* 等级徽章：A 墨底 / B 描边 / C 浅灰 */
+  .rgrade {
+    font-size: 8.5px; font-weight: 700; border-radius: 3px; padding: 1.5px 4px;
+    flex-shrink: 0;
+  }
+  .rgrade.ga { background: #14140F; color: #fff; }
+  .rgrade.gb { background: #fff; color: #14140F; border: 1px solid #D8D8D0; padding: 0.5px 3.5px; }
+  .rgrade.gc { background: #F1F1F7; color: #8B8B9C; }
+
+  .rlist { margin-top: 10px; }
+  .rrow { padding: 11px 13px; border-bottom: 1px solid #F1F1F6; }
+  .rrow.wflag { display: flex; align-items: center; }
+  .rrow.last { border-bottom: none; }
+  .rname-row { display: flex; align-items: center; gap: 5px; }
+  .rname { font-size: 13px; font-weight: 700; color: #14140F; }
+  .rver {
+    font-size: 8.5px; font-weight: 700; color: #7C6CF0;
+    background: #EFECFE; border-radius: 3px; padding: 1.5px 4px;
+  }
+  .rroute { font-size: 10.5px; color: #4A4A55; margin-top: 4px; }
+  .rmeta { font-size: 9px; color: #8B8B9C; margin-top: 2px; }
+
+  .cmp { margin: 12px 16px 0; padding: 11px 13px; background: #fff; border-radius: 10px; }
+  .cmp-t { font-size: 10.5px; font-weight: 700; color: #14140F; margin-bottom: 7px; }
+  .cmp-row { display: flex; align-items: baseline; gap: 8px; margin-top: 5px; }
+  .cmp-y { font-size: 9.5px; font-weight: 700; color: #A5A5B4; width: 30px; flex-shrink: 0; }
+  .cmp-v { font-size: 10.5px; color: #4A4A55; line-height: 1.45; }
+  .cmp-row.now .cmp-y { color: #7C6CF0; }
+  .cmp-row.now .cmp-v { color: #14140F; font-weight: 600; }
+
+  .rtip { margin: 11px 16px 0; font-size: 9.5px; color: #A5A5B4; line-height: 1.7; text-align: center; }
+
+  /* 地区分组小标题（真机列表按地区分段） */
+  .rgroup { display: flex; align-items: center; gap: 7px; margin: 11px 16px 0; }
+  .rgroup b { font-size: 10.5px; color: #14140F; letter-spacing: .5px; }
+  .rgroup i { flex: 1; height: 1px; background: #E6E6EE; }
+  .rgroup em { font-size: 9px; color: #A5A5B4; font-style: normal; }
+
+  /* ---------- ⑥ 批量导入 ---------- */
+  .ilead { padding: 10px 20px 14px; }
+  .ilead-t { font-size: 19px; font-weight: 700; letter-spacing: -0.5px; }
+  .ilead-s { margin-top: 6px; font-size: 10.5px; color: #8B8B9C; line-height: 1.6; }
+  .icard { margin: 0 16px 12px; background: #fff; border-radius: 12px; padding: 12px 13px; }
+  .ihead {
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 10.5px; font-weight: 700; color: #8B8B9C; letter-spacing: 1px;
+  }
+  .ihead span { display: flex; align-items: center; }
+  .iico { width: 9px; height: 9px; margin-right: 3px; flex-shrink: 0; }
+  .ihead em { font-style: normal; font-weight: 400; color: #7C6CF0; font-size: 10.5px; letter-spacing: 0; }
+  .itext {
+    margin-top: 9px; background: #FAFAF7; border-radius: 8px; padding: 10px 11px;
+    font-size: 10.5px; color: #4A4A55; line-height: 1.9;
+    font-family: "SF Mono", Menlo, Consolas, monospace;
+  }
+  .iops { display: flex; gap: 6px; margin-top: 9px; }
+  .iops span { font-size: 10px; color: #14140F; background: #F6F6FA; border-radius: 5px; padding: 5px 9px; }
+  .icert { display: flex; gap: 7px; margin-top: 9px; }
+  .icert-b { flex: 1; background: #14140F; border-radius: 7px; padding: 7px 9px; }
+  .icert-b span { display: block; font-size: 10.5px; font-weight: 600; color: #fff; letter-spacing: .3px; }
+  .icert-b em { display: block; font-style: normal; font-size: 8px; color: rgba(255,255,255,.55); margin-top: 2px; }
+  .icert-b.ghost { background: #F6F6FA; }
+  .icert-b.ghost span { color: #14140F; }
+  .icert-b.ghost em { color: #A5A5B4; }
+  .iextra { margin-top: 2px; font-size: 8.5px; color: #A5A5B4; }
+  .irow { display: flex; align-items: center; padding: 10px 0; border-bottom: 1px solid #F6F6F1; }
+  .irow:last-child { border-bottom: none; }
+  .ileft { flex: 1; min-width: 0; }
+  .idate { font-size: 10px; color: #6E6E66; }
+  .idate em {
+    font-style: normal; font-size: 8.5px; color: #6E6E66; background: #F1F1F7;
+    border-radius: 3px; padding: 1px 4px; margin-left: 5px;
+  }
+  .iname { margin-top: 3px; font-size: 12px; font-weight: 700; color: #14140F; }
+  .iright { text-align: right; flex-shrink: 0; margin-left: 10px; }
+  .itime { font-size: 12.5px; font-weight: 700; }
+  .ist { margin-top: 2px; font-size: 8.5px; color: #7C6CF0; }
+  .ist.dup { color: #B5B5C4; }
+  .ist.bad { color: #C8503A; }
+  .ibtn {
+    margin: 6px 16px 0; height: 42px; border-radius: 21px; background: #7C6CF0;
+    color: #fff; font-size: 13px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  .about-links { display: flex; align-items: center; justify-content: center; gap: 4px; padding: 14px 0 2px; font-size: 9.5px; color: #8B8B9C; }
+  .about-links .alink { padding: 2px 3px; }
+  .about-links .adot { color: #C9C9D6; }
+
+  /* 备案号：我的页最底部（config.js BEIAN_NO 有值才显示） */
+  .mbeian { text-align: center; font-size: 9.5px; color: #A5A5B4; letter-spacing: .2px; padding: 4px 0 8px; }
+
+  /* 保存成功浮条：页顶浮条，不弹窗（第 34 轮起） */
+  .savedbar {
+    position: absolute; left: 12px; right: 12px; top: 10px; z-index: 6;
+    background: #2E2870; color: #fff; border-radius: 13px; padding: 9px 11px;
+    display: flex; align-items: center; gap: 9px;
+    box-shadow: 0 8px 22px rgba(25, 21, 64, .3);
+  }
+  .savedbar .sb-main { flex: 1; min-width: 0; }
+  .savedbar .sb-main b { display: block; font-size: 12.5px; font-weight: 700; }
+  .savedbar .sb-main span { display: block; font-size: 10px; color: rgba(255, 255, 255, .62); margin-top: 2px; }
+  .savedbar .sb-act { background: #D9F26B; color: #2A3306; font-size: 10.5px; font-weight: 800; padding: 5px 9px; border-radius: 13px; flex-shrink: 0; }
+
+  /* 登录确认弹窗（第 46 轮：wx.login 是静默接口，确认框得自己画） */
+  .maskmodal { position: absolute; inset: 0; background: rgba(15, 13, 40, .45); display: flex; align-items: center; justify-content: center; z-index: 7; }
+  .mmlogin { width: 78%; background: #fff; border-radius: 16px; padding: 19px 17px 0; box-shadow: 0 14px 40px rgba(25, 21, 64, .32); }
+  .mmlogin h4 { font-size: 15.5px; font-weight: 800; margin-bottom: 7px; }
+  .mmlogin p { font-size: 12px; color: #6B6B78; line-height: 1.66; }
+  .mmlogin .btns { display: flex; border-top: 1px solid #F0F0F6; margin-top: 15px; }
+  .mmlogin .btns span { flex: 1; text-align: center; padding: 13px 0; font-size: 14.5px; color: #8B8B9C; }
+  .mmlogin .btns span.pri { color: #7C6CF0; font-weight: 800; border-left: 1px solid #F0F0F6; }
+
+  .foot-note { max-width: 1180px; margin: 20px auto 0; font-size: 12px; color: #8B8B9C; line-height: 1.8; }
+  .foot-note b { color: #14140F; }
+  /* ---------- ⑦ 添加赛事 · 登录提醒 ---------- */
+  .ewrap { padding: 12px 16px 0; }
+  .ehint { background: #EFECFE; border: 1px solid #DFD9FB; border-radius: 10px; padding: 9px 10px 8px; }
+  .ehrow { display: flex; align-items: center; }
+  .eico { width: 11px; height: 11px; flex-shrink: 0; margin-right: 5px; }
+  .ehtitle { flex: 1; font-size: 10.5px; font-weight: 700; color: #2E2870; }
+  .ehbtn { flex-shrink: 0; background: #D9F26B; color: #2A3306; font-size: 9px; font-weight: 700;
+    padding: 5px 9px; border-radius: 10px; }
+  .ehx { flex-shrink: 0; margin-left: 6px; font-size: 9px; color: #8B8B9C; }
+  .ehsub { margin-top: 4px; margin-left: 16px; font-size: 8.5px; color: #6E6E82; }
+  .ecard { margin-top: 9px; background: #fff; border-radius: 12px; padding: 0 12px; }
+  .erow { display: flex; align-items: center; min-height: 34px; border-bottom: 1px solid #F1F1F6; }
+  .erow.el { border-bottom: none; }
+  .elk { width: 56px; font-size: 9.5px; color: #4A4A55; flex-shrink: 0; }
+  .erv { flex: 1; font-size: 10.5px; font-weight: 700; color: #14140F; }
+  .era { font-size: 12px; color: #C9C9D2; }
+  .echips { display: flex; gap: 5px; }
+  .echips i { font-style: normal; font-size: 9px; color: #6E6E82; background: #F3F2FA; padding: 3px 8px; border-radius: 9px; }
+  .echips i.on { background: #D9F26B; color: #2A3306; font-weight: 700; }
+  .etime { background: linear-gradient(150deg,#2E2870,#191540); padding: 10px 12px 11px; }
+  .etime-label { font-size: 8.5px; letter-spacing: 1.5px; color: rgba(255,255,255,.45); }
+  .etime-num { font-size: 26px; font-weight: 700; color: #fff; letter-spacing: -1px; margin-top: 2px; }
+  .etap { display: inline-block; margin-top: 5px; background: #D9F26B; color: #2A3306;
+    font-size: 8.5px; padding: 4px 9px; border-radius: 9px; }
+  .etap b { font-weight: 700; }
+  .esave { margin-top: 12px; height: 36px; border-radius: 10px; background: #D9F26B; color: #2A3306;
+    font-size: 11.5px; font-weight: 700; display: flex; align-items: center; justify-content: center; letter-spacing: 1px; }
+  .enote { margin-top: 8px; font-size: 8.5px; color: #8B8B9C; text-align: center; line-height: 1.6; }
+
+  /* ================= ⑧ 我的 ================= */
+  .mwrap { padding: 12px 16px 0; }
+  .mhead {
+    position: relative; overflow: hidden; background: linear-gradient(135deg,#2E2870 0%,#191540 100%); border-radius: 14px;
+    padding: 18px 17px 16px; box-shadow: 0 4px 12px rgba(42,36,110,.16);
+  }
+  .mhead-top { display: flex; align-items: center; justify-content: space-between; }
+  .mhead-brand { font-size: 13px; font-weight: 700; letter-spacing: 2px; color: #fff; }
+  .mhead-ver { font-size: 9.5px; color: rgba(255,255,255,.3); letter-spacing: .5px; }
+  .mhead-nums { display: flex; align-items: center; margin-top: 18px; }
+  .mhn { flex: 1; }
+  .mhn-v { font-size: 24px; font-weight: 700; color: #fff; letter-spacing: -.75px; line-height: 1.1; }
+  .mhn-l { font-size: 9.5px; color: rgba(255,255,255,.38); margin-top: 4px; }
+  .mhn-line { width: 1px; height: 23px; background: rgba(255,255,255,.1); }
+  .mhead-desc {
+    margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,.1);
+    font-size: 10.5px; color: rgba(255,255,255,.4); letter-spacing: .5px;
+  }
+
+  .macct { background: #fff; border-radius: 14px; padding: 13px 14px 12px; margin-top: 10px; }
+  .macct-top { display: flex; align-items: center; justify-content: space-between; }
+  .macct-state { display: flex; align-items: center; font-size: 11.5px; font-weight: 600; color: #2F6E56; }
+  .macct-state i { width: 6px; height: 6px; border-radius: 50%; background: #2F6E56; margin-right: 5px; }
+  .macct-id { font-size: 10.5px; color: #8B8B9C; }
+  .macct-sub { font-size: 10.5px; color: #B5B5C4; margin-top: 5px; }
+  .macct-ops { display: flex; gap: 6px; margin-top: 10px; }
+  .macct-op {
+    font-size: 11px; font-weight: 600; color: #14140F;
+    background: #F6F6FA; border-radius: 5px; padding: 6px 10px;
+  }
+  .macct-op.danger { color: #C2410C; background: #FFF4ED; }
+
+  .madd {
+    margin-top: 10px; height: 46px; line-height: 46px; text-align: center;
+    background: #7C6CF0; color: #fff; font-size: 14.5px; font-weight: 600; border-radius: 23px;
+    box-shadow: 0 4px 12px rgba(42,36,110,.16);
+  }
+
+  .msec { display: flex; align-items: center; justify-content: space-between; margin: 18px 2px 9px; }
+  .msec-t { font-size: 13px; font-weight: 700; letter-spacing: .5px; position: relative; padding-left: 9px; }
+  .msec-t::before {
+    content: ""; position: absolute; left: 0; top: 50%; transform: translateY(-50%);
+    width: 3px; height: 13px; border-radius: 2px; background: #7C6CF0;
+  }
+  .msec-m { font-size: 11px; color: #8B8B9C; }
+
+  .mcard { background: #fff; border-radius: 14px; }
+  .mbadge { padding: 14px 8px 11px; }
+  .mstrip { display: flex; align-items: flex-start; }
+  .mcell { flex: 1; display: flex; flex-direction: column; align-items: center; }
+  .mcell-n { font-size: 10px; font-weight: 600; color: #14140F; margin-top: 6px; letter-spacing: .3px; }
+  .mcell-n.dim { font-weight: 400; color: #B5B5C4; }
+
+  /* 徽章本体：奖牌风 SVG（tools/build-badges.js 生成） */
+  .mbdg {
+    width: 44px; height: 46px; background-size: contain;
+    background-repeat: no-repeat; background-position: center bottom;
+  }
+  .mbdg-lg { width: 56px; height: 58px; }
+  .mbdg.dim { filter: grayscale(1); opacity: .38; }
+  .mcell .mbdg { margin-top: 2px; }
+  .mmsum {
+    display: flex; align-items: baseline; margin-top: 12px; padding: 9px 10px 0;
+    border-top: 1px solid #F6F6FA; font-size: 10.5px; color: #8B8B9C;
+  }
+  .mmsum b { font-size: 16px; font-weight: 700; color: #7C6CF0; margin-right: 3px; }
+
+  .mmenu { padding: 0 15px; }
+  .mrow { display: flex; align-items: center; padding: 13px 0; border-bottom: 1px solid #F1F1F6; }
+  .mrow:last-child { border-bottom: none; }
+  .mrico { width: 15px; height: 15px; margin-right: 10px; flex-shrink: 0; }
+  .mrmain { flex: 1; min-width: 0; }
+  .mrt { font-size: 13.5px; font-weight: 600; }
+  .mrs { font-size: 10px; color: #A5A5B4; margin-top: 3px; }
+  .mra { font-size: 14px; color: #C6C6D4; margin-left: 8px; }
+
+  /* ================= ⑨ 成就徽章 ================= */
+  .bpage { padding: 12px 16px 0; }
+  .bhero {
+    position: relative; overflow: hidden; background: linear-gradient(160deg,#2E2870 0%,#1D1850 55%,#141230 100%); border-radius: 14px;
+    padding: 17px 16px 15px; box-shadow: 0 4px 12px rgba(42,36,110,.16);
+  }
+  .bhero-slogan {
+    position: absolute; right: 11px; top: 33px; display: flex; flex-direction: column;
+    align-items: center; z-index: 1;
+  }
+  .bs-ch { display: block; font-size: 23px; line-height: 29px; font-weight: 700; color: rgba(255,255,255,.05); }
+  .bhero-top { display: flex; align-items: flex-end; justify-content: space-between; position: relative; z-index: 2; }
+  .bhero-eyebrow {
+    font-size: 9.5px; letter-spacing: 2px; color: rgba(255,255,255,.38);
+    font-weight: 600; padding-bottom: 5px;
+  }
+  .bhero-num { font-size: 38px; font-weight: 700; color: #fff; line-height: 1; letter-spacing: -1px; }
+  .bhero-num i { font-style: normal; font-size: 14px; color: rgba(255,255,255,.34); font-weight: 600; letter-spacing: 0; }
+  .bhero-title { font-size: 18px; font-weight: 700; color: #fff; margin-top: 9px; position: relative; z-index: 2; }
+  .bhero-desc {
+    font-size: 10.5px; color: rgba(255,255,255,.42); line-height: 1.7; margin-top: 5px;
+    max-width: 235px; position: relative; z-index: 2;
+  }
+  .bhero-bar {
+    height: 4px; border-radius: 2px; background: rgba(255,255,255,.12);
+    margin-top: 13px; overflow: hidden; position: relative; z-index: 2;
+  }
+  .bhero-bar i {
+    display: block; height: 100%; background: #D9F26B; border-radius: 2px;
+    box-shadow: 0 0 6px rgba(217,242,107,.55);
+  }
+  .bhero-foot {
+    font-size: 10.5px; color: rgba(255,255,255,.55); margin-top: 8px;
+    position: relative; z-index: 2; letter-spacing: .3px;
+  }
+
+  .bghead { display: flex; align-items: flex-end; justify-content: space-between; margin: 16px 2px 8px; }
+  .bghead-t { font-size: 15px; font-weight: 700; letter-spacing: .3px; }
+  .bghead-e { font-size: 8.5px; color: #C6C6D4; letter-spacing: 1px; margin-top: 3px; }
+  .bghead-r { font-size: 10.5px; color: #8B8B9C; }
+  .bghead-r b { font-size: 13.5px; font-weight: 700; color: #14140F; }
+
+  .blist { background: #fff; border-radius: 14px; padding: 2px 13px; }
+  .brow { display: flex; align-items: center; padding: 11px 0; border-bottom: 1px solid #F1F1F6; }
+  .brow:last-child { border-bottom: none; }
+  .bmain { flex: 1; min-width: 0; margin-left: 11px; }
+  .btop { display: flex; align-items: baseline; }
+  .bname { font-size: 14px; font-weight: 700; }
+  .brow.off .bname { color: #8B8B9C; }
+  .ben { font-size: 8px; color: #C6C6D4; letter-spacing: .8px; margin-left: 5px; }
+  .blit { margin-left: auto; font-size: 9.5px; font-weight: 700; color: #7C6CF0; }
+  .bnote { font-size: 10.5px; color: #8B8B9C; margin-top: 4px; }
+  .brow.off .bnote { color: #B5B5C4; }
+  .bprog { height: 3px; border-radius: 2px; background: #F6F6FA; margin-top: 7px; overflow: hidden; }
+  .bprog i { display: block; height: 100%; border-radius: 2px; background: #D5D5E0; }
+  .bprog i.full { background: #7C6CF0; }
+  .bmedal-lg { width: 54px; height: 54px; font-size: 17px; }
+  .bmedal-lg span { font-size: 8px; margin-top: 4px; }
+
+  /* ===== 想跑标记（赛事库屏） ===== */
+  .rwant { font-size: 8.5px; font-weight: 700; color: #2A3306; background: #D9F26B; border-radius: 3px; padding: 1px 5px; margin-left: 6px; flex-shrink: 0; }
+  .rwant.st-signed { color: #fff; background: #7C6CF0; }
+  .rwant.st-won { color: #fff; background: #2F6B4F; }
+  .rflag { width: 26px; height: 26px; border-radius: 50%; background: #F6F6FA; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-left: 8px; }
+  .rflag.on { background: #EFECFE; }
+  .rflag svg { width: 13px; height: 13px; }
+  .tchip.mark { color: #7C6CF0; font-weight: 600; }
+
+  /* ===== 年度总结屏 ===== */
+  .yr-chips { display: flex; gap: 6px; margin-bottom: 10px; }
+  .yr-chip { font-size: 11px; color: #6E6E66; padding: 5px 12px; border-radius: 14px; background: #fff; border: 1px solid #F0F0F6; }
+  .yr-chip.on { background: #14140F; color: #fff; border-color: #14140F; font-weight: 700; }
+  .yr-hero { background: linear-gradient(150deg, #2E2870, #191540); border-radius: 16px; padding: 18px 16px 16px; color: #fff; }
+  .yr-num { font-size: 34px; font-weight: 800; color: #D9F26B; line-height: 1; }
+  .yr-line { margin-top: 7px; font-size: 11.5px; color: rgba(255,255,255,.78); }
+  .yr-grid { display: flex; margin-top: 15px; }
+  .yr-g { flex: 1; }
+  .yr-gv { font-size: 15px; font-weight: 700; }
+  .yr-gl { margin-top: 3px; font-size: 8.5px; color: rgba(255,255,255,.55); }
+  .yr-months { display: flex; align-items: flex-end; margin-top: 15px; height: 40px; }
+  .yr-mc { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; }
+  .yr-mt { flex: 1; width: 5px; display: flex; align-items: flex-end; }
+  .yr-mf { width: 100%; min-height: 2px; border-radius: 3px; background: #D9F26B; opacity: .9; }
+  .yr-mm { margin-top: 4px; font-size: 7.5px; color: rgba(255,255,255,.45); }
+  .yr-imp { margin-top: 13px; border-top: 1px solid rgba(255,255,255,.12); padding-top: 11px; }
+  .yr-imp-l { display: block; font-size: 8.5px; color: #D9F26B; letter-spacing: 1.5px; }
+  .yr-imp-t { display: block; margin-top: 4px; font-size: 11px; line-height: 1.5; }
+  .yr-sec { margin: 16px 0 7px; font-size: 12.5px; font-weight: 700; color: #14140F; }
+  .yr-best { display: flex; align-items: center; padding: 10px 0; border-bottom: 1px solid #F1F1F6; }
+  .yr-best:last-child { border-bottom: none; }
+  .yr-bk { flex-shrink: 0; width: 58px; font-size: 9.5px; font-weight: 700; color: #7C6CF0; background: #EFECFE; border-radius: 4px; padding: 3px 0; text-align: center; }
+  .yr-bm { flex: 1; min-width: 0; margin-left: 9px; }
+  .yr-br { display: block; font-size: 12px; font-weight: 600; color: #14140F; }
+  .yr-bd { display: block; margin-top: 2px; font-size: 9px; color: #9A9A91; }
+  .yr-bt { flex-shrink: 0; margin-left: 8px; font-size: 13px; font-weight: 700; }
+  .yr-row { display: flex; align-items: center; padding: 10px 0; border-bottom: 1px solid #F1F1F6; }
+  .yr-row:last-child { border-bottom: none; }
+  .yr-rd { flex-shrink: 0; width: 42px; font-size: 10px; font-weight: 600; color: #4A4A55; }
+  .yr-rm { flex: 1; min-width: 0; }
+  .yr-rr { display: block; font-size: 12px; font-weight: 600; color: #14140F; }
+  .yr-rs { display: block; margin-top: 2px; font-size: 9px; color: #9A9A91; }
+  .yr-pbm { width: 21px; height: 21px; flex-shrink: 0; margin-left: 5px; border-radius: 50%; background: #F3FAD4 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237E9A0A' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M11.5 20.6C7.3 19.8 4.2 16.4 4.2 12.1c0-3.2 1.4-6 3.9-7.7'/%3E%3Cpath d='M12.5 20.6c4.2-.8 7.3-4.2 7.3-8.5 0-3.2-1.4-6-3.9-7.7'/%3E%3Ctext x='12' y='15.1' text-anchor='middle' font-family='Arial' font-size='7.9' font-weight='800' fill='%237E9A0A' stroke='none'%3EPB%3C/text%3E%3C/svg%3E") center/84% no-repeat; }
+  .yr-rt { flex-shrink: 0; margin-left: 6px; font-size: 12px; font-weight: 700; }
+
+  /* ===== 我的页：记一场 + 自动同步卡 ===== */
+  .mentry { margin-top: 10px; display: flex; align-items: center; background: #fff; border-radius: 14px; padding: 13px; }
+  .mentry-main { flex: 1; min-width: 0; }
+  .mentry-t { font-size: 14px; font-weight: 700; color: #14140F; }
+  .mentry-s { margin-top: 3px; font-size: 10px; color: #9A9A91; }
+  .mentry-plus { width: 38px; height: 38px; border-radius: 50%; background: #D9F26B; color: #2A3306; font-size: 22px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .mentry-alt { margin-top: 7px; text-align: center; font-size: 10px; color: #8B8B9C; }
+  .mstrip { display: flex; justify-content: space-around; }
+  .msc { text-align: center; }
+  .msc-dot { width: 24px; height: 24px; border-radius: 50%; margin: 0 auto; box-shadow: inset 0 0 0 1px rgba(0,0,0,.06); }
+  .sd1 { background: linear-gradient(160deg,#F7F8FC,#D8DDEB); }
+  .sd2 { background: linear-gradient(160deg,#EDF3C8,#C8DD86); }
+  .sd3 { background: linear-gradient(160deg,#DCEFD2,#9CC98E); }
+  .sd4 { background: linear-gradient(160deg,#1F4D33,#0F2E1D); }
+  .sd5 { background: linear-gradient(160deg,#2E2870,#191540); }
+  .msc-dot.dim { opacity: .3; }
+  .msc-n { font-size: 8.5px; color: #4A4A55; margin-top: 4px; font-weight: 600; }
+  .msc-n.dim { color: #B5B5C4; font-weight: 400; }
+  .mstrip-sum { margin-top: 9px; padding-top: 8px; border-top: 1px solid #F1F1F6; font-size: 9.5px; color: #8B8B9C; }
+  .mstrip-sum b { color: #7C6CF0; font-size: 13px; }
+
+  /* ---------- ⑪ 转发卡片 ---------- */
+  .chat { background: #EDEDED; min-height: 100%; }
+  .chat-head { height: 44px; background: #F7F7F7; border-bottom: 1px solid #DCDCDC; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; color: #14140F; }
+  .chat-body { padding: 14px 12px; }
+  .chat-me { display: flex; justify-content: flex-end; margin-bottom: 12px; }
+  .chat-avatar { width: 26px; height: 26px; border-radius: 5px; background: linear-gradient(135deg, #7C6CF0, #2E2870); margin-left: 7px; flex-shrink: 0; }
+  .bubble-card { width: 244px; background: #fff; border-radius: 6px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,.07); }
+  /* 5:4 封面，和 canvas 里画的是同一版式 */
+  .sc { position: relative; width: 244px; height: 195px; background: linear-gradient(135deg, #2E2870 0%, #191540 100%); overflow: hidden; }
+  .sc-ring { position: absolute; right: -30px; top: -46px; width: 118px; height: 118px; border-radius: 50%; border: 1.5px solid rgba(217,242,107,.22); }
+  .sc-ring2 { position: absolute; right: -8px; top: -24px; width: 74px; height: 74px; border-radius: 50%; border: 1px solid rgba(217,242,107,.12); }
+  .sc-glow { position: absolute; right: -30px; bottom: -40px; width: 130px; height: 130px; border-radius: 50%; background: radial-gradient(circle, rgba(124,108,240,.45), rgba(124,108,240,0)); }
+  .sc-in { position: relative; padding: 21px 0 0 21px; }
+  .sc-eyebrow { font-size: 6.5px; font-weight: 600; letter-spacing: .4px; color: rgba(255,255,255,.45); }
+  .sc-title { font-size: 24.5px; font-weight: 800; color: #fff; margin-top: 9px; letter-spacing: .5px; }
+  .sc-sub { font-size: 9px; font-weight: 600; color: #D9F26B; margin-top: 7px; }
+  .sc-line { width: 31px; height: 2px; border-radius: 1px; background: #D9F26B; margin-top: 11px; }
+  .sc-foot { position: absolute; left: 21px; bottom: 19px; font-size: 7px; color: rgba(255,255,255,.55); }
+  .sc-num { position: absolute; right: 17px; bottom: 9px; font-size: 31px; font-weight: 800; color: rgba(217,242,107,.14); font-family: "DIN Alternate", Helvetica, Arial, sans-serif; }
+  .card-title { padding: 8px 10px 2px; font-size: 11.5px; font-weight: 600; color: #14140F; line-height: 1.35; }
+  .card-src { padding: 0 10px 9px; font-size: 9.5px; color: #9A9AA6; display: flex; align-items: center; }
+  .card-src::before { content: ''; width: 9px; height: 9px; border-radius: 2px; background: #7C6CF0; margin-right: 4px; }
+  .chat-hint { margin-top: 16px; font-size: 9.5px; color: #9A9AA6; line-height: 1.7; text-align: center; }
+
+  /* ---------- ⑫ 年度海报 ---------- */
+  .yp-screen { background: #14140F; display: flex; align-items: center; justify-content: center; }
+  .yp-wrap { width: 216px; }
+  .yp { width: 216px; height: 288px; background: #F6F6FA; overflow: hidden; box-shadow: 0 14px 40px rgba(0,0,0,.5); }
+  .yp-hero { position: relative; height: 110px; padding: 14px 0 0 14px; background: linear-gradient(135deg, #2E2870 0%, #191540 100%); overflow: hidden; }
+  .yp-hero::after { content: ''; position: absolute; right: -34px; top: -30px; width: 128px; height: 128px; border-radius: 50%; background: radial-gradient(circle, rgba(124,108,240,.5), rgba(124,108,240,0)); }
+  .yp-eyebrow { position: relative; font-size: 4.4px; font-weight: 600; letter-spacing: .3px; color: rgba(255,255,255,.45); }
+  .yp-year { position: relative; font-size: 32px; font-weight: 800; color: #fff; line-height: 1; margin-top: 5px; }
+  .yp-head { position: relative; font-size: 7.6px; font-weight: 600; color: rgba(255,255,255,.9); margin-top: 4px; }
+  .yp-line { position: relative; width: 22px; height: 2px; background: #D9F26B; border-radius: 1px; margin-top: 5px; }
+  .yp-sub { position: absolute; left: 14px; bottom: 7px; font-size: 5.2px; color: rgba(255,255,255,.42); }
+  .yp-stats { display: flex; padding: 9px 12px 0; }
+  .yp-st { flex: 1; padding-left: 5px; border-left: 1px solid #E4E4EE; }
+  .yp-st:first-child { border-left: none; padding-left: 0; }
+  .yp-st b { display: block; font-size: 11px; font-weight: 800; color: #14140F; line-height: 1.1; }
+  .yp-st i { display: block; font-style: normal; font-size: 4.4px; color: #8B8B9C; margin-top: 2px; }
+  .yp-mt { font-size: 6.4px; font-weight: 700; color: #14140F; padding: 10px 12px 0; }
+  .yp-bars { display: flex; align-items: flex-end; gap: 1.6px; padding: 8px 12px 0; height: 34px; }
+  .yp-bars span { flex: 1; background: #D9F26B; border-radius: 1px 1px 0 0; }
+  .yp-bars span.zero { background: #EAEAF2; height: 2px !important; border-radius: 1px; }
+  .yp-mnums { display: flex; gap: 1.6px; padding: 3px 12px 0; }
+  .yp-mnums span { flex: 1; text-align: center; font-size: 3.8px; color: #A5A5B4; }
+  .yp-bt { font-size: 6.4px; font-weight: 700; color: #14140F; padding: 9px 12px 0; }
+  .yp-brow { display: flex; align-items: center; padding: 5px 12px 0; }
+  .yp-tag { font-size: 4.4px; font-weight: 700; color: #fff; padding: 1.4px 4px; border-radius: 2px; }
+  .yp-tag.full { background: #7C6CF0; }
+  .yp-tag.half { background: #7E9A0A; }
+  .yp-bn { flex: 1; font-size: 6px; font-weight: 600; color: #14140F; margin-left: 5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .yp-bt2 { font-size: 7px; font-weight: 800; color: #14140F; }
+  .yp-foot { display: flex; align-items: center; justify-content: space-between; margin: 9px 12px 0; padding-top: 6px; border-top: 1px solid #E4E4EE; font-size: 5px; color: #8B8B9C; }
+  .yp-foot b { color: #14140F; font-weight: 700; font-size: 5.6px; }
+  .yp-acts { display: flex; margin-top: 12px; }
+  .yp-acts span { flex: 1; height: 30px; line-height: 30px; text-align: center; border-radius: 15px; font-size: 10px; font-weight: 600; color: #fff; background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.22); }
+  .yp-acts span.primary { margin-left: 8px; background: #7C6CF0; border-color: #7C6CF0; }
+  .yp-hint { margin-top: 8px; text-align: center; font-size: 8px; color: rgba(255,255,255,.5); }
+
+  /* ---------- ⑧ 我的：注销入口 ---------- */
+  .mrow-danger-sub { color: #7C6CF0; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11.2L12 4.4l8 6.8"/><path d="M6.2 9.6V19a1.2 1.2 0 0 0 1.2 1.2h9.2a1.2 1.2 0 0 0 1.2-1.2V9.6"/><path d="M10 20.2v-5h4v5"/></symbol><symbol id="i-award" viewBox="0 0 24 24"><circle cx="12" cy="9" r="5.2"/><path d="M8.4 13.2L7 21l5-2.6 5 2.6-1.4-7.8"/></symbol><symbol id="i-chart" viewBox="0 0 24 24"><path d="M4.6 20h14.8"/><path d="M8 16.6V10.4"/><path d="M12 16.6V5.6"/><path d="M16 16.6V8.4"/></symbol><symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M4.8 20c0-3.6 3.2-5.8 7.2-5.8s7.2 2.2 7.2 5.8"/></symbol></svg>
+
+
+<div class="head">
+  <h1>超能跑 · 界面预览</h1>
+  <p>这是用示例数据（一个跑者 2015—2026 的真实成长轨迹）渲染的十二个核心界面，和小程序里跑起来的完全一致。打开就是自己的账本，<strong>不弹登录、不拦路</strong>——只在记成绩那一屏的页顶问一句，点「先不用」就再也不提，点「登录」会先弹一个确认框（第 ⑦ 屏）；「我的」页把数据管理做成了全自动：记录存好就推云端、打开自动对齐、换手机登录同一个微信自动带回，所以页面上没有「恢复备份」「刷新路书」这些手动按钮（第 ⑧ 屏）；赛事库这一屏标了田协 A/B/C 类，点小旗可以把心动的比赛标成「想跑」；数据页点年度柱子进「年度总结」，一年的场次、里程、月历和每一场都在一页里；导入这一屏演示的是一张成绩证书怎么变成一条记录——净成绩优先，参赛号和名次一并带出来，超 6 小时的全马自动跳过；还有徽章墙：全马、半马各五级，5、10、30、50、100 场，第几场点亮、是哪一场拿到的，都记着。</p>
+  <div class="tagline">全马 PB 2:58:44 · 11 年 · 16 场 · 611.8 km</div>
+</div>
+
+<div class="stage">
+
+  <!-- ============ 1. 主页 ============ -->
+  <div class="frame">
+    <div class="phone">
+      <div class="statusbar"><span class="num">9:41</span><span class="dots">●●● ▮</span></div>
+      <div class="screen">
+        <div class="hero"><div class="hero-slogan"><div class="hs-col"><span class="hs-ch">为</span><span class="hs-ch">自</span><span class="hs-ch">己</span><span class="hs-ch">跑</span><span class="hs-ch">的</span><span class="hs-ch">每</span><span class="hs-ch">一</span><span class="hs-ch">步</span></div><div class="hs-col"><span class="hs-ch">都</span><span class="hs-ch">值</span><span class="hs-ch">得</span><span class="hs-ch">记</span><span class="hs-ch">下</span><span class="hs-ch">来</span></div></div>
+          <div class="hero-brand">超能跑</div>
+          <div class="hero-span">2015 — 2026 · 11 年</div>
+          <div class="pb-label">全程马拉松<span class="pb-tag"></span></div>
+          <div class="pb-time num">2:58:44</div>
+          <div class="pb-meta"><span class="num">2026.03.22</span><i>/</i>无锡马拉松<i>/</i><span class="num">4'14"/km</span></div>
+
+          <div class="sub-pb">
+            <div>
+              <div class="l1">半马<span class="pb-tag sm"></span></div>
+              <div class="l2">深圳南山半程马拉松</div>
+            </div>
+            <div>
+              <div class="r1 num">1:26:33</div>
+              <div class="r2 num">4'06"/km</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="tg">
+          <div class="l">
+            <div class="eyebrow">我的下一场</div>
+            <div class="nm">2026 上海马拉松</div>
+            <div class="meta">2026.11.29 · 全马 · 已设提醒</div>
+          </div>
+          <div class="r"><div class="n num">9</div><div class="u">天后</div></div>
+        </div>
+
+        <div class="stats-bar">
+          <div class="stat"><div class="v num">16</div><div class="k">完赛</div></div>
+          <div class="stat-line"></div>
+          <div class="stat"><div class="v num">611.8</div><div class="k">总公里</div></div>
+          <div class="stat-line"></div>
+          <div class="stat"><div class="v num">8</div><div class="k">座城市</div></div>
+        </div>
+
+        <div class="sec"><div class="sec-title">年度场次</div><div class="sec-more">全部数据 ›</div></div>
+        <div class="card">
+          <div class="bars">
+            <div class="bar-col"><div class="bar-num">1</div><div class="bar-track"><div class="bar-fill" style="height:50%"></div></div><div class="bar-year">15</div></div>
+            <div class="bar-col"><div class="bar-num">2</div><div class="bar-track"><div class="bar-fill" style="height:100%"></div></div><div class="bar-year">16</div></div>
+            <div class="bar-col"><div class="bar-num">2</div><div class="bar-track"><div class="bar-fill" style="height:100%"></div></div><div class="bar-year">17</div></div>
+            <div class="bar-col"><div class="bar-num">2</div><div class="bar-track"><div class="bar-fill" style="height:100%"></div></div><div class="bar-year">18</div></div>
+            <div class="bar-col"><div class="bar-num">2</div><div class="bar-track"><div class="bar-fill" style="height:100%"></div></div><div class="bar-year">19</div></div>
+            <div class="bar-col"><div class="bar-num">1</div><div class="bar-track"><div class="bar-fill" style="height:50%"></div></div><div class="bar-year">20</div></div>
+            <div class="bar-col"><div class="bar-num">1</div><div class="bar-track"><div class="bar-fill" style="height:50%"></div></div><div class="bar-year">21</div></div>
+            <div class="bar-col"><div class="bar-num">1</div><div class="bar-track"><div class="bar-fill" style="height:50%"></div></div><div class="bar-year">23</div></div>
+            <div class="bar-col"><div class="bar-num">1</div><div class="bar-track"><div class="bar-fill" style="height:50%"></div></div><div class="bar-year">24</div></div>
+            <div class="bar-col"><div class="bar-num">2</div><div class="bar-track"><div class="bar-fill" style="height:100%"></div></div><div class="bar-year">25</div></div>
+            <div class="bar-col"><div class="bar-num on">1</div><div class="bar-track"><div class="bar-fill on" style="height:50%"></div></div><div class="bar-year on">26</div></div>
+          </div>
+          <div class="goal">
+            <div class="goal-row">
+              <span class="goal-title">2026 年目标</span>
+              <span class="goal-val"><b class="goal-cur num">1</b><i class="goal-slash">/</i><b class="goal-total num">5 场</b></span>
+            </div>
+            <div class="goal-bar"><div class="goal-fill" style="width:20%"></div></div>
+            <div class="goal-foot"><span class="goal-tip">还差 4 场</span><span class="goal-edit">改目标</span></div>
+          </div>
+        </div>
+
+        <div class="sec"><div class="sec-title">最近战绩</div><div class="sec-more">全部 16 场 ›</div></div>
+        <div class="card listcard">
+          <div class="rec">
+            <div class="rec-date"><div class="rec-md num">03.22</div><div class="rec-year num">2026</div></div>
+            <div class="rec-main">
+              <div class="rec-name">无锡马拉松<span class="pbm"></span></div>
+              <div class="rec-sub">无锡 · 全马 · 45m 爬升</div>
+            </div>
+            <div class="rec-right"><div class="rec-time num">2:58:44</div><div class="rec-pace num">4'14"/km</div></div>
+          </div>
+          <div class="rec">
+            <div class="rec-date"><div class="rec-md num">11.09</div><div class="rec-year num">2025</div></div>
+            <div class="rec-main">
+              <div class="rec-name">深圳南山半程马拉松<span class="pbm"></span></div>
+              <div class="rec-sub">深圳 · 半马 · 150m 爬升</div>
+            </div>
+            <div class="rec-right"><div class="rec-time num">1:26:33</div><div class="rec-pace num">4'06"/km</div></div>
+          </div>
+          <div class="rec">
+            <div class="rec-date"><div class="rec-md num">04.13</div><div class="rec-year num">2025</div></div>
+            <div class="rec-main">
+              <div class="rec-name">武汉马拉松<span class="pbm pbm-old"></span></div>
+              <div class="rec-sub">武汉 · 全马 · 300m 爬升</div>
+            </div>
+            <div class="rec-right"><div class="rec-time num">3:02:31</div><div class="rec-pace num">4'19"/km</div></div>
+          </div>
+        </div>
+
+        <div class="fab">+</div>
+      </div>
+      <div class="tabbar">
+        <div class="tab on"><svg class="i" viewBox="0 0 24 24"><path d="M4 11.2L12 4.4l8 6.8"/><path d="M6.2 9.6V19a1.2 1.2 0 0 0 1.2 1.2h9.2a1.2 1.2 0 0 0 1.2-1.2V9.6"/><path d="M10 20.2v-5h4v5"/></svg><div class="t">主页</div></div>
+        <div class="tab"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="9" r="5.2"/><path d="M8.4 13.2L7 21l5-2.6 5 2.6-1.4-7.8"/></svg><div class="t">战绩</div></div>
+        <div class="tab"><svg class="i" viewBox="0 0 24 24"><path d="M4.6 20h14.8"/><path d="M8 16.6V10.4"/><path d="M12 16.6V5.6"/><path d="M16 16.6V8.4"/></svg><div class="t">数据</div></div>
+        <div class="tab"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M4.8 20c0-3.6 3.2-5.8 7.2-5.8s7.2 2.2 7.2 5.8"/></svg><div class="t">我的</div></div>
+      </div>
+    </div>
+    <div class="caption">
+      <b>① 主页</b>
+      <span>打开就是自己的 PB，下面是下一场比赛倒计时<br>年度场次柱子点一下进年度总结</span>
+    </div>
+  </div>
+
+  <!-- ============ 2. 战绩 ============ -->
+  <div class="frame">
+    <div class="phone">
+      <div class="statusbar"><span class="num">9:41</span><span class="dots">●●● ▮</span></div>
+      <div class="screen">
+        <div class="chips">
+          <div class="chip on">全部 <em>16</em></div>
+          <div class="chip">全马 <em>13</em></div>
+          <div class="chip">半马 <em>3</em></div>
+        </div>
+
+        <div class="sbox">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#14140F" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg>
+          <span>搜赛事名 / 城市 / 年份</span>
+        </div>
+
+        <div class="sumrow">
+          <div class="sumleft"><b class="num">16</b> 场记录 · 611.8 km</div>
+          <div class="sortseg"><span class="seg on">最近</span><span class="seg">最快</span></div>
+        </div>
+
+        <div class="grp-head">
+          <span class="grp-year num">2026</span>
+          <span class="grp-count">2 场</span>
+          <span class="grp-line"></span>
+          <span class="grp-best">最快 2:58:44</span>
+        </div>
+        <div class="card gcard">
+          <div class="rec2">
+            <div class="left"><div class="md num">03.22</div><div class="wd">周日</div></div>
+            <div class="mid">
+              <div class="name">无锡马拉松<span class="pbm"></span></div>
+              <div class="sub">无锡 · 全马 · 4'14"/km</div>
+            </div>
+            <div class="right"><div class="time num">2:58:44</div><div class="delta pb">PB · 快 3:47</div></div>
+          </div>
+          <div class="rec2">
+            <div class="left"><div class="md num">01.01</div><div class="wd">周四</div></div>
+            <div class="mid">
+              <div class="name">深圳大鹏新年半马</div>
+              <div class="sub">深圳 · 半马 · 4'11"/km</div>
+            </div>
+            <div class="right"><div class="time num">1:28:10</div><div class="delta">慢 1:37</div></div>
+          </div>
+        </div>
+
+        <div class="grp-head">
+          <span class="grp-year num">2025</span>
+          <span class="grp-count">3 场</span>
+          <span class="grp-line"></span>
+          <span class="grp-best">最快 1:26:33</span>
+        </div>
+        <div class="card gcard">
+          <div class="rec2">
+            <div class="left"><div class="md num">11.09</div><div class="wd">周日</div></div>
+            <div class="mid">
+              <div class="name">深圳南山半程马拉松<span class="pbm"></span></div>
+              <div class="sub">深圳 · 半马 · 4'06"/km</div>
+            </div>
+            <div class="right"><div class="time num">1:26:33</div><div class="delta pb">PB · 快 2:04</div></div>
+          </div>
+          <div class="rec2">
+            <div class="left"><div class="md num">04.13</div><div class="wd">周日</div></div>
+            <div class="mid">
+              <div class="name">武汉马拉松</div>
+              <div class="sub">武汉 · 全马 · 4'19"/km</div>
+            </div>
+            <div class="right"><div class="time num">3:02:31</div><div class="delta">慢 3:47</div></div>
+          </div>
+          <div class="rec2">
+            <div class="left"><div class="md num">03.16</div><div class="wd">周日</div></div>
+            <div class="mid">
+              <div class="name">上海半程马拉松</div>
+              <div class="sub">上海 · 半马 · 4'08"/km</div>
+            </div>
+            <div class="right"><div class="time num">1:28:37</div><div class="delta">慢 2:04</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="tabbar">
+        <div class="tab"><svg class="i" viewBox="0 0 24 24"><path d="M4 11.2L12 4.4l8 6.8"/><path d="M6.2 9.6V19a1.2 1.2 0 0 0 1.2 1.2h9.2a1.2 1.2 0 0 0 1.2-1.2V9.6"/><path d="M10 20.2v-5h4v5"/></svg><div class="t">主页</div></div>
+        <div class="tab on"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="9" r="5.2"/><path d="M8.4 13.2L7 21l5-2.6 5 2.6-1.4-7.8"/></svg><div class="t">战绩</div></div>
+        <div class="tab"><svg class="i" viewBox="0 0 24 24"><path d="M4.6 20h14.8"/><path d="M8 16.6V10.4"/><path d="M12 16.6V5.6"/><path d="M16 16.6V8.4"/></svg><div class="t">数据</div></div>
+        <div class="tab"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M4.8 20c0-3.6 3.2-5.8 7.2-5.8s7.2 2.2 7.2 5.8"/></svg><div class="t">我的</div></div>
+      </div>
+    </div>
+    <div class="caption">
+      <b>② 战绩</b>
+      <span>按年份分组，最近 / 最快两种排法<br>PB 那一行带花环，后面写着比上一场快多少</span>
+    </div>
+  </div>
+
+  <!-- ============ 3. 数据 ============ -->
+  <div class="frame">
+    <div class="phone">
+      <div class="statusbar"><span class="num">9:41</span><span class="dots">●●● ▮</span></div>
+      <div class="screen">
+        <div class="quad">
+          <div class="qitem"><div class="qlabel">完赛</div><div class="qval num">16<small>场</small></div></div>
+          <div class="qitem"><div class="qlabel">总里程</div><div class="qval num">611.8<small>km</small></div></div>
+          <div class="qitem"><div class="qlabel">平均完赛</div><div class="qval num">3:47<small>12</small></div></div>
+          <div class="qitem"><div class="qlabel">跑过城市</div><div class="qval num">8<small>座</small></div></div>
+        </div>
+
+        <div class="sec">
+          <div class="sec-title">成绩曲线</div>
+          <div class="legend"><span class="lg"><i class="pb"></i>PB 阶梯</span><span class="lg"><i class="all"></i>每场</span></div>
+        </div>
+        <div class="card chartcard">
+          <div class="ttabs">
+            <span class="ttab on" data-key="full">全马 <i>13 场</i></span>
+            <span class="ttab" data-key="half">半马 <i>8 场</i></span>
+          </div>
+          <svg id="chart" viewBox="0 0 330 190" preserveAspectRatio="xMidYMid meet"></svg>
+          <div class="cfoot" id="cfoot">首场 4:52:10 → 现在 2:58:44，快了 1:53:26</div>
+        </div>
+
+        <div class="sec"><div class="sec-title">里程碑</div><div class="sec-more">看年度总结 ›</div></div>
+        <div class="card">
+          <div class="tl">
+            <div class="tl-item">
+              <div class="tl-rail"><div class="tl-dot on"></div><div class="tl-line"></div></div>
+              <div class="tl-body">
+                <div class="tl-top"><span class="tl-date num">2026.03.22</span><span class="tl-tag">破 3</span></div>
+                <div class="tl-mid"><span class="tl-name">无锡马拉松</span><span class="tl-time on num">2:58:44</span></div>
+                <div class="tl-imp">全马首次跑进 3 小时，比上一场快 3:47</div>
+              </div>
+            </div>
+            <div class="tl-item">
+              <div class="tl-rail"><div class="tl-dot"></div><div class="tl-line"></div></div>
+              <div class="tl-body">
+                <div class="tl-top"><span class="tl-date num">2020.11.29</span><span class="tl-tag">第 10 场</span></div>
+                <div class="tl-mid"><span class="tl-name">南京马拉松</span><span class="tl-time num">3:15:48</span></div>
+                <div class="tl-imp">第 10 场全马完赛</div>
+              </div>
+            </div>
+            <div class="tl-item">
+              <div class="tl-rail"><div class="tl-dot"></div></div>
+              <div class="tl-body">
+                <div class="tl-top"><span class="tl-date num">2015.11.08</span><span class="tl-tag">第一场</span></div>
+                <div class="tl-mid"><span class="tl-name">上海马拉松</span><span class="tl-time num">4:52:10</span></div>
+                <div class="tl-imp">第一场全马，从外滩跑到上海体育场</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="tabbar">
+        <div class="tab"><svg class="i" viewBox="0 0 24 24"><path d="M4 11.2L12 4.4l8 6.8"/><path d="M6.2 9.6V19a1.2 1.2 0 0 0 1.2 1.2h9.2a1.2 1.2 0 0 0 1.2-1.2V9.6"/><path d="M10 20.2v-5h4v5"/></svg><div class="t">主页</div></div>
+        <div class="tab"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="9" r="5.2"/><path d="M8.4 13.2L7 21l5-2.6 5 2.6-1.4-7.8"/></svg><div class="t">战绩</div></div>
+        <div class="tab on"><svg class="i" viewBox="0 0 24 24"><path d="M4.6 20h14.8"/><path d="M8 16.6V10.4"/><path d="M12 16.6V5.6"/><path d="M16 16.6V8.4"/></svg><div class="t">数据</div></div>
+        <div class="tab"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M4.8 20c0-3.6 3.2-5.8 7.2-5.8s7.2 2.2 7.2 5.8"/></svg><div class="t">我的</div></div>
+      </div>
+    </div>
+    <div class="caption">
+      <b>③ 数据</b>
+      <span>曲线看进步：每个点是一场，台阶是最快纪录<br>上面四格年度柱子点进去就是年度总结</span>
+    </div>
+  </div>
+
+  <!-- ============ 4. 成绩详情 ============ -->
+  <div class="frame">
+    <div class="phone">
+      <div class="statusbar"><span class="num">9:41</span><span class="dots">●●● ▮</span></div>
+      <div class="navbar"><span class="back">‹</span>成绩详情</div>
+      <div class="screen">
+        <div class="dhero">
+          <div class="top">
+            <span class="num">2026.03.22 · 周日</span>
+            <span class="type">全马 42.195km</span>
+            <span class="dgrade">A</span>
+          </div>
+          <div class="name">无锡马拉松</div>
+          <div class="city">江苏 · 无锡 · 田协 A 类</div>
+          <div class="div"></div>
+          <div class="time num">2:58:44</div>
+          <div class="pace">净成绩 · 配速 4'14"/km</div>
+        </div>
+
+        <div class="banner">▲ 比上一场快 3:47，新的全程马拉松 PB</div>
+
+        <div class="grid2">
+          <div class="gitem"><div class="gval num">2:59:02</div><div class="glabel">枪声成绩</div></div>
+          <div class="gitem"><div class="gval num">1204</div><div class="glabel">总名次</div></div>
+          <div class="gitem"><div class="gval num">A10293</div><div class="glabel">参赛号</div></div>
+          <div class="gitem"><div class="gval num">1103</div><div class="glabel">性别名次</div></div>
+          <div class="gitem"><div class="gval num">214</div><div class="glabel">年龄组名次</div></div>
+          <div class="gitem"><div class="gval num">45m</div><div class="glabel">累计爬升</div></div>
+        </div>
+
+        <div class="dsec"><span>证书与照片</span><span class="more">3 / 9</span></div>
+        <div class="dphotos">
+          <div class="dph">完赛证书</div>
+          <div class="dph">奖牌照</div>
+          <div class="dph dph-add">＋<i>证书 / 奖牌</i></div>
+        </div>
+
+        <div class="course">
+          <div class="course-row">
+            <div class="crail"><div class="cdot s"></div><div class="cline"></div><div class="cdot e"></div></div>
+            <div class="cstops">
+              <div class="cstop"><span class="ctag">起点</span><span class="cname">太湖大道隐秀路路口</span><span class="cmap">地图</span></div>
+              <div class="cstop"><span class="ctag">终点</span><span class="cname">无锡太湖国际博览中心</span><span class="cmap">地图</span></div>
+            </div>
+          </div>
+          <div class="cver">路书 v2026.12 · 2023 年起沿用此线路（终点由体育中心改到博览中心）<br>赛事库换版本时会自动对齐，你自己改过的保留</div>
+          <div class="cmetrics">
+            <div class="cm"><div class="cm-v num">3</div><div class="cm-d"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></div><div class="cm-l">难度</div></div>
+            <div class="cm-line"></div>
+            <div class="cm"><div class="cm-v num">45</div><div class="cm-d"><i class="on"></i><i class="on"></i><i></i><i></i><i></i></div><div class="cm-l">爬升 m</div></div>
+            <div class="cm-line"></div>
+            <div class="cm"><div class="cm-v num">8</div><div class="cm-d"><i class="on"></i><i></i><i></i><i></i><i></i></div><div class="cm-l">海拔 m</div></div>
+          </div>
+          <div class="feature">中国最著名的「PB 赛道」之一。蠡湖与太湖新城一线，全程几乎无坡，3 月气温 10℃ 左右，每年吸引大量跑者来此冲击个人最好成绩。</div>
+        </div>
+      </div>
+    </div>
+    <div class="caption">
+      <b>④ 成绩详情</b>
+      <span>一条记录摊开：时间、名次、赛道、证书都在这<br>证书照片存进云存储，换手机也能翻回来</span>
+    </div>
+  </div>
+
+  <!-- ============ 5. 赛事库 ============ -->
+  <div class="frame">
+    <div class="phone">
+      <div class="statusbar"><span class="num">9:41</span><span class="dots">●●● ▮</span></div>
+      <div class="navbar"><span class="back">‹</span>赛事库</div>
+      <div class="screen">
+        <div class="searchbar"><span class="sicon">⌕</span><span class="sph">无锡、上马、西北…</span></div>
+
+        <!-- 地区：8 个地区换行平铺，西北 / 东北 / 海外都在第一屏 -->
+        <div class="regchips">
+          <span class="regchip on">全部</span>
+          <span class="regchip">华北</span>
+          <span class="regchip">华东</span>
+          <span class="regchip">华南</span>
+          <span class="regchip">华中</span>
+          <span class="regchip">西南</span>
+          <span class="regchip">西北</span>
+          <span class="regchip">东北</span>
+          <span class="regchip">海外</span>
+        </div>
+
+        <div class="tchips">
+          <span class="tchip mark">我的 3</span>
+          <span class="tchip on">全部</span>
+          <span class="tchip">全马</span>
+          <span class="tchip">半马</span>
+          <span class="tchip">越野</span>
+        </div>
+
+        <div class="gchips">
+          <span class="gchip on">全部</span>
+          <span class="gchip">A 类</span>
+          <span class="gchip">B 类</span>
+          <span class="gchip">C 类</span>
+        </div>
+
+        <div class="card rlist">
+          <div class="rrow wflag">
+            <div style="flex:1;min-width:0">
+              <div class="rname-row"><span class="rname">无锡马拉松</span><span class="rgrade ga">A</span><span class="rver">v2024</span><span class="rwant st-won">已中签</span></div>
+              <div class="rroute">太湖大道隐秀路路口 → 无锡太湖国际博览中心</div>
+              <div class="rmeta">江苏 · 全马 / 半马 · 3 月 · 爬升 45m</div>
+            </div>
+            <div class="rflag on"><svg viewBox="0 0 24 24" fill="none" stroke="#7C6CF0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4"/><path d="M5 5h13l-2.6 3.6L18 12H5"/></svg></div>
+          </div>
+          <div class="rrow wflag">
+            <div style="flex:1;min-width:0">
+              <div class="rname-row"><span class="rname">上海马拉松</span><span class="rgrade ga">A</span><span class="rver">v2025</span><span class="rwant">想跑</span></div>
+              <div class="rroute">外滩金牛广场 → 上海体育场</div>
+              <div class="rmeta">上海 · 全马 · 11 月 · 爬升 65m</div>
+            </div>
+            <div class="rflag on"><svg viewBox="0 0 24 24" fill="none" stroke="#7C6CF0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4"/><path d="M5 5h13l-2.6 3.6L18 12H5"/></svg></div>
+          </div>
+          <div class="rrow wflag">
+            <div style="flex:1;min-width:0">
+              <div class="rname-row"><span class="rname">武汉马拉松</span><span class="rgrade ga">A</span><span class="rver">v2024</span></div>
+              <div class="rroute">沿江大道三阳路口 → 青山江滩</div>
+              <div class="rmeta">湖北 · 全马 / 半马 · 4 月 · 爬升 300m</div>
+            </div>
+            <div class="rflag"><svg viewBox="0 0 24 24" fill="none" stroke="#B5B5C4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4"/><path d="M5 5h13l-2.6 3.6L18 12H5"/></svg></div>
+          </div>
+          <div class="rrow wflag last">
+            <div style="flex:1;min-width:0">
+              <div class="rname-row"><span class="rname">南京马拉松</span><span class="rgrade ga">A</span><span class="rver">v2024</span><span class="rwant st-signed">已报名</span></div>
+              <div class="rroute">南京奥体中心 → 南京奥体中心</div>
+              <div class="rmeta">江苏 · 全马 / 半马 · 11 月 · 爬升 180m</div>
+            </div>
+            <div class="rflag on"><svg viewBox="0 0 24 24" fill="none" stroke="#7C6CF0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4"/><path d="M5 5h13l-2.6 3.6L18 12H5"/></svg></div>
+          </div>
+        </div>
+
+        <div class="rgroup"><b>西北</b><i></i><em>8</em></div>
+        <div class="card rlist" style="margin-top:6px">
+          <div class="rrow wflag last">
+            <div style="flex:1;min-width:0">
+              <div class="rname-row"><span class="rname">兰州马拉松</span><span class="rgrade ga">A</span><span class="rver">v2026</span></div>
+              <div class="rroute">甘肃国际会展中心 → 甘肃国际会展中心</div>
+              <div class="rmeta">甘肃 · 全马 / 半马 · 6 月 · 爬升 160m</div>
+            </div>
+            <div class="rflag"><svg viewBox="0 0 24 24" fill="none" stroke="#B5B5C4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4"/><path d="M5 5h13l-2.6 3.6L18 12H5"/></svg></div>
+          </div>
+        </div>
+
+        <div class="rtip">小旗一点标「想跑」，再点可改已报名 / 已中签 / 已完赛<br>收录 64 场主流赛事，含 10 场越野</div>
+      </div>
+    </div>
+    <div class="caption">
+      <b>⑤ 赛事库</b>
+      <span>64 场主流赛事，按地区 / 项目 / 田协等级筛<br>小旗管报名：想跑 → 已报名 → 已中签 → 已完赛</span>
+    </div>
+  </div>
+
+  <!-- ============ 6. 批量导入 ============ -->
+  <div class="frame">
+    <div class="phone">
+      <div class="statusbar"><span class="num">9:41</span><span class="dots">●●● ▮</span></div>
+      <div class="navbar"><span class="back">‹</span>批量导入</div>
+      <div class="screen">
+        <div class="ilead">
+          <div class="ilead-t">把老账本一次搬进来</div>
+          <div class="ilead-s">证书截图、粘贴文字、CSV 文件都行。先认出来给你看，确认了才写入 —— 净成绩优先，参赛号和名次一并带出来，超 6 小时的全马自动跳过。</div>
+        </div>
+
+        <div class="icard">
+          <div class="ihead"><span><svg class="iico" viewBox="0 0 24 24" fill="none" stroke="#8B8B9C" stroke-width="2"><rect x="6" y="3" width="12" height="18" rx="2"/><path d="M10 18h4"/></svg>证书文字</span><em>从剪贴板粘贴</em></div>
+          <div class="itext">
+            2026 无锡马拉松<br>
+            净成绩 2:58:44　枪声 2:59:02<br>
+            参赛号 A10293　总名次 1204
+          </div>
+          <div class="iops">
+            <span>从剪贴板粘贴</span>
+            <span>选 CSV 文件</span>
+            <span>再识别一次</span>
+          </div>
+          <div class="icert">
+            <div class="icert-b"><span>微信「提取文字」</span><em>长按证书图片 → 提取文字 → 复制</em></div>
+            <div class="icert-b ghost"><span>竖排证书也能认</span><em>按关键词找，不靠顺序</em></div>
+          </div>
+          <div class="iextra">一次最多贴 60 行；同一天同一场会自动判重。</div>
+        </div>
+
+        <div class="icard">
+          <div class="ihead"><span><svg class="iico" viewBox="0 0 24 24" fill="none" stroke="#8B8B9C" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg>识别出 4 条</span><em>其中 1 条跳过</em></div>
+          <div class="irow">
+            <div class="ileft"><div class="idate num">2026.03.22<em>新增</em></div><div class="iname">无锡马拉松 · 全马</div></div>
+            <div class="iright"><div class="itime num">2:58:44</div><div class="ist">PB · 快 3:47</div></div>
+          </div>
+          <div class="irow">
+            <div class="ileft"><div class="idate num">2025.11.09<em>新增</em></div><div class="iname">深圳南山半程马拉松 · 半马</div></div>
+            <div class="iright"><div class="itime num">1:26:33</div><div class="ist">PB · 快 2:04</div></div>
+          </div>
+          <div class="irow">
+            <div class="ileft"><div class="idate num">2025.04.13<em>已有</em></div><div class="iname">武汉马拉松 · 全马</div></div>
+            <div class="iright"><div class="itime num">3:02:31</div><div class="ist dup">重复，跳过</div></div>
+          </div>
+          <div class="irow">
+            <div class="ileft"><div class="idate num">2024.10.20<em>超时</em></div><div class="iname">某越野 50K · 越野</div></div>
+            <div class="iright"><div class="itime num">6:41:08</div><div class="ist bad">超 6 小时，跳过</div></div>
+          </div>
+        </div>
+
+        <div class="ibtn">写入 2 条成绩</div>
+      </div>
+    </div>
+    <div class="caption">
+      <b>⑥ 批量导入</b>
+      <span>证书截图先「提取文字」再粘贴；一行一场也行<br>认完先给预览，重复和超时的自动标出来</span>
+    </div>
+  </div>
+
+  <!-- ============ 7. 添加赛事 · 登录提醒 ============ -->
+  <div class="frame">
+    <div class="phone">
+      <div class="statusbar"><span class="num">9:41</span><span class="dots">●●● ▮</span></div>
+      <div class="screen">
+        <div class="ewrap">
+          <div class="ehint">
+            <div class="ehrow">
+              <svg class="eico" viewBox="0 0 24 24" fill="none" stroke="#7C6CF0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.9 18.4h10.3a3.6 3.6 0 0 0 .3-7.18A5.1 5.1 0 0 0 7.6 10a3.8 3.8 0 0 0-.7 8.4z"/></svg>
+              <span class="ehtitle">登录后换手机不丢</span>
+              <span class="ehbtn">微信一键登录</span>
+              <span class="ehx">✕</span>
+            </div>
+            <div class="ehsub">不登录也能记，只是记录只存在这台手机</div>
+          </div>
+
+          <div class="ecard">
+            <div class="erow"><span class="elk">项目</span><span class="echips"><i class="on">全马</i><i>半马</i><i>10K</i><i>越野</i></span></div>
+          </div>
+
+          <div class="ecard etime">
+            <div class="etime-label">完成时间 · 净成绩</div>
+            <div class="etime-num num">2:58:44</div>
+            <div class="etap">不想打字？<b>点这里滚动选择 ›</b></div>
+          </div>
+
+          <div class="ecard">
+            <div class="erow"><span class="elk">比赛日期</span><span class="erv num">2026-03-22</span><span class="era">›</span></div>
+            <div class="erow el"><span class="elk">赛事</span><span class="erv">无锡马拉松</span><span class="era">›</span></div>
+          </div>
+
+          <div class="esave">保存成绩</div>
+          <div class="enote">没登录也能存，只是页顶浮条会提醒「只存在这台手机」</div>
+        </div>
+
+        <div class="maskmodal">
+          <div class="mmlogin">
+            <h4>用微信身份登录</h4>
+            <p>将用你的微信身份创建云端账号：成绩自动备份，换手机用同一个微信打开就回来。不填手机号、不设密码。</p>
+            <div class="btns"><span>先不用</span><span class="pri">登录</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="caption">
+      <b>⑦ 添加赛事 · 登录确认</b>
+      <span>打开第一屏就是账本，不再先要授权<br>记成绩时才在页顶问一句，点登录先弹确认框、点「先不用」就再也不提</span>
+    </div>
+  </div>
+
+  <!-- ============ 8. 我的 ============ -->
+  <div class="frame">
+    <div class="phone">
+      <div class="statusbar"><span class="num">9:41</span><span class="dots">●●● ▮</span></div>
+      <div class="screen">
+        <div class="mwrap">
+          <div class="mhead">
+            <div class="mhead-top"><div class="mhead-brand">超能跑</div><div class="mhead-ver">v1.0</div></div>
+            <div class="mhead-nums">
+              <div class="mhn"><div class="mhn-v num">16</div><div class="mhn-l">场完赛</div></div>
+              <div class="mhn-line"></div>
+              <div class="mhn"><div class="mhn-v num">611.8</div><div class="mhn-l">公里</div></div>
+              <div class="mhn-line"></div>
+              <div class="mhn"><div class="mhn-v num">8</div><div class="mhn-l">座城市</div></div>
+            </div>
+            <div class="mhead-desc">2015 — 2026，跑了 11 年</div>
+          </div>
+
+                    <div class="msec"><div class="msec-t">成就徽章</div><div class="msec-m">全部 10 枚 ›</div></div>
+          <div class="mcard" style="padding:12px 10px 9px;">
+            <div class="mstrip">
+              <div class="msc"><div class="msc-dot sd1"></div><div class="msc-n">1 场</div></div>
+              <div class="msc"><div class="msc-dot sd2"></div><div class="msc-n">3 场</div></div>
+              <div class="msc"><div class="msc-dot sd2"></div><div class="msc-n">5 场</div></div>
+              <div class="msc"><div class="msc-dot dim sd3"></div><div class="msc-n dim">10 场</div></div>
+              <div class="msc"><div class="msc-dot dim sd4"></div><div class="msc-n dim">30 场</div></div>
+              <div class="msc"><div class="msc-dot dim sd5"></div><div class="msc-n dim">50 场</div></div>
+            </div>
+            <div class="mstrip-sum"><b class="num">2</b>/10 已点亮 · 下一枚：半马 5 场还差 2 场</div>
+          </div>
+
+          <div class="mentry">
+            <div class="mentry-main">
+              <div class="mentry-t">记一场成绩</div>
+              <div class="mentry-s">从赛事库选比赛，填净成绩，PB 自动算</div>
+            </div>
+            <div class="mentry-plus">＋</div>
+          </div>
+          <div class="mentry-alt">有老账本？批量导入历史成绩 ›</div>
+
+          <div class="msec"><div class="msec-t">数据管理</div><div class="msec-m" style="color:#2F6E56;">已同步 ›</div></div>
+          <div class="mcard mmenu">
+            <div class="mrow">
+              <div class="mrmain"><div class="mrt">导出留底（可选）</div><div class="mrs">云端已经有一份，导出只是自己手里再留一份</div></div>
+              <div class="mra">›</div>
+            </div>
+            <div class="mrow">
+              <div class="mrmain"><div class="mrt">清除本机缓存</div><div class="mrs">清完立刻从云端拉回来，验证「数据不在本机」</div></div>
+              <div class="mra">›</div>
+            </div>
+            <div class="mrow">
+              <div class="mrmain"><div class="mrt" style="color:#C2410C">清空全部记录</div><div class="mrs">云端和本机一起清，不可恢复</div></div>
+              <div class="mra">›</div>
+            </div>
+            <div class="mrow">
+              <div class="mrmain"><div class="mrt" style="color:#C2410C">注销账号</div><div class="mrs mrow-danger-sub">删除云端档案、记录和照片，之后按新用户重新建档</div></div>
+              <div class="mra">›</div>
+            </div>
+          </div>
+
+          <div class="about-links">
+            <span class="alink">隐私保护指引</span>
+            <span class="adot">·</span>
+            <span class="alink">复制诊断信息</span>
+          </div>
+          <div class="mbeian">陇ICP备2026000482号-2X</div>
+        </div>
+      </div>
+      <div class="tabbar">
+        <div class="tab"><svg class="i" viewBox="0 0 24 24"><path d="M4 11.2L12 4.4l8 6.8"/><path d="M6.2 9.6V19a1.2 1.2 0 0 0 1.2 1.2h9.2a1.2 1.2 0 0 0 1.2-1.2V9.6"/><path d="M10 20.2v-5h4v5"/></svg><div class="t">主页</div></div>
+        <div class="tab"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="9" r="5.2"/><path d="M8.4 13.2L7 21l5-2.6 5 2.6-1.4-7.8"/></svg><div class="t">战绩</div></div>
+        <div class="tab"><svg class="i" viewBox="0 0 24 24"><path d="M4.6 20h14.8"/><path d="M8 16.6V10.4"/><path d="M12 16.6V5.6"/><path d="M16 16.6V8.4"/></svg><div class="t">数据</div></div>
+        <div class="tab on"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M4.8 20c0-3.6 3.2-5.8 7.2-5.8s7.2 2.2 7.2 5.8"/></svg><div class="t">我的</div></div>
+      </div>
+    </div>
+    <div class="caption">
+      <b>⑧ 我的</b>
+      <span>记一场就在最上面；数据管理全程自动<br>录入即上云，换手机登录同一个微信自动带回</span>
+    </div>
+  </div>
+
+  <!-- ============ 9. 成就徽章 ============ -->
+  <div class="frame">
+    <div class="phone">
+      <div class="statusbar"><span class="num">9:41</span><span class="dots">●●● ▮</span></div>
+      <div class="navbar"><span class="back">‹</span>成就徽章</div>
+      <div class="screen">
+        <div class="bpage">
+
+          <div class="bhero">
+            <div class="bhero-slogan">
+              <span class="bs-ch">程</span><span class="bs-ch">碑</span><span class="bs-ch">里</span>
+            </div>
+            <div class="bhero-top">
+              <div class="bhero-eyebrow">ACHIEVEMENTS</div>
+              <div class="bhero-num num">2<i>/10</i></div>
+            </div>
+            <div class="bhero-title">成就徽章</div>
+            <div class="bhero-desc">全马、半马各五级，按完赛次数点亮。第几场拿到的，徽章上写着。</div>
+            <div class="bhero-bar"><i style="width:20%"></i></div>
+            <div class="bhero-foot">下一枚：半马 5 场还差 2 场</div>
+          </div>
+
+          <div class="bghead">
+            <div>
+              <div class="bghead-t">全程马拉松</div>
+              <div class="bghead-e">FULL MARATHON</div>
+            </div>
+            <div class="bghead-r"><b class="num">13</b> 场 · 点亮 2/5</div>
+          </div>
+          <div class="blist">
+            <div class="brow">
+              <div class="mbdg mbdg-lg " style="background-image:url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNDAgMjUwIj4KPGRlZnM+CjxsaW5lYXJHcmFkaWVudCBpZD0icmluZyIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI0ZGRkZGRiIvPjxzdG9wIG9mZnNldD0iMC4zIiBzdG9wLWNvbG9yPSIjRjNGNUZDIi8+PHN0b3Agb2Zmc2V0PSIwLjU4IiBzdG9wLWNvbG9yPSIjRTNFN0Y0Ii8+PHN0b3Agb2Zmc2V0PSIwLjgyIiBzdG9wLWNvbG9yPSIjRUZGMUZBIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjRkZGRkZGIi8+PC9saW5lYXJHcmFkaWVudD4KPHJhZGlhbEdyYWRpZW50IGlkPSJkaXNjIiBjeD0iMC41IiBjeT0iMC4zNCIgcj0iMC44NiI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjRkZGRkZGIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjRTRFN0Y0Ii8+PC9yYWRpYWxHcmFkaWVudD4KPGxpbmVhckdyYWRpZW50IGlkPSJiYW4iIHgxPSIwIiB5MT0iMCIgeDI9IjAiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNGNEY1RkIiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNEREUxRUYiLz48L2xpbmVhckdyYWRpZW50Pgo8L2RlZnM+CjxlbGxpcHNlIGN4PSIxMjAiIGN5PSIyMzYiIHJ4PSI3NCIgcnk9IjciIGZpbGw9InJnYmEoMjAsMjAsMTUsMC4xMCkiLz4KPHBhdGggZD0iTTYyLDE4OCBMMTgsMTk1IEwzMSwyMDYgTDE4LDIxNyBMNjIsMjI0IFoiIGZpbGw9IiNDN0NCREYiLz48cGF0aCBkPSJNMTc4LDE4OCBMMjIyLDE5NSBMMjA5LDIwNiBMMjIyLDIxNyBMMTc4LDIyNCBaIiBmaWxsPSIjQzdDQkRGIi8+CjxjaXJjbGUgY3g9IjEyMCIgY3k9IjEwNCIgcj0iOTYiIGZpbGw9InVybCgjcmluZykiIHN0cm9rZT0iI0Q5RERFRSIgc3Ryb2tlLXdpZHRoPSIxLjYiLz4KPGNpcmNsZSBjeD0iMTIwIiBjeT0iMTA0IiByPSI4OCIgZmlsbD0idXJsKCNkaXNjKSIgc3Ryb2tlPSIjRkZGRkZGIiBzdHJva2Utb3BhY2l0eT0iMC44IiBzdHJva2Utd2lkdGg9IjIiLz4KPHBhdGggaWQ9ImF0IiBkPSJNNDYsMTA0IEE3NCw3NCAwIDAgMSAxOTQsMTA0IiBmaWxsPSJub25lIi8+Cjx0ZXh0IGZvbnQtZmFtaWx5PSJBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSI4LjYiIGZvbnQtd2VpZ2h0PSI3MDAiIGxldHRlci1zcGFjaW5nPSIyLjYiIGZpbGw9IiM5QTlEQjYiPjx0ZXh0UGF0aCBocmVmPSIjYXQiIHN0YXJ0T2Zmc2V0PSI1MCUiIHRleHQtYW5jaG9yPSJtaWRkbGUiPkZVTEwgTUFSQVRIT048L3RleHRQYXRoPjwvdGV4dD4KPHBhdGggZD0iTTE2MS41LDE1MC4xIEE2Miw2MiAwIDAgMSAxODEuMSw5My4yIiBmaWxsPSJub25lIiBzdHJva2U9IiNBOUJGM0YiIHN0cm9rZS13aWR0aD0iMS43IiBzdHJva2UtbGluZWNhcD0icm91bmQiIG9wYWNpdHk9Ii44Ii8+PGVsbGlwc2UgY3g9IjE1Ni4xIiBjeT0iMTQxLjQiIHJ4PSIzLjIiIHJ5PSI3LjYiIGZpbGw9IiNBOUJGM0YiIG9wYWNpdHk9Ii45IiB0cmFuc2Zvcm09InJvdGF0ZSg0MC41IDE1Ni4xIDE0MS40KSIvPjxlbGxpcHNlIGN4PSIxNjMuNiIgY3k9IjEzMi4zIiByeD0iMy4yIiByeT0iNy42IiBmaWxsPSIjQTlCRjNGIiBvcGFjaXR5PSIuOSIgdHJhbnNmb3JtPSJyb3RhdGUoNTIuNCAxNjMuNiAxMzIuMykiLz48ZWxsaXBzZSBjeD0iMTY4LjkiIGN5PSIxMjEuOCIgcng9IjMuMiIgcnk9IjcuNiIgZmlsbD0iI0E5QkYzRiIgb3BhY2l0eT0iLjkiIHRyYW5zZm9ybT0icm90YXRlKDY0LjQgMTY4LjkgMTIxLjgpIi8+PGVsbGlwc2UgY3g9IjE3MS42IiBjeT0iMTEwLjMiIHJ4PSIzLjIiIHJ5PSI3LjYiIGZpbGw9IiNBOUJGM0YiIG9wYWNpdHk9Ii45IiB0cmFuc2Zvcm09InJvdGF0ZSg3Ni40IDE3MS42IDExMC4zKSIvPjxlbGxpcHNlIGN4PSIxNzEuNyIgY3k9Ijk4LjYiIHJ4PSIzLjIiIHJ5PSI3LjYiIGZpbGw9IiNBOUJGM0YiIG9wYWNpdHk9Ii45IiB0cmFuc2Zvcm09InJvdGF0ZSg4OC4zIDE3MS43IDk4LjYpIi8+CjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDI0MCwwKSBzY2FsZSgtMSwxKSI+PHBhdGggZD0iTTE2MS41LDE1MC4xIEE2Miw2MiAwIDAgMSAxODEuMSw5My4yIiBmaWxsPSJub25lIiBzdHJva2U9IiNBOUJGM0YiIHN0cm9rZS13aWR0aD0iMS43IiBzdHJva2UtbGluZWNhcD0icm91bmQiIG9wYWNpdHk9Ii44Ii8+PGVsbGlwc2UgY3g9IjE1Ni4xIiBjeT0iMTQxLjQiIHJ4PSIzLjIiIHJ5PSI3LjYiIGZpbGw9IiNBOUJGM0YiIG9wYWNpdHk9Ii45IiB0cmFuc2Zvcm09InJvdGF0ZSg0MC41IDE1Ni4xIDE0MS40KSIvPjxlbGxpcHNlIGN4PSIxNjMuNiIgY3k9IjEzMi4zIiByeD0iMy4yIiByeT0iNy42IiBmaWxsPSIjQTlCRjNGIiBvcGFjaXR5PSIuOSIgdHJhbnNmb3JtPSJyb3RhdGUoNTIuNCAxNjMuNiAxMzIuMykiLz48ZWxsaXBzZSBjeD0iMTY4LjkiIGN5PSIxMjEuOCIgcng9IjMuMiIgcnk9IjcuNiIgZmlsbD0iI0E5QkYzRiIgb3BhY2l0eT0iLjkiIHRyYW5zZm9ybT0icm90YXRlKDY0LjQgMTY4LjkgMTIxLjgpIi8+PGVsbGlwc2UgY3g9IjE3MS42IiBjeT0iMTEwLjMiIHJ4PSIzLjIiIHJ5PSI3LjYiIGZpbGw9IiNBOUJGM0YiIG9wYWNpdHk9Ii45IiB0cmFuc2Zvcm09InJvdGF0ZSg3Ni40IDE3MS42IDExMC4zKSIvPjxlbGxpcHNlIGN4PSIxNzEuNyIgY3k9Ijk4LjYiIHJ4PSIzLjIiIHJ5PSI3LjYiIGZpbGw9IiNBOUJGM0YiIG9wYWNpdHk9Ii45IiB0cmFuc2Zvcm09InJvdGF0ZSg4OC4zIDE3MS43IDk4LjYpIi8+PC9nPgo8dGV4dCB4PSIxMjAiIHk9IjEyNCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1mYW1pbHk9IidESU4gQWx0ZXJuYXRlJywnQXJpYWwgQmxhY2snLEFyaWFsLHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iNTIiIGZvbnQtd2VpZ2h0PSI4MDAiIGxldHRlci1zcGFjaW5nPSItMSIgZmlsbD0iIzJCMkQ0OCIgc3Ryb2tlPSIjRkZGRkZGIiBzdHJva2Utd2lkdGg9IjMiIHBhaW50LW9yZGVyPSJzdHJva2UiPjU8L3RleHQ+CjxsaW5lIHgxPSI4OCIgeTE9IjE2MCIgeDI9IjEwNCIgeTI9IjE2MCIgc3Ryb2tlPSIjM0EzQzVBIiBzdHJva2Utd2lkdGg9IjEuNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBvcGFjaXR5PSIwLjU1Ii8+CjxsaW5lIHgxPSIxMzYiIHkxPSIxNjAiIHgyPSIxNTIiIHkyPSIxNjAiIHN0cm9rZT0iIzNBM0M1QSIgc3Ryb2tlLXdpZHRoPSIxLjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgb3BhY2l0eT0iMC41NSIvPgo8dGV4dCB4PSIxMjAiIHk9IjE2NCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1mYW1pbHk9Ii1hcHBsZS1zeXN0ZW0sJ1BpbmdGYW5nIFNDJyxzYW5zLXNlcmlmIiBmb250LXNpemU9IjEyIiBmb250LXdlaWdodD0iNjAwIiBsZXR0ZXItc3BhY2luZz0iMi41IiBmaWxsPSIjM0EzQzVBIj7lhajpqazlrozotZs8L3RleHQ+CjxwYXRoIGQ9Ik01NiwxODYgSDE4NCBWMjIxIEwxMjAsMjExIEw1NiwyMjEgWiIgZmlsbD0idXJsKCNiYW4pIiBzdHJva2U9InJnYmEoMjAsMjAsMTUsMC4xMCkiIHN0cm9rZS13aWR0aD0iMSIvPgo8dGV4dCB4PSIxMjAiIHk9IjIwOCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1mYW1pbHk9Ii1hcHBsZS1zeXN0ZW0sJ1BpbmdGYW5nIFNDJyxzYW5zLXNlcmlmIiBmb250LXNpemU9IjE3IiBmb250LXdlaWdodD0iODAwIiBsZXR0ZXItc3BhY2luZz0iNSIgZmlsbD0iIzNBM0M1QSI+6LW36LeRPC90ZXh0Pgo8L3N2Zz4=)"></div>
+              <div class="bmain">
+                <div class="btop"><span class="bname">起跑</span><span class="ben">START</span><span class="blit">已点亮</span></div>
+                <div class="bnote"><span class="num">2017.11.12</span> · 上海马拉松</div>
+                <div class="bprog"><i class="full" style="width:100%"></i></div>
+              </div>
+            </div>
+            <div class="brow">
+              <div class="mbdg mbdg-lg " style="background-image:url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNDAgMjUwIj4KPGRlZnM+CjxsaW5lYXJHcmFkaWVudCBpZD0icmluZyIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI0ZGRkZGRiIvPjxzdG9wIG9mZnNldD0iMC4zIiBzdG9wLWNvbG9yPSIjRjNGNUZDIi8+PHN0b3Agb2Zmc2V0PSIwLjU4IiBzdG9wLWNvbG9yPSIjRTNFN0Y0Ii8+PHN0b3Agb2Zmc2V0PSIwLjgyIiBzdG9wLWNvbG9yPSIjRUZGMUZBIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjRkZGRkZGIi8+PC9saW5lYXJHcmFkaWVudD4KPHJhZGlhbEdyYWRpZW50IGlkPSJkaXNjIiBjeD0iMC41IiBjeT0iMC4zNCIgcj0iMC44NiI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjRkNGRkVBIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjRTJFRkI4Ii8+PC9yYWRpYWxHcmFkaWVudD4KPGxpbmVhckdyYWRpZW50IGlkPSJiYW4iIHgxPSIwIiB5MT0iMCIgeDI9IjAiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNFRUY1REMiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNEOEU1QjIiLz48L2xpbmVhckdyYWRpZW50Pgo8L2RlZnM+CjxlbGxpcHNlIGN4PSIxMjAiIGN5PSIyMzYiIHJ4PSI3NCIgcnk9IjciIGZpbGw9InJnYmEoMjAsMjAsMTUsMC4xMCkiLz4KPHBhdGggZD0iTTYyLDE4OCBMMTgsMTk1IEwzMSwyMDYgTDE4LDIxNyBMNjIsMjI0IFoiIGZpbGw9IiNCRENEOEMiLz48cGF0aCBkPSJNMTc4LDE4OCBMMjIyLDE5NSBMMjA5LDIwNiBMMjIyLDIxNyBMMTc4LDIyNCBaIiBmaWxsPSIjQkRDRDhDIi8+CjxjaXJjbGUgY3g9IjEyMCIgY3k9IjEwNCIgcj0iOTYiIGZpbGw9InVybCgjcmluZykiIHN0cm9rZT0iI0Q5RERFRSIgc3Ryb2tlLXdpZHRoPSIxLjYiLz4KPGNpcmNsZSBjeD0iMTIwIiBjeT0iMTA0IiByPSI4OCIgZmlsbD0idXJsKCNkaXNjKSIgc3Ryb2tlPSIjRkZGRkZGIiBzdHJva2Utb3BhY2l0eT0iMC44IiBzdHJva2Utd2lkdGg9IjIiLz4KPHBhdGggaWQ9ImF0IiBkPSJNNDYsMTA0IEE3NCw3NCAwIDAgMSAxOTQsMTA0IiBmaWxsPSJub25lIi8+Cjx0ZXh0IGZvbnQtZmFtaWx5PSJBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSI4LjYiIGZvbnQtd2VpZ2h0PSI3MDAiIGxldHRlci1zcGFjaW5nPSIyLjYiIGZpbGw9IiM5QTlEQjYiPjx0ZXh0UGF0aCBocmVmPSIjYXQiIHN0YXJ0T2Zmc2V0PSI1MCUiIHRleHQtYW5jaG9yPSJtaWRkbGUiPkZVTEwgTUFSQVRIT048L3RleHRQYXRoPjwvdGV4dD4KPHBhdGggZD0iTTE2MS41LDE1MC4xIEE2Miw2MiAwIDAgMSAxODEuMSw5My4yIiBmaWxsPSJub25lIiBzdHJva2U9IiM3RTlBMEEiIHN0cm9rZS13aWR0aD0iMS43IiBzdHJva2UtbGluZWNhcD0icm91bmQiIG9wYWNpdHk9Ii44Ii8+PGVsbGlwc2UgY3g9IjE1Ni4xIiBjeT0iMTQxLjQiIHJ4PSIzLjIiIHJ5PSI3LjYiIGZpbGw9IiM3RTlBMEEiIG9wYWNpdHk9Ii45IiB0cmFuc2Zvcm09InJvdGF0ZSg0MC41IDE1Ni4xIDE0MS40KSIvPjxlbGxpcHNlIGN4PSIxNjMuNiIgY3k9IjEzMi4zIiByeD0iMy4yIiByeT0iNy42IiBmaWxsPSIjN0U5QTBBIiBvcGFjaXR5PSIuOSIgdHJhbnNmb3JtPSJyb3RhdGUoNTIuNCAxNjMuNiAxMzIuMykiLz48ZWxsaXBzZSBjeD0iMTY4LjkiIGN5PSIxMjEuOCIgcng9IjMuMiIgcnk9IjcuNiIgZmlsbD0iIzdFOUEwQSIgb3BhY2l0eT0iLjkiIHRyYW5zZm9ybT0icm90YXRlKDY0LjQgMTY4LjkgMTIxLjgpIi8+PGVsbGlwc2UgY3g9IjE3MS42IiBjeT0iMTEwLjMiIHJ4PSIzLjIiIHJ5PSI3LjYiIGZpbGw9IiM3RTlBMEEiIG9wYWNpdHk9Ii45IiB0cmFuc2Zvcm09InJvdGF0ZSg3Ni40IDE3MS42IDExMC4zKSIvPjxlbGxpcHNlIGN4PSIxNzEuNyIgY3k9Ijk4LjYiIHJ4PSIzLjIiIHJ5PSI3LjYiIGZpbGw9IiM3RTlBMEEiIG9wYWNpdHk9Ii45IiB0cmFuc2Zvcm09InJvdGF0ZSg4OC4zIDE3MS43IDk4LjYpIi8+CjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDI0MCwwKSBzY2FsZSgtMSwxKSI+PHBhdGggZD0iTTE2MS41LDE1MC4xIEE2Miw2MiAwIDAgMSAxODEuMSw5My4yIiBmaWxsPSJub25lIiBzdHJva2U9IiM3RTlBMEEiIHN0cm9rZS13aWR0aD0iMS43IiBzdHJva2UtbGluZWNhcD0icm91bmQiIG9wYWNpdHk9Ii44Ii8+PGVsbGlwc2UgY3g9IjE1Ni4xIiBjeT0iMTQxLjQiIHJ4PSIzLjIiIHJ5PSI3LjYiIGZpbGw9IiM3RTlBMEEiIG9wYWNpdHk9Ii45IiB0cmFuc2Zvcm09InJvdGF0ZSg0MC41IDE1Ni4xIDE0MS40KSIvPjxlbGxpcHNlIGN4PSIxNjMuNiIgY3k9IjEzMi4zIiByeD0iMy4yIiByeT0iNy42IiBmaWxsPSIjN0U5QTBBIiBvcGFjaXR5PSIuOSIgdHJhbnNmb3JtPSJyb3RhdGUoNTIuNCAxNjMuNiAxMzIuMykiLz48ZWxsaXBzZSBjeD0iMTY4LjkiIGN5PSIxMjEuOCIgcng9IjMuMiIgcnk9IjcuNiIgZmlsbD0iIzdFOUEwQSIgb3BhY2l0eT0iLjkiIHRyYW5zZm9ybT0icm90YXRlKDY0LjQgMTY4LjkgMTIxLjgpIi8+PGVsbGlwc2UgY3g9IjE3MS42IiBjeT0iMTEwLjMiIHJ4PSIzLjIiIHJ5PSI3LjYiIGZpbGw9IiM3RTlBMEEiIG9wYWNpdHk9Ii45IiB0cmFuc2Zvcm09InJvdGF0ZSg3Ni40IDE3MS42IDExMC4zKSIvPjxlbGxpcHNlIGN4PSIxNzEuNyIgY3k9Ijk4LjYiIHJ4PSIzLjIiIHJ5PSI3LjYiIGZpbGw9IiM3RTlBMEEiIG9wYWNpdHk9Ii45IiB0cmFuc2Zvcm09InJvdGF0ZSg4OC4zIDE3MS43IDk4LjYpIi8+PC9nPgo8dGV4dCB4PSIxMjAiIHk9IjEyNCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1mYW1pbHk9IidESU4gQWx0ZXJuYXRlJywnQXJpYWwgQmxhY2snLEFyaWFsLHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iNTIiIGZvbnQtd2VpZ2h0PSI4MDAiIGxldHRlci1zcGFjaW5nPSItMSIgZmlsbD0iIzJBMzMwNiIgc3Ryb2tlPSIjRkZGRkZGIiBzdHJva2Utd2lkdGg9IjMiIHBhaW50LW9yZGVyPSJzdHJva2UiPjEwPC90ZXh0Pgo8bGluZSB4MT0iODgiIHkxPSIxNjAiIHgyPSIxMDQiIHkyPSIxNjAiIHN0cm9rZT0iIzRDNUMxNCIgc3Ryb2tlLXdpZHRoPSIxLjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgb3BhY2l0eT0iMC41NSIvPgo8bGluZSB4MT0iMTM2IiB5MT0iMTYwIiB4Mj0iMTUyIiB5Mj0iMTYwIiBzdHJva2U9IiM0QzVDMTQiIHN0cm9rZS13aWR0aD0iMS40IiBzdHJva2UtbGluZWNhcD0icm91bmQiIG9wYWNpdHk9IjAuNTUiLz4KPHRleHQgeD0iMTIwIiB5PSIxNjQiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSItYXBwbGUtc3lzdGVtLCdQaW5nRmFuZyBTQycsc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMiIgZm9udC13ZWlnaHQ9IjYwMCIgbGV0dGVyLXNwYWNpbmc9IjIuNSIgZmlsbD0iIzRDNUMxNCI+5YWo6ams5a6M6LWbPC90ZXh0Pgo8cGF0aCBkPSJNNTYsMTg2IEgxODQgVjIyMSBMMTIwLDIxMSBMNTYsMjIxIFoiIGZpbGw9InVybCgjYmFuKSIgc3Ryb2tlPSJyZ2JhKDIwLDIwLDE1LDAuMTApIiBzdHJva2Utd2lkdGg9IjEiLz4KPHRleHQgeD0iMTIwIiB5PSIyMDgiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSItYXBwbGUtc3lzdGVtLCdQaW5nRmFuZyBTQycsc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxNyIgZm9udC13ZWlnaHQ9IjgwMCIgbGV0dGVyLXNwYWNpbmc9IjUiIGZpbGw9IiMyQTMzMDYiPuW4uOWuojwvdGV4dD4KPC9zdmc+)"></div>
+              <div class="bmain">
+                <div class="btop"><span class="bname">常客</span><span class="ben">REGULAR</span><span class="blit">已点亮</span></div>
+                <div class="bnote"><span class="num">2020.11.29</span> · 南京马拉松</div>
+                <div class="bprog"><i class="full" style="width:100%"></i></div>
+              </div>
+            </div>
+            <div class="brow off">
+              <div class="mbdg mbdg-lg dim" style="background-image:url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNDAgMjUwIj4KPGRlZnM+CjxsaW5lYXJHcmFkaWVudCBpZD0icmluZyIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI0ZGRkZGRiIvPjxzdG9wIG9mZnNldD0iMC4zIiBzdG9wLWNvbG9yPSIjRjNGNUZDIi8+PHN0b3Agb2Zmc2V0PSIwLjU4IiBzdG9wLWNvbG9yPSIjRTNFN0Y0Ii8+PHN0b3Agb2Zmc2V0PSIwLjgyIiBzdG9wLWNvbG9yPSIjRUZGMUZBIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjRkZGRkZGIi8+PC9saW5lYXJHcmFkaWVudD4KPHJhZGlhbEdyYWRpZW50IGlkPSJkaXNjIiBjeD0iMC41IiBjeT0iMC4zNCIgcj0iMC44NiI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjRjhGQ0RBIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjRDlGMjZCIi8+PC9yYWRpYWxHcmFkaWVudD4KPGxpbmVhckdyYWRpZW50IGlkPSJiYW4iIHgxPSIwIiB5MT0iMCIgeDI9IjAiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNEOUYyNkIiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNCN0Q1M0EiLz48L2xpbmVhckdyYWRpZW50Pgo8L2RlZnM+CjxlbGxpcHNlIGN4PSIxMjAiIGN5PSIyMzYiIHJ4PSI3NCIgcnk9IjciIGZpbGw9InJnYmEoMjAsMjAsMTUsMC4xMCkiLz4KPHBhdGggZD0iTTYyLDE4OCBMMTgsMTk1IEwzMSwyMDYgTDE4LDIxNyBMNjIsMjI0IFoiIGZpbGw9IiM5Q0JCMjIiLz48cGF0aCBkPSJNMTc4LDE4OCBMMjIyLDE5NSBMMjA5LDIwNiBMMjIyLDIxNyBMMTc4LDIyNCBaIiBmaWxsPSIjOUNCQjIyIi8+CjxjaXJjbGUgY3g9IjEyMCIgY3k9IjEwNCIgcj0iOTYiIGZpbGw9InVybCgjcmluZykiIHN0cm9rZT0iI0Q5RERFRSIgc3Ryb2tlLXdpZHRoPSIxLjYiLz4KPGNpcmNsZSBjeD0iMTIwIiBjeT0iMTA0IiByPSI4OCIgZmlsbD0idXJsKCNkaXNjKSIgc3Ryb2tlPSIjRkZGRkZGIiBzdHJva2Utb3BhY2l0eT0iMC44IiBzdHJva2Utd2lkdGg9IjIiLz4KPHBhdGggaWQ9ImF0IiBkPSJNNDYsMTA0IEE3NCw3NCAwIDAgMSAxOTQsMTA0IiBmaWxsPSJub25lIi8+Cjx0ZXh0IGZvbnQtZmFtaWx5PSJBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSI4LjYiIGZvbnQtd2VpZ2h0PSI3MDAiIGxldHRlci1zcGFjaW5nPSIyLjYiIGZpbGw9IiM4RTk0NTAiPjx0ZXh0UGF0aCBocmVmPSIjYXQiIHN0YXJ0T2Zmc2V0PSI1MCUiIHRleHQtYW5jaG9yPSJtaWRkbGUiPkZVTEwgTUFSQVRIT048L3RleHRQYXRoPjwvdGV4dD4KPHBhdGggZD0iTTE2MS41LDE1MC4xIEE2Miw2MiAwIDAgMSAxODEuMSw5My4yIiBmaWxsPSJub25lIiBzdHJva2U9IiM1RjdBMDUiIHN0cm9rZS13aWR0aD0iMS43IiBzdHJva2UtbGluZWNhcD0icm91bmQiIG9wYWNpdHk9Ii44Ii8+PGVsbGlwc2UgY3g9IjE1Ni4xIiBjeT0iMTQxLjQiIHJ4PSIzLjIiIHJ5PSI3LjYiIGZpbGw9IiM1RjdBMDUiIG9wYWNpdHk9Ii45IiB0cmFuc2Zvcm09InJvdGF0ZSg0MC41IDE1Ni4xIDE0MS40KSIvPjxlbGxpcHNlIGN4PSIxNjMuNiIgY3k9IjEzMi4zIiByeD0iMy4yIiByeT0iNy42IiBmaWxsPSIjNUY3QTA1IiBvcGFjaXR5PSIuOSIgdHJhbnNmb3JtPSJyb3RhdGUoNTIuNCAxNjMuNiAxMzIuMykiLz48ZWxsaXBzZSBjeD0iMTY4LjkiIGN5PSIxMjEuOCIgcng9IjMuMiIgcnk9IjcuNiIgZmlsbD0iIzVGN0EwNSIgb3BhY2l0eT0iLjkiIHRyYW5zZm9ybT0icm90YXRlKDY0LjQgMTY4LjkgMTIxLjgpIi8+PGVsbGlwc2UgY3g9IjE3MS42IiBjeT0iMTEwLjMiIHJ4PSIzLjIiIHJ5PSI3LjYiIGZpbGw9IiM1RjdBMDUiIG9wYWNpdHk9Ii45IiB0cmFuc2Zvcm09InJvdGF0ZSg3Ni40IDE3MS42IDExMC4zKSIvPjxlbGxpcHNlIGN4PSIxNzEuNyIgY3k9Ijk4LjYiIHJ4PSIzLjIiIHJ5PSI3LjYiIGZpbGw9IiM1RjdBMDUiIG9wYWNpdHk9Ii45IiB0cmFuc2Zvcm09InJvdGF0ZSg4OC4zIDE3MS43IDk4LjYpIi8+CjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDI0MCwwKSBzY2FsZSgtMSwxKSI+PHBhdGggZD0iTTE2MS41LDE1MC4xIEE2Miw2MiAwIDAgMSAxODEuMSw5My4yIiBmaWxsPSJub25lIiBzdHJva2U9IiM1RjdBMDUiIHN0cm9rZS13aWR0aD0iMS43IiBzdHJva2UtbGluZWNhcD0icm91bmQiIG9wYWNpdHk9Ii44Ii8+PGVsbGlwc2UgY3g9IjE1Ni4xIiBjeT0iMTQxLjQiIHJ4PSIzLjIiIHJ5PSI3LjYiIGZpbGw9IiM1RjdBMDUiIG9wYWNpdHk9Ii45IiB0cmFuc2Zvcm09InJvdGF0ZSg0MC41IDE1Ni4xIDE0MS40KSIvPjxlbGxpcHNlIGN4PSIxNjMuNiIgY3k9IjEzMi4zIiByeD0iMy4yIiByeT0iNy42IiBmaWxsPSIjNUY3QTA1IiBvcGFjaXR5PSIuOSIgdHJhbnNmb3JtPSJyb3RhdGUoNTIuNCAxNjMuNiAxMzIuMykiLz48ZWxsaXBzZSBjeD0iMTY4LjkiIGN5PSIxMjEuOCIgcng9IjMuMiIgcnk9IjcuNiIgZmlsbD0iIzVGN0EwNSIgb3BhY2l0eT0iLjkiIHRyYW5zZm9ybT0icm90YXRlKDY0LjQgMTY4LjkgMTIxLjgpIi8+PGVsbGlwc2UgY3g9IjE3MS42IiBjeT0iMTEwLjMiIHJ4PSIzLjIiIHJ5PSI3LjYiIGZpbGw9IiM1RjdBMDUiIG9wYWNpdHk9Ii45IiB0cmFuc2Zvcm09InJvdGF0ZSg3Ni40IDE3MS42IDExMC4zKSIvPjxlbGxpcHNlIGN4PSIxNzEuNyIgY3k9Ijk4LjYiIHJ4PSIzLjIiIHJ5PSI3LjYiIGZpbGw9IiM1RjdBMDUiIG9wYWNpdHk9Ii45IiB0cmFuc2Zvcm09InJvdGF0ZSg4OC4zIDE3MS43IDk4LjYpIi8+PC9nPgo8dGV4dCB4PSIxMjAiIHk9IjEyNCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1mYW1pbHk9IidESU4gQWx0ZXJuYXRlJywnQXJpYWwgQmxhY2snLEFyaWFsLHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iNTIiIGZvbnQtd2VpZ2h0PSI4MDAiIGxldHRlci1zcGFjaW5nPSItMSIgZmlsbD0iIzJBMzMwNiIgc3Ryb2tlPSIjRjdGRkRFIiBzdHJva2Utd2lkdGg9IjMiIHBhaW50LW9yZGVyPSJzdHJva2UiPjMwPC90ZXh0Pgo8bGluZSB4MT0iODgiIHkxPSIxNjAiIHgyPSIxMDQiIHkyPSIxNjAiIHN0cm9rZT0iIzNCNEEwQSIgc3Ryb2tlLXdpZHRoPSIxLjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgb3BhY2l0eT0iMC41NSIvPgo8bGluZSB4MT0iMTM2IiB5MT0iMTYwIiB4Mj0iMTUyIiB5Mj0iMTYwIiBzdHJva2U9IiMzQjRBMEEiIHN0cm9rZS13aWR0aD0iMS40IiBzdHJva2UtbGluZWNhcD0icm91bmQiIG9wYWNpdHk9IjAuNTUiLz4KPHRleHQgeD0iMTIwIiB5PSIxNjQiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSItYXBwbGUtc3lzdGVtLCdQaW5nRmFuZyBTQycsc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMiIgZm9udC13ZWlnaHQ9IjYwMCIgbGV0dGVyLXNwYWNpbmc9IjIuNSIgZmlsbD0iIzNCNEEwQSI+5YWo6ams5a6M6LWbPC90ZXh0Pgo8cGF0aCBkPSJNNTYsMTg2IEgxODQgVjIyMSBMMTIwLDIxMSBMNTYsMjIxIFoiIGZpbGw9InVybCgjYmFuKSIgc3Ryb2tlPSJyZ2JhKDIwLDIwLDE1LDAuMTApIiBzdHJva2Utd2lkdGg9IjEiLz4KPHRleHQgeD0iMTIwIiB5PSIyMDgiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSItYXBwbGUtc3lzdGVtLCdQaW5nRmFuZyBTQycsc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxNyIgZm9udC13ZWlnaHQ9IjgwMCIgbGV0dGVyLXNwYWNpbmc9IjUiIGZpbGw9IiMyQTMzMDYiPuiAgeWwhjwvdGV4dD4KPC9zdmc+)"></div>
+              <div class="bmain">
+                <div class="btop"><span class="bname">老将</span><span class="ben">VETERAN</span></div>
+                <div class="bnote">还差 17 场全马</div>
+                <div class="bprog"><i style="width:43%"></i></div>
+              </div>
+            </div>
+            <div class="brow off">
+              <div class="mbdg mbdg-lg dim" style="background-image:url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNDAgMjUwIj4KPGRlZnM+CjxsaW5lYXJHcmFkaWVudCBpZD0icmluZyIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI0ZGRkZGRiIvPjxzdG9wIG9mZnNldD0iMC4zIiBzdG9wLWNvbG9yPSIjRjNGNUZDIi8+PHN0b3Agb2Zmc2V0PSIwLjU4IiBzdG9wLWNvbG9yPSIjRTNFN0Y0Ii8+PHN0b3Agb2Zmc2V0PSIwLjgyIiBzdG9wLWNvbG9yPSIjRUZGMUZBIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjRkZGRkZGIi8+PC9saW5lYXJHcmFkaWVudD4KPHJhZGlhbEdyYWRpZW50IGlkPSJkaXNjIiBjeD0iMC41IiBjeT0iMC4zNCIgcj0iMC44NiI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjNEM1RTEyIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMUEyMzAzIi8+PC9yYWRpYWxHcmFkaWVudD4KPGxpbmVhckdyYWRpZW50IGlkPSJiYW4iIHgxPSIwIiB5MT0iMCIgeDI9IjAiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNEOUYyNkIiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNBOUM1MkMiLz48L2xpbmVhckdyYWRpZW50Pgo8L2RlZnM+CjxlbGxpcHNlIGN4PSIxMjAiIGN5PSIyMzYiIHJ4PSI3NCIgcnk9IjciIGZpbGw9InJnYmEoMjAsMjAsMTUsMC4xMCkiLz4KPHBhdGggZD0iTTYyLDE4OCBMMTgsMTk1IEwzMSwyMDYgTDE4LDIxNyBMNjIsMjI0IFoiIGZpbGw9IiM3RTlBMEEiLz48cGF0aCBkPSJNMTc4LDE4OCBMMjIyLDE5NSBMMjA5LDIwNiBMMjIyLDIxNyBMMTc4LDIyNCBaIiBmaWxsPSIjN0U5QTBBIi8+CjxjaXJjbGUgY3g9IjEyMCIgY3k9IjEwNCIgcj0iOTYiIGZpbGw9InVybCgjcmluZykiIHN0cm9rZT0iI0Q5RERFRSIgc3Ryb2tlLXdpZHRoPSIxLjYiLz4KPGNpcmNsZSBjeD0iMTIwIiBjeT0iMTA0IiByPSI4OCIgZmlsbD0idXJsKCNkaXNjKSIgc3Ryb2tlPSIjRkZGRkZGIiBzdHJva2Utb3BhY2l0eT0iMC44IiBzdHJva2Utd2lkdGg9IjIiLz4KPHBhdGggaWQ9ImF0IiBkPSJNNDYsMTA0IEE3NCw3NCAwIDAgMSAxOTQsMTA0IiBmaWxsPSJub25lIi8+Cjx0ZXh0IGZvbnQtZmFtaWx5PSJBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSI4LjYiIGZvbnQtd2VpZ2h0PSI3MDAiIGxldHRlci1zcGFjaW5nPSIyLjYiIGZpbGw9IiM5REI0NEEiPjx0ZXh0UGF0aCBocmVmPSIjYXQiIHN0YXJ0T2Zmc2V0PSI1MCUiIHRleHQtYW5jaG9yPSJtaWRkbGUiPkZVTEwgTUFSQVRIT048L3RleHRQYXRoPjwvdGV4dD4KPHBhdGggZD0iTTE2MS41LDE1MC4xIEE2Miw2MiAwIDAgMSAxODEuMSw5My4yIiBmaWxsPSJub25lIiBzdHJva2U9IiNEOUYyNkIiIHN0cm9rZS13aWR0aD0iMS43IiBzdHJva2UtbGluZWNhcD0icm91bmQiIG9wYWNpdHk9Ii44Ii8+PGVsbGlwc2UgY3g9IjE1Ni4xIiBjeT0iMTQxLjQiIHJ4PSIzLjIiIHJ5PSI3LjYiIGZpbGw9IiNEOUYyNkIiIG9wYWNpdHk9Ii45IiB0cmFuc2Zvcm09InJvdGF0ZSg0MC41IDE1Ni4xIDE0MS40KSIvPjxlbGxpcHNlIGN4PSIxNjMuNiIgY3k9IjEzMi4zIiByeD0iMy4yIiByeT0iNy42IiBmaWxsPSIjRDlGMjZCIiBvcGFjaXR5PSIuOSIgdHJhbnNmb3JtPSJyb3RhdGUoNTIuNCAxNjMuNiAxMzIuMykiLz48ZWxsaXBzZSBjeD0iMTY4LjkiIGN5PSIxMjEuOCIgcng9IjMuMiIgcnk9IjcuNiIgZmlsbD0iI0Q5RjI2QiIgb3BhY2l0eT0iLjkiIHRyYW5zZm9ybT0icm90YXRlKDY0LjQgMTY4LjkgMTIxLjgpIi8+PGVsbGlwc2UgY3g9IjE3MS42IiBjeT0iMTEwLjMiIHJ4PSIzLjIiIHJ5PSI3LjYiIGZpbGw9IiNEOUYyNkIiIG9wYWNpdHk9Ii45IiB0cmFuc2Zvcm09InJvdGF0ZSg3Ni40IDE3MS42IDExMC4zKSIvPjxlbGxpcHNlIGN4PSIxNzEuNyIgY3k9Ijk4LjYiIHJ4PSIzLjIiIHJ5PSI3LjYiIGZpbGw9IiNEOUYyNkIiIG9wYWNpdHk9Ii45IiB0cmFuc2Zvcm09InJvdGF0ZSg4OC4zIDE3MS43IDk4LjYpIi8+CjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDI0MCwwKSBzY2FsZSgtMSwxKSI+PHBhdGggZD0iTTE2MS41LDE1MC4xIEE2Miw2MiAwIDAgMSAxODEuMSw5My4yIiBmaWxsPSJub25lIiBzdHJva2U9IiNEOUYyNkIiIHN0cm9rZS13aWR0aD0iMS43IiBzdHJva2UtbGluZWNhcD0icm91bmQiIG9wYWNpdHk9Ii44Ii8+PGVsbGlwc2UgY3g9IjE1Ni4xIiBjeT0iMTQxLjQiIHJ4PSIzLjIiIHJ5PSI3LjYiIGZpbGw9IiNEOUYyNkIiIG9wYWNpdHk9Ii45IiB0cmFuc2Zvcm09InJvdGF0ZSg0MC41IDE1Ni4xIDE0MS40KSIvPjxlbGxpcHNlIGN4PSIxNjMuNiIgY3k9IjEzMi4zIiByeD0iMy4yIiByeT0iNy42IiBmaWxsPSIjRDlGMjZCIiBvcGFjaXR5PSIuOSIgdHJhbnNmb3JtPSJyb3RhdGUoNTIuNCAxNjMuNiAxMzIuMykiLz48ZWxsaXBzZSBjeD0iMTY4LjkiIGN5PSIxMjEuOCIgcng9IjMuMiIgcnk9IjcuNiIgZmlsbD0iI0Q5RjI2QiIgb3BhY2l0eT0iLjkiIHRyYW5zZm9ybT0icm90YXRlKDY0LjQgMTY4LjkgMTIxLjgpIi8+PGVsbGlwc2UgY3g9IjE3MS42IiBjeT0iMTEwLjMiIHJ4PSIzLjIiIHJ5PSI3LjYiIGZpbGw9IiNEOUYyNkIiIG9wYWNpdHk9Ii45IiB0cmFuc2Zvcm09InJvdGF0ZSg3Ni40IDE3MS42IDExMC4zKSIvPjxlbGxpcHNlIGN4PSIxNzEuNyIgY3k9Ijk4LjYiIHJ4PSIzLjIiIHJ5PSI3LjYiIGZpbGw9IiNEOUYyNkIiIG9wYWNpdHk9Ii45IiB0cmFuc2Zvcm09InJvdGF0ZSg4OC4zIDE3MS43IDk4LjYpIi8+PC9nPgo8cGF0aCBkPSJNODQsNzcuMzYgTDg2LjcsODMuMyBMOTIuNjQsODYgTDg2LjcsODguNyBMODQsOTQuNjQgTDgxLjMsODguNyBMNzUuMzYsODYgTDgxLjMsODMuMyBaIiBmaWxsPSIjRkZGRkZGIiBvcGFjaXR5PSIwLjUiLz4KPHBhdGggZD0iTTE1OCw3My43NiBMMTU5Ljk1LDc4LjA1IEwxNjQuMjQsODAgTDE1OS45NSw4MS45NSBMMTU4LDg2LjI0IEwxNTYuMDUsODEuOTUgTDE1MS43Niw4MCBMMTU2LjA1LDc4LjA1IFoiIGZpbGw9IiNGRkZGRkYiIG9wYWNpdHk9IjAuNCIvPgo8dGV4dCB4PSIxMjAiIHk9IjEyNCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1mYW1pbHk9IidESU4gQWx0ZXJuYXRlJywnQXJpYWwgQmxhY2snLEFyaWFsLHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iNTIiIGZvbnQtd2VpZ2h0PSI4MDAiIGxldHRlci1zcGFjaW5nPSItMSIgZmlsbD0iI0Q5RjI2QiIgc3Ryb2tlPSIjMTAxNzAwIiBzdHJva2Utd2lkdGg9IjMiIHBhaW50LW9yZGVyPSJzdHJva2UiPjUwPC90ZXh0Pgo8bGluZSB4MT0iODgiIHkxPSIxNjAiIHgyPSIxMDQiIHkyPSIxNjAiIHN0cm9rZT0iI0QzRUI3OCIgc3Ryb2tlLXdpZHRoPSIxLjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgb3BhY2l0eT0iMC41NSIvPgo8bGluZSB4MT0iMTM2IiB5MT0iMTYwIiB4Mj0iMTUyIiB5Mj0iMTYwIiBzdHJva2U9IiNEM0VCNzgiIHN0cm9rZS13aWR0aD0iMS40IiBzdHJva2UtbGluZWNhcD0icm91bmQiIG9wYWNpdHk9IjAuNTUiLz4KPHRleHQgeD0iMTIwIiB5PSIxNjQiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSItYXBwbGUtc3lzdGVtLCdQaW5nRmFuZyBTQycsc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMiIgZm9udC13ZWlnaHQ9IjYwMCIgbGV0dGVyLXNwYWNpbmc9IjIuNSIgZmlsbD0iI0QzRUI3OCI+5YWo6ams5a6M6LWbPC90ZXh0Pgo8cGF0aCBkPSJNNTYsMTg2IEgxODQgVjIyMSBMMTIwLDIxMSBMNTYsMjIxIFoiIGZpbGw9InVybCgjYmFuKSIgc3Ryb2tlPSJyZ2JhKDIwLDIwLDE1LDAuMTApIiBzdHJva2Utd2lkdGg9IjEiLz4KPHRleHQgeD0iMTIwIiB5PSIyMDgiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSItYXBwbGUtc3lzdGVtLCdQaW5nRmFuZyBTQycsc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxNyIgZm9udC13ZWlnaHQ9IjgwMCIgbGV0dGVyLXNwYWNpbmc9IjUiIGZpbGw9IiMxQTI0MDQiPumTgeS6ujwvdGV4dD4KPC9zdmc+)"></div>
+              <div class="bmain">
+                <div class="btop"><span class="bname">铁人</span><span class="ben">IRON</span></div>
+                <div class="bnote">还差 37 场全马</div>
+                <div class="bprog"><i style="width:26%"></i></div>
+              </div>
+            </div>
+            <div class="brow off">
+              <div class="mbdg mbdg-lg dim" style="background-image:url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNDAgMjUwIj4KPGRlZnM+CjxsaW5lYXJHcmFkaWVudCBpZD0icmluZyIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI0ZGRkZGRiIvPjxzdG9wIG9mZnNldD0iMC4zIiBzdG9wLWNvbG9yPSIjRjNGNUZDIi8+PHN0b3Agb2Zmc2V0PSIwLjU4IiBzdG9wLWNvbG9yPSIjRTNFN0Y0Ii8+PHN0b3Agb2Zmc2V0PSIwLjgyIiBzdG9wLWNvbG9yPSIjRUZGMUZBIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjRkZGRkZGIi8+PC9saW5lYXJHcmFkaWVudD4KPHJhZGlhbEdyYWRpZW50IGlkPSJkaXNjIiBjeD0iMC41IiBjeT0iMC4zNCIgcj0iMC44NiI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjNEM0M0M0Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMTYxMDMzIi8+PC9yYWRpYWxHcmFkaWVudD4KPGxpbmVhckdyYWRpZW50IGlkPSJiYW4iIHgxPSIwIiB5MT0iMCIgeDI9IjAiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNEOUYyNkIiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNDOUU0NUEiLz48L2xpbmVhckdyYWRpZW50Pgo8L2RlZnM+CjxlbGxpcHNlIGN4PSIxMjAiIGN5PSIyMzYiIHJ4PSI3NCIgcnk9IjciIGZpbGw9InJnYmEoMjAsMjAsMTUsMC4xMCkiLz4KPHBhdGggZD0iTTYyLDE4OCBMMTgsMTk1IEwzMSwyMDYgTDE4LDIxNyBMNjIsMjI0IFoiIGZpbGw9IiM4RTc5RkYiLz48cGF0aCBkPSJNMTc4LDE4OCBMMjIyLDE5NSBMMjA5LDIwNiBMMjIyLDIxNyBMMTc4LDIyNCBaIiBmaWxsPSIjOEU3OUZGIi8+CjxjaXJjbGUgY3g9IjEyMCIgY3k9IjEwNCIgcj0iOTYiIGZpbGw9InVybCgjcmluZykiIHN0cm9rZT0iI0Q5RERFRSIgc3Ryb2tlLXdpZHRoPSIxLjYiLz4KPGNpcmNsZSBjeD0iMTIwIiBjeT0iMTA0IiByPSI4OCIgZmlsbD0idXJsKCNkaXNjKSIgc3Ryb2tlPSIjRkZGRkZGIiBzdHJva2Utb3BhY2l0eT0iMC44IiBzdHJva2Utd2lkdGg9IjIiLz4KPHBhdGggaWQ9ImF0IiBkPSJNNDYsMTA0IEE3NCw3NCAwIDAgMSAxOTQsMTA0IiBmaWxsPSJub25lIi8+Cjx0ZXh0IGZvbnQtZmFtaWx5PSJBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSI4LjYiIGZvbnQtd2VpZ2h0PSI3MDAiIGxldHRlci1zcGFjaW5nPSIyLjYiIGZpbGw9IiNCM0FCRjIiPjx0ZXh0UGF0aCBocmVmPSIjYXQiIHN0YXJ0T2Zmc2V0PSI1MCUiIHRleHQtYW5jaG9yPSJtaWRkbGUiPkZVTEwgTUFSQVRIT048L3RleHRQYXRoPjwvdGV4dD4KPHBhdGggZD0iTTE2MS41LDE1MC4xIEE2Miw2MiAwIDAgMSAxODEuMSw5My4yIiBmaWxsPSJub25lIiBzdHJva2U9IiNEOUYyNkIiIHN0cm9rZS13aWR0aD0iMS43IiBzdHJva2UtbGluZWNhcD0icm91bmQiIG9wYWNpdHk9Ii44Ii8+PGVsbGlwc2UgY3g9IjE1Ni4xIiBjeT0iMTQxLjQiIHJ4PSIzLjIiIHJ5PSI3LjYiIGZpbGw9IiNEOUYyNkIiIG9wYWNpdHk9Ii45IiB0cmFuc2Zvcm09InJvdGF0ZSg0MC41IDE1Ni4xIDE0MS40KSIvPjxlbGxpcHNlIGN4PSIxNjMuNiIgY3k9IjEzMi4zIiByeD0iMy4yIiByeT0iNy42IiBmaWxsPSIjRDlGMjZCIiBvcGFjaXR5PSIuOSIgdHJhbnNmb3JtPSJyb3RhdGUoNTIuNCAxNjMuNiAxMzIuMykiLz48ZWxsaXBzZSBjeD0iMTY4LjkiIGN5PSIxMjEuOCIgcng9IjMuMiIgcnk9IjcuNiIgZmlsbD0iI0Q5RjI2QiIgb3BhY2l0eT0iLjkiIHRyYW5zZm9ybT0icm90YXRlKDY0LjQgMTY4LjkgMTIxLjgpIi8+PGVsbGlwc2UgY3g9IjE3MS42IiBjeT0iMTEwLjMiIHJ4PSIzLjIiIHJ5PSI3LjYiIGZpbGw9IiNEOUYyNkIiIG9wYWNpdHk9Ii45IiB0cmFuc2Zvcm09InJvdGF0ZSg3Ni40IDE3MS42IDExMC4zKSIvPjxlbGxpcHNlIGN4PSIxNzEuNyIgY3k9Ijk4LjYiIHJ4PSIzLjIiIHJ5PSI3LjYiIGZpbGw9IiNEOUYyNkIiIG9wYWNpdHk9Ii45IiB0cmFuc2Zvcm09InJvdGF0ZSg4OC4zIDE3MS43IDk4LjYpIi8+CjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDI0MCwwKSBzY2FsZSgtMSwxKSI+PHBhdGggZD0iTTE2MS41LDE1MC4xIEE2Miw2MiAwIDAgMSAxODEuMSw5My4yIiBmaWxsPSJub25lIiBzdHJva2U9IiNEOUYyNkIiIHN0cm9rZS13aWR0aD0iMS43IiBzdHJva2UtbGluZWNhcD0icm91bmQiIG9wYWNpdHk9Ii44Ii8+PGVsbGlwc2UgY3g9IjE1Ni4xIiBjeT0iMTQxLjQiIHJ4PSIzLjIiIHJ5PSI3LjYiIGZpbGw9IiNEOUYyNkIiIG9wYWNpdHk9Ii45IiB0cmFuc2Zvcm09InJvdGF0ZSg0MC41IDE1Ni4xIDE0MS40KSIvPjxlbGxpcHNlIGN4PSIxNjMuNiIgY3k9IjEzMi4zIiByeD0iMy4yIiByeT0iNy42IiBmaWxsPSIjRDlGMjZCIiBvcGFjaXR5PSIuOSIgdHJhbnNmb3JtPSJyb3RhdGUoNTIuNCAxNjMuNiAxMzIuMykiLz48ZWxsaXBzZSBjeD0iMTY4LjkiIGN5PSIxMjEuOCIgcng9IjMuMiIgcnk9IjcuNiIgZmlsbD0iI0Q5RjI2QiIgb3BhY2l0eT0iLjkiIHRyYW5zZm9ybT0icm90YXRlKDY0LjQgMTY4LjkgMTIxLjgpIi8+PGVsbGlwc2UgY3g9IjE3MS42IiBjeT0iMTEwLjMiIHJ4PSIzLjIiIHJ5PSI3LjYiIGZpbGw9IiNEOUYyNkIiIG9wYWNpdHk9Ii45IiB0cmFuc2Zvcm09InJvdGF0ZSg3Ni40IDE3MS42IDExMC4zKSIvPjxlbGxpcHNlIGN4PSIxNzEuNyIgY3k9Ijk4LjYiIHJ4PSIzLjIiIHJ5PSI3LjYiIGZpbGw9IiNEOUYyNkIiIG9wYWNpdHk9Ii45IiB0cmFuc2Zvcm09InJvdGF0ZSg4OC4zIDE3MS43IDk4LjYpIi8+PC9nPgo8cGF0aCBkPSJNODQsNzcuMzYgTDg2LjcsODMuMyBMOTIuNjQsODYgTDg2LjcsODguNyBMODQsOTQuNjQgTDgxLjMsODguNyBMNzUuMzYsODYgTDgxLjMsODMuMyBaIiBmaWxsPSIjRkZGRkZGIiBvcGFjaXR5PSIwLjUiLz4KPHBhdGggZD0iTTE1OCw3My43NiBMMTU5Ljk1LDc4LjA1IEwxNjQuMjQsODAgTDE1OS45NSw4MS45NSBMMTU4LDg2LjI0IEwxNTYuMDUsODEuOTUgTDE1MS43Niw4MCBMMTU2LjA1LDc4LjA1IFoiIGZpbGw9IiNGRkZGRkYiIG9wYWNpdHk9IjAuNCIvPgo8dGV4dCB4PSIxMjAiIHk9IjEyNCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1mYW1pbHk9IidESU4gQWx0ZXJuYXRlJywnQXJpYWwgQmxhY2snLEFyaWFsLHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iNTIiIGZvbnQtd2VpZ2h0PSI4MDAiIGxldHRlci1zcGFjaW5nPSItMSIgZmlsbD0iI0Q5RjI2QiIgc3Ryb2tlPSIjMEQwQTIyIiBzdHJva2Utd2lkdGg9IjMiIHBhaW50LW9yZGVyPSJzdHJva2UiPjEwMDwvdGV4dD4KPGxpbmUgeDE9Ijg4IiB5MT0iMTYwIiB4Mj0iMTA0IiB5Mj0iMTYwIiBzdHJva2U9IiNEOUYyNkIiIHN0cm9rZS13aWR0aD0iMS40IiBzdHJva2UtbGluZWNhcD0icm91bmQiIG9wYWNpdHk9IjAuNTUiLz4KPGxpbmUgeDE9IjEzNiIgeTE9IjE2MCIgeDI9IjE1MiIgeTI9IjE2MCIgc3Ryb2tlPSIjRDlGMjZCIiBzdHJva2Utd2lkdGg9IjEuNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBvcGFjaXR5PSIwLjU1Ii8+Cjx0ZXh0IHg9IjEyMCIgeT0iMTY0IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iLWFwcGxlLXN5c3RlbSwnUGluZ0ZhbmcgU0MnLHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTIiIGZvbnQtd2VpZ2h0PSI2MDAiIGxldHRlci1zcGFjaW5nPSIyLjUiIGZpbGw9IiNEOUYyNkIiPuWFqOmprOWujOi1mzwvdGV4dD4KPHBhdGggZD0iTTU2LDE4NiBIMTg0IFYyMjEgTDEyMCwyMTEgTDU2LDIyMSBaIiBmaWxsPSJ1cmwoI2JhbikiIHN0cm9rZT0icmdiYSgyMCwyMCwxNSwwLjEwKSIgc3Ryb2tlLXdpZHRoPSIxIi8+Cjx0ZXh0IHg9IjEyMCIgeT0iMjA4IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iLWFwcGxlLXN5c3RlbSwnUGluZ0ZhbmcgU0MnLHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTciIGZvbnQtd2VpZ2h0PSI4MDAiIGxldHRlci1zcGFjaW5nPSI1IiBmaWxsPSIjMUEyNDA0Ij7nmb7pqaw8L3RleHQ+Cjwvc3ZnPg==)"></div>
+              <div class="bmain">
+                <div class="btop"><span class="bname">百马</span><span class="ben">CENTURION</span></div>
+                <div class="bnote">还差 87 场全马</div>
+                <div class="bprog"><i style="width:13%"></i></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="bghead">
+            <div>
+              <div class="bghead-t">半程马拉松</div>
+              <div class="bghead-e">HALF MARATHON</div>
+            </div>
+            <div class="bghead-r"><b class="num">3</b> 场 · 点亮 0/5</div>
+          </div>
+          <div class="blist">
+            <div class="brow off">
+              <div class="mbdg mbdg-lg dim" style="background-image:url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNDAgMjUwIj4KPGRlZnM+CjxsaW5lYXJHcmFkaWVudCBpZD0icmluZyIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI0ZGRkZGRiIvPjxzdG9wIG9mZnNldD0iMC4zIiBzdG9wLWNvbG9yPSIjRjNGNUZDIi8+PHN0b3Agb2Zmc2V0PSIwLjU4IiBzdG9wLWNvbG9yPSIjRTNFN0Y0Ii8+PHN0b3Agb2Zmc2V0PSIwLjgyIiBzdG9wLWNvbG9yPSIjRUZGMUZBIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjRkZGRkZGIi8+PC9saW5lYXJHcmFkaWVudD4KPHJhZGlhbEdyYWRpZW50IGlkPSJkaXNjIiBjeD0iMC41IiBjeT0iMC4zNCIgcj0iMC44NiI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjRkZGRkZGIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjRTRFN0Y0Ii8+PC9yYWRpYWxHcmFkaWVudD4KPGxpbmVhckdyYWRpZW50IGlkPSJiYW4iIHgxPSIwIiB5MT0iMCIgeDI9IjAiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiM2RTcwODAiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiM0QTRDNUMiLz48L2xpbmVhckdyYWRpZW50Pgo8L2RlZnM+CjxlbGxpcHNlIGN4PSIxMjAiIGN5PSIyMzYiIHJ4PSI3NCIgcnk9IjciIGZpbGw9InJnYmEoMjAsMjAsMTUsMC4xMCkiLz4KPHBhdGggZD0iTTYyLDE4OCBMMjAsMTk2IFExMywyMDYgMjAsMjE2IEw2MiwyMjQgWiIgZmlsbD0iIzNDM0U0QyIvPjxwYXRoIGQ9Ik0xNzgsMTg4IEwyMjAsMTk2IFEyMjcsMjA2IDIyMCwyMTYgTDE3OCwyMjQgWiIgZmlsbD0iIzNDM0U0QyIvPgo8Y2lyY2xlIGN4PSIxMjAiIGN5PSIxMDQiIHI9Ijk2IiBmaWxsPSJ1cmwoI3JpbmcpIiBzdHJva2U9IiNEOURERUUiIHN0cm9rZS13aWR0aD0iMS42Ii8+CjxjaXJjbGUgY3g9IjEyMCIgY3k9IjEwNCIgcj0iODgiIGZpbGw9InVybCgjZGlzYykiIHN0cm9rZT0iI0ZGRkZGRiIgc3Ryb2tlLW9wYWNpdHk9IjAuOCIgc3Ryb2tlLXdpZHRoPSIyIi8+CjxwYXRoIGlkPSJhdCIgZD0iTTQ2LDEwNCBBNzQsNzQgMCAwIDEgMTk0LDEwNCIgZmlsbD0ibm9uZSIvPgo8dGV4dCBmb250LWZhbWlseT0iQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iOC42IiBmb250LXdlaWdodD0iNzAwIiBsZXR0ZXItc3BhY2luZz0iMi42IiBmaWxsPSIjOUE5REI2Ij48dGV4dFBhdGggaHJlZj0iI2F0IiBzdGFydE9mZnNldD0iNTAlIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5IQUxGIE1BUkFUSE9OPC90ZXh0UGF0aD48L3RleHQ+CjxwYXRoIGQ9Ik0xNjEuNSwxNTAuMSBBNjIsNjIgMCAwIDEgMTgxLjEsOTMuMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjQTlCRjNGIiBzdHJva2Utd2lkdGg9IjEuNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBvcGFjaXR5PSIuOCIvPjxlbGxpcHNlIGN4PSIxNTYuMSIgY3k9IjE0MS40IiByeD0iMy4yIiByeT0iNy42IiBmaWxsPSIjQTlCRjNGIiBvcGFjaXR5PSIuOSIgdHJhbnNmb3JtPSJyb3RhdGUoNDAuNSAxNTYuMSAxNDEuNCkiLz48ZWxsaXBzZSBjeD0iMTYzLjYiIGN5PSIxMzIuMyIgcng9IjMuMiIgcnk9IjcuNiIgZmlsbD0iI0E5QkYzRiIgb3BhY2l0eT0iLjkiIHRyYW5zZm9ybT0icm90YXRlKDUyLjQgMTYzLjYgMTMyLjMpIi8+PGVsbGlwc2UgY3g9IjE2OC45IiBjeT0iMTIxLjgiIHJ4PSIzLjIiIHJ5PSI3LjYiIGZpbGw9IiNBOUJGM0YiIG9wYWNpdHk9Ii45IiB0cmFuc2Zvcm09InJvdGF0ZSg2NC40IDE2OC45IDEyMS44KSIvPjxlbGxpcHNlIGN4PSIxNzEuNiIgY3k9IjExMC4zIiByeD0iMy4yIiByeT0iNy42IiBmaWxsPSIjQTlCRjNGIiBvcGFjaXR5PSIuOSIgdHJhbnNmb3JtPSJyb3RhdGUoNzYuNCAxNzEuNiAxMTAuMykiLz48ZWxsaXBzZSBjeD0iMTcxLjciIGN5PSI5OC42IiByeD0iMy4yIiByeT0iNy42IiBmaWxsPSIjQTlCRjNGIiBvcGFjaXR5PSIuOSIgdHJhbnNmb3JtPSJyb3RhdGUoODguMyAxNzEuNyA5OC42KSIvPgo8ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgyNDAsMCkgc2NhbGUoLTEsMSkiPjxwYXRoIGQ9Ik0xNjEuNSwxNTAuMSBBNjIsNjIgMCAwIDEgMTgxLjEsOTMuMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjQTlCRjNGIiBzdHJva2Utd2lkdGg9IjEuNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBvcGFjaXR5PSIuOCIvPjxlbGxpcHNlIGN4PSIxNTYuMSIgY3k9IjE0MS40IiByeD0iMy4yIiByeT0iNy42IiBmaWxsPSIjQTlCRjNGIiBvcGFjaXR5PSIuOSIgdHJhbnNmb3JtPSJyb3RhdGUoNDAuNSAxNTYuMSAxNDEuNCkiLz48ZWxsaXBzZSBjeD0iMTYzLjYiIGN5PSIxMzIuMyIgcng9IjMuMiIgcnk9IjcuNiIgZmlsbD0iI0E5QkYzRiIgb3BhY2l0eT0iLjkiIHRyYW5zZm9ybT0icm90YXRlKDUyLjQgMTYzLjYgMTMyLjMpIi8+PGVsbGlwc2UgY3g9IjE2OC45IiBjeT0iMTIxLjgiIHJ4PSIzLjIiIHJ5PSI3LjYiIGZpbGw9IiNBOUJGM0YiIG9wYWNpdHk9Ii45IiB0cmFuc2Zvcm09InJvdGF0ZSg2NC40IDE2OC45IDEyMS44KSIvPjxlbGxpcHNlIGN4PSIxNzEuNiIgY3k9IjExMC4zIiByeD0iMy4yIiByeT0iNy42IiBmaWxsPSIjQTlCRjNGIiBvcGFjaXR5PSIuOSIgdHJhbnNmb3JtPSJyb3RhdGUoNzYuNCAxNzEuNiAxMTAuMykiLz48ZWxsaXBzZSBjeD0iMTcxLjciIGN5PSI5OC42IiByeD0iMy4yIiByeT0iNy42IiBmaWxsPSIjQTlCRjNGIiBvcGFjaXR5PSIuOSIgdHJhbnNmb3JtPSJyb3RhdGUoODguMyAxNzEuNyA5OC42KSIvPjwvZz4KPHRleHQgeD0iMTIwIiB5PSIxMjQiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSInRElOIEFsdGVybmF0ZScsJ0FyaWFsIEJsYWNrJyxBcmlhbCxzYW5zLXNlcmlmIiBmb250LXNpemU9IjUyIiBmb250LXdlaWdodD0iODAwIiBsZXR0ZXItc3BhY2luZz0iLTEiIGZpbGw9IiMyQjJENDgiIHN0cm9rZT0iI0ZGRkZGRiIgc3Ryb2tlLXdpZHRoPSIzIiBwYWludC1vcmRlcj0ic3Ryb2tlIj41PC90ZXh0Pgo8bGluZSB4MT0iODgiIHkxPSIxNjAiIHgyPSIxMDQiIHkyPSIxNjAiIHN0cm9rZT0iIzNBM0M1QSIgc3Ryb2tlLXdpZHRoPSIxLjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgb3BhY2l0eT0iMC41NSIvPgo8bGluZSB4MT0iMTM2IiB5MT0iMTYwIiB4Mj0iMTUyIiB5Mj0iMTYwIiBzdHJva2U9IiMzQTNDNUEiIHN0cm9rZS13aWR0aD0iMS40IiBzdHJva2UtbGluZWNhcD0icm91bmQiIG9wYWNpdHk9IjAuNTUiLz4KPHRleHQgeD0iMTIwIiB5PSIxNjQiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSItYXBwbGUtc3lzdGVtLCdQaW5nRmFuZyBTQycsc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMiIgZm9udC13ZWlnaHQ9IjYwMCIgbGV0dGVyLXNwYWNpbmc9IjIuNSIgZmlsbD0iIzNBM0M1QSI+5Y2K6ams5a6M6LWbPC90ZXh0Pgo8cGF0aCBkPSJNNTYsMTg2IEgxODQgVjIyNCBRMTIwLDIwNiA1NiwyMjQgWiIgZmlsbD0idXJsKCNiYW4pIiBzdHJva2U9InJnYmEoMjAsMjAsMTUsMC4xMCkiIHN0cm9rZS13aWR0aD0iMSIvPgo8dGV4dCB4PSIxMjAiIHk9IjIwNSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1mYW1pbHk9Ii1hcHBsZS1zeXN0ZW0sJ1BpbmdGYW5nIFNDJyxzYW5zLXNlcmlmIiBmb250LXNpemU9IjE3IiBmb250LXdlaWdodD0iODAwIiBsZXR0ZXItc3BhY2luZz0iNSIgZmlsbD0iI0ZGRkZGRiI+6LW36LeRPC90ZXh0Pgo8L3N2Zz4=)"></div>
+              <div class="bmain">
+                <div class="btop"><span class="bname">起跑</span><span class="ben">START</span></div>
+                <div class="bnote">还差 2 场半马</div>
+                <div class="bprog"><i style="width:60%"></i></div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+    <div class="caption">
+      <b>⑨ 成就徽章</b>
+      <span>全马 / 半马各五级：5、10、30、50、100 场<br>第几场点亮、哪一场拿到的，都记着</span>
+    </div>
+  </div>
+
+  <!-- ============ 10. 年度总结 ============ -->
+  <div class="frame">
+    <div class="phone">
+      <div class="statusbar"><span class="num">9:41</span><span class="dots">●●● ▮</span></div>
+      <div class="navbar"><span class="back">‹</span>年度总结</div>
+      <div class="screen">
+
+        <div class="yr-chips">
+          <span class="yr-chip num on">2026</span>
+          <span class="yr-chip num">2025</span>
+          <span class="yr-chip num">2024</span>
+          <span class="yr-chip num">2023</span>
+        </div>
+
+        <div class="yr-hero">
+          <div class="yr-num num">2026</div>
+          <div class="yr-line">跑了 2 场 · 63.3 公里 · 刷新 PB 1 次</div>
+          <div class="yr-grid">
+            <div class="yr-g"><div class="yr-gv num">2</div><div class="yr-gl">完赛（场）</div></div>
+            <div class="yr-g"><div class="yr-gv num">63.3</div><div class="yr-gl">里程（km）</div></div>
+            <div class="yr-g"><div class="yr-gv num">4 小时 27 分</div><div class="yr-gl">在跑时间</div></div>
+            <div class="yr-g"><div class="yr-gv num">2</div><div class="yr-gl">城市</div></div>
+          </div>
+          <div class="yr-months">
+            <div class="yr-mc"><div class="yr-mt"><div class="yr-mf" style="height:100%"></div></div><div class="yr-mm num">1</div></div>
+            <div class="yr-mc"><div class="yr-mt"></div><div class="yr-mm num">2</div></div>
+            <div class="yr-mc"><div class="yr-mt"><div class="yr-mf" style="height:100%"></div></div><div class="yr-mm num">3</div></div>
+            <div class="yr-mc"><div class="yr-mt"></div><div class="yr-mm num">4</div></div>
+            <div class="yr-mc"><div class="yr-mt"></div><div class="yr-mm num">5</div></div>
+            <div class="yr-mc"><div class="yr-mt"></div><div class="yr-mm num">6</div></div>
+            <div class="yr-mc"><div class="yr-mt"></div><div class="yr-mm num">7</div></div>
+            <div class="yr-mc"><div class="yr-mt"></div><div class="yr-mm num">8</div></div>
+            <div class="yr-mc"><div class="yr-mt"></div><div class="yr-mm num">9</div></div>
+            <div class="yr-mc"><div class="yr-mt"></div><div class="yr-mm num">10</div></div>
+            <div class="yr-mc"><div class="yr-mt"></div><div class="yr-mm num">11</div></div>
+            <div class="yr-mc"><div class="yr-mt"></div><div class="yr-mm num">12</div></div>
+          </div>
+          <div class="yr-imp">
+            <span class="yr-imp-l">最提气的一刷</span>
+            <span class="yr-imp-t">无锡马拉松 全马 2:58:44，快 3:47</span>
+          </div>
+        </div>
+
+        <div class="yr-sec">年度最好</div>
+        <div class="card" style="padding:2px 13px;">
+          <div class="yr-best">
+            <span class="yr-bk">全马最好</span>
+            <div class="yr-bm"><span class="yr-br">无锡马拉松</span><span class="yr-bd">无锡 · 2026年3月22日</span></div>
+            <span class="yr-bt num">2:58:44</span>
+          </div>
+          <div class="yr-best">
+            <span class="yr-bk">半马最好</span>
+            <div class="yr-bm"><span class="yr-br">深圳大鹏新年半马</span><span class="yr-bd">深圳 · 2026年1月1日</span></div>
+            <span class="yr-bt num">1:28:10</span>
+          </div>
+        </div>
+
+        <div class="yr-sec">每一场</div>
+        <div class="card" style="padding:2px 13px;">
+          <div class="yr-row">
+            <span class="yr-rd num">01.01</span>
+            <div class="yr-rm"><span class="yr-rr">深圳大鹏新年半马</span><span class="yr-rs">深圳 · 半马 · 4'11"/km</span></div>
+            <span class="yr-rt num">1:28:10</span>
+          </div>
+          <div class="yr-row">
+            <span class="yr-rd num">03.22</span>
+            <div class="yr-rm"><span class="yr-rr">无锡马拉松</span><span class="yr-rs">无锡 · 全马 · 4'14"/km</span></div>
+            <span class="yr-pbm"></span>
+            <span class="yr-rt num">2:58:44</span>
+          </div>
+        </div>
+
+        <div class="rtip">花环标记的是当年这个项目的最好成绩<br>数据页点年度柱子，就能进这一页</div>
+
+      </div>
+      <div class="tabbar">
+        <div class="tab"><svg class="i" viewBox="0 0 24 24"><path d="M4 11.2L12 4.4l8 6.8"/><path d="M6.2 9.6V19a1.2 1.2 0 0 0 1.2 1.2h9.2a1.2 1.2 0 0 0 1.2-1.2V9.6"/><path d="M10 20.2v-5h4v5"/></svg><div class="t">主页</div></div>
+        <div class="tab"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="9" r="5.2"/><path d="M8.4 13.2L7 21l5-2.6 5 2.6-1.4-7.8"/></svg><div class="t">战绩</div></div>
+        <div class="tab on"><svg class="i" viewBox="0 0 24 24"><path d="M4.6 20h14.8"/><path d="M8 16.6V10.4"/><path d="M12 16.6V5.6"/><path d="M16 16.6V8.4"/></svg><div class="t">数据</div></div>
+        <div class="tab"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M4.8 20c0-3.6 3.2-5.8 7.2-5.8s7.2 2.2 7.2 5.8"/></svg><div class="t">我的</div></div>
+      </div>
+    </div>
+    <div class="caption">
+      <b>⑩ 年度总结</b>
+      <span>一年的成绩单：场次、里程、月历、年度最好<br>年份可切换，转发给跑友晒一晒</span>
+    </div>
+  </div>
+
+  <div class="frame">
+    <div class="phone">
+      <div class="statusbar"><span class="num">9:41</span><span class="dots">●●● ▮</span></div>
+      <div class="screen">
+        <div class="chat">
+          <div class="chat-head">跑友群 · 8 人</div>
+          <div class="chat-body">
+            <div class="chat-me">
+              <div class="bubble-card">
+                <div class="sc">
+                  <div class="sc-ring"></div>
+                  <div class="sc-ring2"></div>
+                  <div class="sc-glow"></div>
+                  <div class="sc-in">
+                    <div class="sc-eyebrow">MARATHON LOG</div>
+                    <div class="sc-title">超能跑</div>
+                    <div class="sc-sub">已跑 12 场 · 全马 PB 3:42:18</div>
+                    <div class="sc-line"></div>
+                  </div>
+                  <div class="sc-foot">微信搜索 · 记录每一场</div>
+                  <div class="sc-num">12</div>
+                </div>
+                <div class="card-title">我跑了 12 场马拉松，全马 PB 3:42:18</div>
+                <div class="card-src">超能跑</div>
+              </div>
+              <div class="chat-avatar"></div>
+            </div>
+            <div class="chat-hint">
+              封面由 canvas 提前画好、存在本机<br>
+              场次或 PB 变了才重画，分享时直接取
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="caption">
+      <b>⑪ 转发卡片</b>
+      <span>5:4 固定封面，不再让微信截半张首屏<br>没生成成功就自动退回截屏，不报错</span>
+    </div>
+  </div>
+
+  <div class="frame">
+    <div class="phone">
+      <div class="statusbar"><span class="num">9:41</span><span class="dots">●●● ▮</span></div>
+      <div class="screen yp-screen">
+        <div class="yp-wrap">
+          <div class="yp">
+            <div class="yp-hero">
+              <div class="yp-eyebrow">MARATHON LOG · ANNUAL REPORT</div>
+              <div class="yp-year num">2026</div>
+              <div class="yp-head">跑了 12 场 · 512.6 公里</div>
+              <div class="yp-line"></div>
+              <div class="yp-sub">每一场都算数</div>
+            </div>
+
+            <div class="yp-stats">
+              <div class="yp-st"><b class="num">12</b><i>完赛（场）</i></div>
+              <div class="yp-st"><b class="num">512.6</b><i>里程（km）</i></div>
+              <div class="yp-st"><b class="num">48:20</b><i>在跑时间</i></div>
+              <div class="yp-st"><b class="num">9</b><i>城市</i></div>
+            </div>
+
+            <div class="yp-mt">每月的场次</div>
+            <div class="yp-bars">
+              <span class="zero"></span><span style="height:8px"></span><span style="height:28px"></span>
+              <span style="height:18px"></span><span class="zero"></span><span style="height:8px"></span>
+              <span class="zero"></span><span class="zero"></span><span style="height:18px"></span>
+              <span style="height:8px"></span><span style="height:18px"></span><span class="zero"></span>
+            </div>
+            <div class="yp-mnums">
+              <span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span>
+              <span>7</span><span>8</span><span>9</span><span>10</span><span>11</span><span>12</span>
+            </div>
+
+            <div class="yp-bt">年度最快</div>
+            <div class="yp-brow">
+              <span class="yp-tag full">全马</span>
+              <span class="yp-bn">无锡马拉松 · 无锡</span>
+              <span class="yp-bt2 num">3:12:08</span>
+            </div>
+            <div class="yp-brow">
+              <span class="yp-tag half">半马</span>
+              <span class="yp-bn">杭州马拉松 · 杭州</span>
+              <span class="yp-bt2 num">1:28:40</span>
+            </div>
+
+            <div class="yp-foot"><b>超能跑</b><span>2026.10.27</span></div>
+          </div>
+
+          <div class="yp-acts">
+            <span>保存到相册</span>
+            <span class="primary">发给朋友</span>
+          </div>
+          <div class="yp-hint">3:4 竖版 · canvas 现画，不依赖图片资源</div>
+        </div>
+      </div>
+    </div>
+    <div class="caption">
+      <b>⑫ 年度海报</b>
+      <span>年份大字 + 四个数字 + 十二个月 + 年度最快<br>存相册或直接发跑友群，比截图体面</span>
+    </div>
+  </div>
+
+</div>
+
+<div class="foot-note">
+  <b>提示</b>：以上是静态预览，真实的小程序里可以点击、可以录入、数据会保存到云端。<br>
+  按 README 里的三步导入微信开发者工具，就能跑起真机版本。
+</div>
+
+<script>
+  // 示例数据（秒），按时间正序：全马 13 场、半马 8 场
+  const DATA = {
+    full: { y0: 2015, y1: 2026, times: [17530,16265,15522,14553,13880,13136,12401,11948,11722,12527,11335,10951,10724] },
+    half: { y0: 2017, y1: 2026, times: [6490,6055,5820,5640,5480,5310,5395,5193] }
+  };
+
+  const hms = s => {
+    const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), ss = s % 60;
+    return h + ':' + String(m).padStart(2, '0') + ':' + String(ss).padStart(2, '0');
+  };
+
+  const W = 330, H = 190;
+  const padL = 14, padR = 14, padT = 26, padB = 26;
+
+  function drawChart(key) {
+    const d = DATA[key];
+    const times = d.times;
+    const n = times.length;
+    const minT = Math.min(...times), maxT = Math.max(...times);
+    const span = Math.max(maxT - minT, 60);
+    const yMin = minT - span * 0.15, yMax = maxT + span * 0.15;
+    const cw = W - padL - padR, ch = H - padT - padB;
+    const xOf = i => padL + cw * i / (n - 1);
+    const yOf = t => padT + ch * (t - yMin) / (yMax - yMin);
+
+    let svg = '';
+
+    // 网格
+    for (let i = 0; i <= 3; i++) {
+      const y = padT + ch * i / 3;
+      svg += '<line x1="' + padL + '" y1="' + y + '" x2="' + (W - padR) + '" y2="' + y + '" stroke="#F0F0F6" stroke-width="1"/>';
+    }
+
+    // 面积渐变 + 每场折线
+    const pts = times.map((t, i) => xOf(i) + ',' + yOf(t)).join(' ');
+    svg += '<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1">'
+      + '<stop offset="0%" stop-color="#7C6CF0" stop-opacity="0.14"/>'
+      + '<stop offset="100%" stop-color="#7C6CF0" stop-opacity="0"/>'
+      + '</linearGradient></defs>';
+    svg += '<polygon points="' + pts + ' ' + xOf(n - 1) + ',' + (padT + ch) + ' ' + xOf(0) + ',' + (padT + ch) + '" fill="url(#g)"/>';
+    svg += '<polyline points="' + pts + '" fill="none" stroke="#D6D6CC" stroke-width="1.5" stroke-linejoin="round"/>';
+
+    // PB 阶梯
+    let best = times[0];
+    let step = 'M ' + xOf(0) + ' ' + yOf(best);
+    for (let i = 1; i < n; i++) {
+      if (times[i] < best) {
+        step += ' L ' + xOf(i) + ' ' + yOf(best) + ' L ' + xOf(i) + ' ' + yOf(times[i]);
+        best = times[i];
+      } else {
+        step += ' L ' + xOf(i) + ' ' + yOf(best);
+      }
+    }
+    step += ' L ' + xOf(n - 1) + ' ' + yOf(best);
+    svg += '<path d="' + step + '" fill="none" stroke="#7C6CF0" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>';
+
+    // 数据点
+    times.forEach((t, i) => {
+      svg += '<circle cx="' + xOf(i) + '" cy="' + yOf(t) + '" r="2.6" fill="#fff" stroke="#C6C6D4" stroke-width="1.2"/>';
+    });
+
+    // 最后一点高亮
+    const lastI = n - 1;
+    svg += '<circle cx="' + xOf(lastI) + '" cy="' + yOf(times[lastI]) + '" r="5" fill="#7C6CF0" stroke="#fff" stroke-width="2"/>';
+
+    // 文字
+    svg += '<text x="' + padL + '" y="14" font-size="10" fill="#A5A5B4">最快 ' + hms(minT) + '</text>';
+    svg += '<text x="' + (W - padR) + '" y="14" font-size="10" fill="#A5A5B4" text-anchor="end">最慢 ' + hms(maxT) + '</text>';
+    svg += '<text x="' + padL + '" y="' + (H - 8) + '" font-size="10" fill="#B5B5C4">' + d.y0 + '</text>';
+    svg += '<text x="' + (W - padR) + '" y="' + (H - 8) + '" font-size="10" fill="#B5B5C4" text-anchor="end">' + d.y1 + '</text>';
+
+    document.getElementById('chart').innerHTML = svg;
+
+    // 曲线下方一句话总结
+    const first = times[0], pb = Math.min(...times);
+    document.getElementById('cfoot').textContent = first <= pb
+      ? '首场 ' + hms(first) + ' 就是目前最好成绩'
+      : '首场 ' + hms(first) + ' → 现在 ' + hms(pb) + '，快了 ' + hms(first - pb);
+  }
+
+  document.querySelectorAll('.ttab').forEach(el => {
+    el.addEventListener('click', () => {
+      document.querySelectorAll('.ttab').forEach(x => x.classList.remove('on'));
+      el.classList.add('on');
+      drawChart(el.dataset.key);
+    });
+  });
+
+  drawChart('full');
+</script>
+
+</body>
+</html>

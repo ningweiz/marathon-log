@@ -1,0 +1,42 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/records/records",
+    "pages/stats/stats",
+    "pages/year/year",
+    "pages/record-detail/record-detail",
+    "pages/record-edit/record-edit",
+    "pages/race-picker/race-picker",
+    "pages/import/import",
+    "pages/badges/badges",
+    "pages/target/target",
+    "pages/login/login",
+    "pages/me/me"
+  ],
+  "window": {
+    "backgroundTextStyle": "dark",
+    "navigationBarBackgroundColor": "#F6F6FA",
+    "navigationBarTitleText": "超能跑",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#F6F6FA",
+    "backgroundColorTop": "#F6F6FA",
+    "backgroundColorBottom": "#F6F6FA"
+  },
+  "tabBar": {
+    "custom": true,
+    "color": "#8B8B9C",
+    "selectedColor": "#7C6CF0",
+    "backgroundColor": "#FFFFFF",
+    "borderStyle": "white",
+    "list": [
+      { "pagePath": "pages/index/index", "text": "主页" },
+      { "pagePath": "pages/records/records", "text": "战绩" },
+      { "pagePath": "pages/stats/stats", "text": "数据" },
+      { "pagePath": "pages/me/me", "text": "我的" }
+    ]
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json",
+  "lazyCodeLoading": "requiredComponents",
+  "__usePrivacyCheck__": true
+}

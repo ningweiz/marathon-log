@@ -1,0 +1,283 @@
+/* ==========================================================
+   超能跑 · 全局样式
+   设计基调：高饱和霓虹运动风
+   紫粉纸底 / 纯白卡片 / 靛蓝大字 / 玫红×亮橙×电紫
+   ========================================================== */
+
+page {
+  --ink: #12102A;
+  --ink-2: #45415F;
+  --sub: #8B87A8;
+  --line: #EDE7F5;
+  --paper: #FAF6FE;
+  --card: #FFFFFF;
+
+  /* 主色 */
+  --accent: #FF2E63;        /* 霓虹玫红 */
+  --accent-2: #FF7A00;      /* 亮橙 */
+  --accent-3: #7B2EFF;      /* 电紫 */
+  --accent-4: #00E0C6;      /* 荧光青 */
+  --accent-soft: #FFE8F0;
+  --green: #00C48C;
+  --gold: #FFB020;
+
+  /* 渐变 */
+  --grad: linear-gradient(135deg, #FF2E63 0%, #FF7A00 100%);
+  --grad-3: linear-gradient(135deg, #7B2EFF 0%, #FF2E63 52%, #FF7A00 100%);
+  --shadow-card: 0 6rpx 24rpx rgba(80, 20, 120, 0.07);
+  --grad-deep: linear-gradient(150deg, #2A1263 0%, #6B1B6E 42%, #C41E56 74%, #FF6A00 100%);
+
+  background-color: var(--paper);
+  background-image:
+    radial-gradient(760rpx 560rpx at 104% -4%, rgba(255, 46, 99, 0.16), rgba(255, 46, 99, 0) 62%),
+    radial-gradient(680rpx 520rpx at -14% 12%, rgba(123, 46, 255, 0.14), rgba(123, 46, 255, 0) 62%),
+    radial-gradient(620rpx 460rpx at 50% 104%, rgba(255, 122, 0, 0.12), rgba(255, 122, 0, 0) 60%);
+  background-attachment: fixed;
+  color: var(--ink);
+  font-family: -apple-system, "PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif;
+  font-size: 28rpx;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+view, text, scroll-view, button, input, textarea, picker {
+  box-sizing: border-box;
+}
+
+/* ---------- 数字：等宽，运动数据感 ---------- */
+.num {
+  font-family: "DIN Alternate", "SF Pro Display", "Helvetica Neue", Arial, sans-serif;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum";
+  letter-spacing: -0.5rpx;
+}
+
+/* ---------- 布局 ---------- */
+.page {
+  min-height: 100vh;
+  padding-bottom: calc(140rpx + env(safe-area-inset-bottom));
+}
+
+.wrap {
+  padding: 0 32rpx;
+}
+
+.card {
+  background: var(--card);
+  border-radius: 24rpx;
+  padding: 32rpx;
+  box-shadow: 0 6rpx 24rpx rgba(80, 20, 120, 0.07);
+}
+
+.card + .card {
+  margin-top: 20rpx;
+}
+
+/* ---------- 文字层级 ---------- */
+.eyebrow {
+  font-size: 20rpx;
+  letter-spacing: 3rpx;
+  text-transform: uppercase;
+  color: var(--sub);
+  font-weight: 600;
+}
+
+.h1 {
+  font-size: 52rpx;
+  font-weight: 700;
+  letter-spacing: -1rpx;
+  line-height: 1.15;
+}
+
+.h2 {
+  font-size: 34rpx;
+  font-weight: 700;
+  letter-spacing: -0.5rpx;
+}
+
+.sub {
+  font-size: 24rpx;
+  color: var(--sub);
+}
+
+/* ---------- 章节标题：左侧竖条 ---------- */
+.section {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 40rpx 0 20rpx;
+}
+
+.section-title {
+  font-size: 26rpx;
+  font-weight: 700;
+  letter-spacing: 1rpx;
+  position: relative;
+  padding-left: 18rpx;
+}
+
+.section-title::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 6rpx;
+  height: 26rpx;
+  background: var(--grad);
+  border-radius: 3rpx;
+}
+
+.section-more {
+  font-size: 22rpx;
+  color: var(--sub);
+}
+
+/* ---------- 标签 ---------- */
+.tag {
+  display: inline-block;
+  font-size: 20rpx;
+  line-height: 1;
+  padding: 8rpx 12rpx;
+  border-radius: 8rpx;
+  background: #F4EEFA;
+  color: var(--ink-2);
+  margin-right: 8rpx;
+}
+
+.tag-accent {
+  background: var(--grad);
+  color: #FFFFFF;
+  font-weight: 700;
+}
+
+.tag-ink {
+  background: var(--grad-3);
+  color: #fff;
+  font-weight: 700;
+}
+
+.tag-green {
+  background: linear-gradient(135deg, #00E0C6 0%, #00C48C 100%);
+  color: #FFFFFF;
+  font-weight: 700;
+}
+
+/* ---------- 按钮 ---------- */
+.btn {
+  height: 92rpx;
+  line-height: 92rpx;
+  border-radius: 46rpx;
+  text-align: center;
+  font-size: 30rpx;
+  font-weight: 600;
+  border: none;
+}
+
+.btn::after {
+  border: none;
+}
+
+.btn-primary {
+  background: var(--grad-3);
+  color: #fff;
+  box-shadow: 0 10rpx 28rpx rgba(123, 46, 255, 0.28);
+}
+
+.btn-accent {
+  background: var(--grad);
+  color: #fff;
+  box-shadow: 0 10rpx 28rpx rgba(255, 46, 99, 0.32);
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--ink);
+  border: 2rpx solid var(--line);
+}
+
+.btn:active {
+  opacity: 0.8;
+}
+
+/* ---------- 空状态 ---------- */
+.empty {
+  padding: 100rpx 40rpx;
+  text-align: center;
+}
+
+.empty-icon {
+  font-size: 72rpx;
+  opacity: 0.25;
+  margin-bottom: 24rpx;
+}
+
+.empty-title {
+  font-size: 30rpx;
+  font-weight: 600;
+  margin-bottom: 12rpx;
+}
+
+.empty-desc {
+  font-size: 24rpx;
+  color: var(--sub);
+  line-height: 1.7;
+}
+
+/* ---------- 分隔线 ---------- */
+.hr {
+  height: 2rpx;
+  background: var(--line);
+  margin: 24rpx 0;
+}
+
+/* ---------- 弹性工具类 ---------- */
+.flex {
+  display: flex;
+  align-items: center;
+}
+
+.flex-between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.flex-1 {
+  flex: 1;
+  min-width: 0;
+}
+
+.ellipsis {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* ---------- 悬浮添加按钮（多个页面共用） ---------- */
+.fab {
+  position: fixed;
+  right: 36rpx;
+  bottom: calc(150rpx + env(safe-area-inset-bottom));
+  width: 108rpx;
+  height: 108rpx;
+  border-radius: 54rpx;
+  background: var(--grad-3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 12rpx 34rpx rgba(255, 46, 99, 0.42), 0 4rpx 14rpx rgba(123, 46, 255, 0.3);
+  z-index: 90;
+}
+
+.fab:active {
+  transform: scale(0.92);
+}
+
+.fab-plus {
+  color: #FFFFFF;
+  font-size: 56rpx;
+  font-weight: 300;
+  line-height: 1;
+  margin-top: -4rpx;
+}

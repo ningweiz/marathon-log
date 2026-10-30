@@ -1,0 +1,99 @@
+<view class="page bd-page">
+
+  <view class="wrap">
+
+    <!-- 顶部：点亮进度 -->
+    <view class="bhero">
+      <view class="bhero-slogan">
+        <text class="bs-ch">里</text><text class="bs-ch">程</text><text class="bs-ch">碑</text>
+      </view>
+      <view class="bhero-top">
+        <view class="bhero-eyebrow">ACHIEVEMENTS</view>
+        <view class="bhero-num num">
+          {{summary.unlocked}}<text class="bhero-total">/{{summary.total}}</text>
+        </view>
+      </view>
+      <view class="bhero-title">成就徽章</view>
+      <view class="bhero-desc">全马、半马各五级，按完赛次数点亮。第几场拿到的，徽章上写着。</view>
+
+      <view class="bhero-bar">
+        <view class="bhero-bar-fill" style="width:{{summary.pct}}%"></view>
+      </view>
+      <view class="bhero-foot">
+        <text wx:if="{{summary.allDone}}">十枚全亮，这条路上你已经是老手</text>
+        <text wx:else>下一枚：{{summary.nextText}}</text>
+      </view>
+    </view>
+
+    <!-- 两个系列 -->
+    <block wx:for="{{groups}}" wx:key="key" wx:for-item="g">
+      <view class="ghead">
+        <view class="ghead-left">
+          <view class="ghead-title">{{g.label}}</view>
+          <view class="ghead-en">{{g.en}}</view>
+        </view>
+        <view class="ghead-right">
+          <text class="num">{{g.count}}</text> 场 · 点亮 {{g.unlockedCount}}/{{g.total}}
+        </view>
+      </view>
+
+      <view class="card blist">
+        <view
+          class="brow {{b.unlocked ? 'on' : 'off'}}"
+          wx:for="{{g.badges}}"
+          wx:key="id"
+          wx:for-item="b"
+          data-group="{{b.group}}"
+          data-need="{{b.need}}"
+          bindtap="onBadgeTap"
+        >
+          <view class="bdg bdg-{{b.img}} {{b.unlocked ? '' : 'dim'}}"></view>
+
+          <view class="bmain">
+            <view class="btop">
+              <text class="bname">{{b.name}}</text>
+              <text class="ben">{{b.en}}</text>
+              <text class="blit" wx:if="{{b.unlocked}}">已点亮</text>
+            </view>
+
+            <view class="bnote" wx:if="{{b.unlocked}}">
+              <text class="num">{{b.dateText}}</text> · {{b.raceName}}
+            </view>
+            <view class="bnote" wx:else>还差 {{b.remain}} 场{{b.groupShort}}</view>
+
+            <view class="bprog">
+              <view class="bprog-fill {{b.unlocked ? 'full' : ''}}" style="width:{{b.pct}}%"></view>
+            </view>
+          </view>
+        </view>
+      </view>
+    </block>
+
+    <!-- 说明 -->
+    <view class="bfoot">
+      徽章按完赛次数实时算出来，只统计有净成绩的全马 / 半马。删掉记录，对应的徽章会一起退回去 —— 它记的是账本，不是奖状。
+    </view>
+
+    <view class="bgo" bindtap="goAdd">＋ 记一场比赛</view>
+
+    <view class="bshare" bindtap="makePoster">
+      <view class="ico ico-award bshare-ico"></view>
+      <text>{{shareBusy ? '正在生成…' : '生成徽章分享图'}}</text>
+    </view>
+  </view>
+
+  <!-- 离屏画布：生成分享图用，不参与布局 -->
+  <canvas type="2d" id="shareCanvas" class="share-canvas"></canvas>
+
+  <!-- 分享图预览 -->
+  <view class="share-mask" wx:if="{{sharing}}" catchtap="closeShare">
+    <view class="share-box" catchtap="noop">
+      <image class="share-img" src="{{sharePath}}" mode="widthFix" show-menu-by-longpress="{{true}}" />
+      <view class="share-actions">
+        <view class="share-act" bindtap="savePoster">保存到相册</view>
+        <view class="share-act primary" bindtap="sendPoster">发给朋友</view>
+      </view>
+      <view class="share-hint">长按图片也能保存 · 分享图里是你当前的进度</view>
+    </view>
+  </view>
+</view>

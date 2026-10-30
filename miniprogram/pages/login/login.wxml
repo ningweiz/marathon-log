@@ -1,0 +1,81 @@
+<view class="page login-page">
+
+  <!-- 账号状态页：从「我的 → 账号卡」进来。
+       首启不再跳这里 —— 打开就是账本，登录提示只出现在添加赛事页顶部。 -->
+  <block>
+    <view class="hero">
+      <view class="hero-brand">超能跑</view>
+      <view class="hero-title">{{cloudOn ? '账号已就绪' : '先当本地账本用'}}</view>
+      <view class="hero-sub">{{cloudOn ? '记录会存在云端。换手机、清缓存、重装微信，数据都还在。' : '现在没连云端，记录只在这台手机上。功能一样，换手机要手动导出。'}}</view>
+    </view>
+
+    <!-- ① 微信身份 -->
+    <view class="card">
+      <view class="card-head">
+        <view class="ch">
+          <view class="ico ico-user {{loggedIn ? 'acc' : ''}}"></view>
+          <text class="card-title">微信身份</text>
+        </view>
+        <text class="badge {{loggedIn ? 'on' : 'off'}}">{{booting ? '确认中' : (loggedIn ? '已登录' : '未登录')}}</text>
+      </view>
+
+      <block wx:if="{{loggedIn}}">
+        <view class="idrow">
+          <text class="idrow-k">账号标识</text>
+          <text class="idrow-v num">{{uidText || '—'}}</text>
+        </view>
+        <view class="line">不用输手机号，也不用设密码。换手机时用同一个微信打开，记录自动回来。</view>
+      </block>
+
+      <block wx:else>
+        <view class="line warn">{{bindErr || errText || '还没登录，现在记的成绩只在这台手机上。'}}</view>
+        <view class="mini-btn primary {{binding ? 'off' : ''}}" bindtap="onBind">{{binding ? '正在登录…' : '微信一键登录'}}</view>
+        <view class="mini-btn" bindtap="onRetry">{{retrying ? '连接中…' : '重试连接'}}</view>
+      </block>
+
+      <view class="note" wx:if="{{!cloudOn}}">
+        没配云开发环境，所以先按本地账本运行。
+        <text class="link" bindtap="goDeployHelp">怎么开通</text>
+      </view>
+    </view>
+
+    <!-- ② 数据在哪 -->
+    <view class="card" wx:if="{{cloudOn && loggedIn}}">
+      <view class="card-head">
+        <view class="ch">
+          <view class="ico ico-cloud acc"></view>
+          <text class="card-title">数据在云端</text>
+        </view>
+        <text class="badge on">{{cloudCount}} 条</text>
+      </view>
+
+      <view class="drow">
+        <view class="dcol">
+          <view class="dnum num">{{cloudCount}}</view>
+          <view class="dlabel">云端记录</view>
+        </view>
+        <view class="dline"></view>
+        <view class="dcol">
+          <view class="dnum num">{{localCount}}</view>
+          <view class="dlabel">本机缓存</view>
+        </view>
+      </view>
+
+      <!-- 同步失败：说清楚原因 + 给一条重试的路，别让「待同步」变成黑箱 -->
+      <block wx:if="{{syncFail}}">
+        <view class="line warn">同步没成功：{{syncFail}}</view>
+        <view class="mini-btn" bindtap="onRetrySync">{{retrying ? '重试中…' : '重试同步'}}</view>
+      </block>
+      <block wx:else>
+        <view class="line">本机这份只是缓存，为了打开就能看，不用每次等网络。清掉了还会从云端拉回来 —— 在「我的」里可以亲手试一次。</view>
+      </block>
+    </view>
+
+    <view class="sync-note" wx:if="{{syncNote}}">{{syncNote}}</view>
+
+    <view class="foot">
+      <view class="go" bindtap="onContinue">{{scene ? '知道了' : '开始记录'}}</view>
+    </view>
+  </block>
+
+</view>

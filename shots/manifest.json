@@ -1,0 +1,90 @@
+{
+  "generatedAt": "2026-10-28 07:40:11",
+  "source": "preview.html",
+  "screens": [
+    {
+      "index": 1,
+      "file": "01-home.png",
+      "title": "① 主页",
+      "width": 780,
+      "height": 1688
+    },
+    {
+      "index": 2,
+      "file": "02-records.png",
+      "title": "② 战绩",
+      "width": 780,
+      "height": 1688
+    },
+    {
+      "index": 3,
+      "file": "03-stats.png",
+      "title": "③ 数据",
+      "width": 780,
+      "height": 1688
+    },
+    {
+      "index": 4,
+      "file": "04-detail.png",
+      "title": "④ 成绩详情",
+      "width": 780,
+      "height": 1688
+    },
+    {
+      "index": 5,
+      "file": "05-races.png",
+      "title": "⑤ 赛事库",
+      "width": 780,
+      "height": 1688
+    },
+    {
+      "index": 6,
+      "file": "06-import.png",
+      "title": "⑥ 批量导入",
+      "width": 780,
+      "height": 1688
+    },
+    {
+      "index": 7,
+      "file": "07-login.png",
+      "title": "⑦ 添加赛事 · 登录确认",
+      "width": 780,
+      "height": 1688
+    },
+    {
+      "index": 8,
+      "file": "08-me.png",
+      "title": "⑧ 我的",
+      "width": 780,
+      "height": 1688
+    },
+    {
+      "index": 9,
+      "file": "09-badges.png",
+      "title": "⑨ 成就徽章",
+      "width": 780,
+      "height": 1688
+    },
+    {
+      "index": 10,
+      "file": "10-year.png",
+      "title": "⑩ 年度总结",
+      "width": 780,
+      "height": 1688
+    },
+    {
+      "index": 11,
+      "file": "11-share.png",
+      "title": "⑪ 转发卡片",
+      "width": 780,
+      "height": 1688
+    },
+    {
+      "index": 12,
+      "file": "12-yposter.png",
+      "title": "⑫ 年度海报",
+      "width": 780,
+      "height": 1688
+    }
+  ]
+}

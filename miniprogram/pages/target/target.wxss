@@ -1,0 +1,205 @@
+.tcard {
+  margin-top: 28rpx;
+  background: #FFFFFF;
+  border-radius: 24rpx;
+  padding: 8rpx 32rpx 32rpx;
+  box-shadow: 0 6rpx 24rpx rgba(20, 20, 15, 0.05);
+}
+
+.tlabel {
+  font-size: 21rpx;
+  color: #A5A5B4;
+  letter-spacing: 1.5rpx;
+  margin: 30rpx 0 12rpx;
+}
+
+.tinput {
+  height: 88rpx;
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #14140F;
+  border-bottom: 2rpx solid #F1F1F6;
+}
+
+/* 赛事名称行：输入框 + 「赛事库选」按钮 */
+.trow {
+  display: flex;
+  align-items: flex-end;
+  gap: 18rpx;
+}
+
+.trow-input {
+  flex: 1;
+  min-width: 0;
+}
+
+.tlib-btn {
+  flex-shrink: 0;
+  margin-bottom: 22rpx;
+  height: 60rpx;
+  line-height: 60rpx;
+  padding: 0 24rpx;
+  border-radius: 30rpx;
+  background: #F6FBDD;
+  border: 2rpx solid #C4DD4E;
+  color: #2A3306;
+  font-size: 24rpx;
+  font-weight: 600;
+}
+
+.tlib-btn:active {
+  opacity: 0.8;
+}
+
+.tlib-hint {
+  font-size: 20rpx;
+  color: #A5A5B4;
+  margin-top: 12rpx;
+  line-height: 1.5;
+}
+
+.tph {
+  color: #C6C6D4;
+  font-weight: 400;
+  font-size: 28rpx;
+}
+
+.tpick {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 88rpx;
+  border-bottom: 2rpx solid #F1F1F6;
+  font-size: 32rpx;
+  font-weight: 600;
+}
+
+.tpick-empty {
+  color: #C6C6D4;
+  font-weight: 400;
+  font-size: 28rpx;
+}
+
+.tpick-arrow {
+  font-size: 32rpx;
+  color: #C6C6D4;
+}
+
+.tchips {
+  display: flex;
+  gap: 16rpx;
+}
+
+.tchip {
+  flex: 1;
+  height: 76rpx;
+  line-height: 76rpx;
+  text-align: center;
+  border-radius: 14rpx;
+  background: #F7F7FB;
+  border: 2rpx solid #F0F0E8;
+  font-size: 26rpx;
+  font-weight: 600;
+  color: #6F6F7E;
+}
+
+.tchip.on {
+  background: #F6FBDD;
+  border-color: #C4DD4E;
+  color: #2A3306;
+}
+
+.tchip:active {
+  opacity: 0.8;
+}
+
+/* ---------- 提醒开关 ---------- */
+.tremind {
+  display: flex;
+  align-items: center;
+  padding: 18rpx 0 4rpx;
+}
+
+.tremind-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.tremind-t {
+  font-size: 28rpx;
+  font-weight: 600;
+}
+
+.tremind-d {
+  font-size: 20rpx;
+  color: #A5A5B4;
+  margin-top: 6rpx;
+  line-height: 1.5;
+}
+
+.tswitch {
+  width: 88rpx;
+  height: 52rpx;
+  border-radius: 26rpx;
+  background: #E9E9F1;
+  padding: 4rpx;
+  margin-left: 20rpx;
+  flex-shrink: 0;
+  transition: background 0.2s;
+}
+
+.tswitch.on {
+  background: var(--lime);
+}
+
+.tswitch-dot {
+  width: 44rpx;
+  height: 44rpx;
+  border-radius: 50%;
+  background: #FFFFFF;
+  box-shadow: 0 2rpx 6rpx rgba(20, 20, 15, 0.16);
+  transition: transform 0.2s;
+}
+
+.tswitch.on .tswitch-dot {
+  transform: translateX(36rpx);
+  background: #2A3306;
+}
+
+/* ---------- 按钮 ---------- */
+.tsave {
+  margin-top: 36rpx;
+  height: 96rpx;
+  line-height: 96rpx;
+  text-align: center;
+  border-radius: 48rpx;
+  background: #7C6CF0;
+  color: #FFFFFF;
+  font-size: 30rpx;
+  font-weight: 600;
+  box-shadow: 0 8rpx 24rpx rgba(124,108,240, 0.22);
+}
+
+.tsave:active {
+  opacity: 0.85;
+}
+
+.tdel {
+  margin-top: 20rpx;
+  height: 88rpx;
+  line-height: 88rpx;
+  text-align: center;
+  font-size: 26rpx;
+  color: #A5A5B4;
+}
+
+.tdel:active {
+  opacity: 0.7;
+}
+
+.tnote {
+  margin: 26rpx 8rpx 0;
+  font-size: 21rpx;
+  color: #A5A5B4;
+  line-height: 1.75;
+}

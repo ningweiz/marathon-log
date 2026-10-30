@@ -1,0 +1,94 @@
+<view class="page">
+
+  <!-- 筛选区 -->
+  <view class="filters">
+    <scroll-view class="chip-scroll" scroll-x show-scrollbar="{{false}}">
+      <view
+        class="chip {{activeYear === item.key ? 'chip-on' : ''}}"
+        wx:for="{{yearChips}}"
+        wx:key="key"
+        data-key="{{item.key}}"
+        bindtap="onYearTap"
+      >
+        <text class="chip-label">{{item.label}}</text>
+        <text class="chip-count">{{item.count}}</text>
+      </view>
+    </scroll-view>
+
+    <view class="type-row">
+      <view
+        class="type-chip {{activeType === item.key ? 'type-on' : ''}}"
+        wx:for="{{typeChips}}"
+        wx:key="key"
+        data-key="{{item.key}}"
+        bindtap="onTypeTap"
+      >{{item.label}}</view>
+    </view>
+  </view>
+
+  <!-- 汇总 -->
+  <view class="summary" wx:if="{{summary.count > 0}}">
+    <text class="summary-num num">{{summary.count}}</text>
+    <text class="summary-txt">场 ·</text>
+    <text class="summary-num num">{{summary.distance}}</text>
+    <text class="summary-txt">km</text>
+  </view>
+
+  <!-- 分组列表 -->
+  <view class="wrap" wx:if="{{groups.length}}">
+    <view class="group" wx:for="{{groups}}" wx:key="year" wx:for-item="g">
+      <view class="group-head">
+        <text class="group-year num">{{g.year}}</text>
+        <text class="group-count">{{g.count}} 场</text>
+        <view class="group-line"></view>
+        <text class="group-best num" wx:if="{{g.best}}">{{g.best._timeText}}</text>
+      </view>
+
+      <view class="card gcard">
+        <view
+          class="rec {{idx === g.list.length - 1 ? 'rec-last' : ''}}"
+          wx:for="{{g.list}}"
+          wx:key="id"
+          wx:for-item="r"
+          wx:for-index="idx"
+          data-id="{{r.id}}"
+          bindtap="goDetail"
+        >
+          <view class="rec-left">
+            <view class="rec-md num">{{r._dateInfo.md}}</view>
+            <view class="rec-wd">{{r._weekday}}</view>
+          </view>
+
+          <view class="rec-mid">
+            <view class="rec-name-row">
+              <text class="rec-name ellipsis">{{r.raceName}}</text>
+              <text class="badge" wx:if="{{r._isCurrentPB}}">PB</text>
+              <text class="badge badge-old" wx:elif="{{r._pbLabel === 'PB'}}">破</text>
+            </view>
+            <view class="rec-sub ellipsis">{{r.city}} · {{r._typeLabel}} · {{r._gainText}}</view>
+          </view>
+
+          <view class="rec-right">
+            <view class="rec-time num">{{r._timeText}}</view>
+            <view class="rec-delta {{r._isCurrentPB ? 'rec-delta-pb' : ''}}">{{r._gapText}}</view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <view class="bottom-tip">共 {{totalCount}} 场记录</view>
+  </view>
+
+  <!-- 空态 -->
+  <view class="empty" wx:else>
+    <view class="empty-icon">📋</view>
+    <view class="empty-title">这个筛选下还没有记录</view>
+    <view class="empty-desc">换个年份看看，<br/>或者添加一场新的比赛</view>
+    <view class="empty-btn" bindtap="goAdd">添加比赛</view>
+  </view>
+
+  <view class="fab" bindtap="goAdd">
+    <view class="fab-plus">+</view>
+  </view>
+
+</view>

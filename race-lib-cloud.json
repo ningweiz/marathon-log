@@ -1,0 +1,2260 @@
+{
+  "_id": "latest",
+  "version": "2026.13",
+  "updated": "2026-10-27",
+  "races": [
+    {
+      "id": "bj",
+      "name": "北京马拉松",
+      "alias": "北马",
+      "index": "B",
+      "city": "北京",
+      "province": "北京",
+      "region": "华北",
+      "grade": "A",
+      "types": [
+        "full"
+      ],
+      "month": 11,
+      "since": 1981,
+      "start": "天安门广场",
+      "finish": "奥林匹克中心区景观大道",
+      "startLL": [
+        39.9087,
+        116.3975
+      ],
+      "finishLL": [
+        40.0009,
+        116.3875
+      ],
+      "gain": 95,
+      "difficulty": 2,
+      "altitude": 44,
+      "feature": "长安街直线开局，全程以城市干道与河堤为主。30 公里后进入奥森区域，有连续缓上坡，是全程最容易掉速的一段。秋季气温理想、观众密集，是国内公认容易出成绩的大赛。",
+      "tags": [
+        "金标",
+        "PB友好",
+        "老牌"
+      ]
+    },
+    {
+      "id": "bjhalf",
+      "name": "北京半程马拉松",
+      "alias": "北京半马",
+      "index": "B",
+      "city": "北京",
+      "province": "北京",
+      "region": "华北",
+      "grade": "A",
+      "types": [
+        "half"
+      ],
+      "month": 4,
+      "since": 1956,
+      "start": "天安门广场",
+      "finish": "奥林匹克公园景观大道",
+      "startLL": [
+        39.9087,
+        116.3975
+      ],
+      "finishLL": [
+        40.0009,
+        116.3926
+      ],
+      "gain": 70,
+      "difficulty": 1,
+      "altitude": 44,
+      "feature": "与北马同起点的半程版本，长安街起步，后半程沿北四环与奥森外围，路面宽阔、几乎没有爬升，春季气温适宜。",
+      "tags": [
+        "春季",
+        "PB友好"
+      ]
+    },
+    {
+      "id": "tj",
+      "name": "天津马拉松",
+      "alias": "天马",
+      "index": "T",
+      "city": "天津",
+      "province": "天津",
+      "region": "华北",
+      "grade": "A",
+      "types": [
+        "full",
+        "half"
+      ],
+      "month": 10,
+      "since": 1981,
+      "start": "天津大礼堂",
+      "finish": "天津奥林匹克中心",
+      "startLL": [
+        39.0901,
+        117.2098
+      ],
+      "finishLL": [
+        39.0846,
+        117.1755
+      ],
+      "gain": 60,
+      "difficulty": 1,
+      "altitude": 5,
+      "feature": "海河两岸平路为主，桥面起伏不大，赛道整体海拔变化极小，是国内低调的快速赛道。",
+      "tags": [
+        "平坦",
+        "PB友好"
+      ]
+    },
+    {
+      "id": "qhd",
+      "name": "秦皇岛马拉松",
+      "alias": "秦马",
+      "index": "Q",
+      "city": "秦皇岛",
+      "province": "河北",
+      "region": "华北",
+      "grade": "B",
+      "types": [
+        "full",
+        "half"
+      ],
+      "month": 5,
+      "since": 2016,
+      "start": "奥体中心",
+      "finish": "奥体中心",
+      "startLL": [
+        39.9353,
+        119.6006
+      ],
+      "finishLL": [
+        39.9353,
+        119.6006
+      ],
+      "gain": 85,
+      "difficulty": 2,
+      "altitude": 10,
+      "feature": "沿海城市环形赛道，经过滨海大道与老龙头方向，海风是主要变量，顺风逆风段差异明显。",
+      "tags": [
+        "滨海",
+        "海风"
+      ]
+    },
+    {
+      "id": "ty",
+      "name": "太原马拉松",
+      "alias": "太马",
+      "index": "T",
+      "city": "太原",
+      "province": "山西",
+      "region": "华北",
+      "grade": "A",
+      "types": [
+        "full",
+        "half"
+      ],
+      "month": 9,
+      "since": 2010,
+      "start": "长风商务区",
+      "finish": "长风商务区",
+      "startLL": [
+        37.8203,
+        112.5262
+      ],
+      "finishLL": [
+        37.8203,
+        112.5262
+      ],
+      "gain": 150,
+      "difficulty": 2,
+      "altitude": 800,
+      "feature": "汾河两岸往返，赛道平坦但海拔约 800 米，对平原跑者略有影响。9 月干燥凉爽，适合发挥。",
+      "tags": [
+        "河畔",
+        "亚高原"
+      ]
+    },
+    {
+      "id": "bt",
+      "name": "包头马拉松",
+      "alias": "包马",
+      "index": "B",
+      "city": "包头",
+      "province": "内蒙古",
+      "region": "华北",
+      "grade": "B",
+      "types": [
+        "full",
+        "half"
+      ],
+      "month": 8,
+      "since": 2016,
+      "start": "赛汗塔拉城中草原",
+      "finish": "赛汗塔拉城中草原",
+      "startLL": [
+        40.6572,
+        109.8402
+      ],
+      "finishLL": [
+        40.6572,
+        109.8402
+      ],
+      "gain": 80,
+      "difficulty": 3,
+      "altitude": 1060,
+      "feature": "起点在城中草原，城市道路为主，8 月日照强、昼夜温差大，需注意补水与防晒。",
+      "tags": [
+        "草原",
+        "亚高原"
+      ]
+    },
+    {
+      "id": "sh",
+      "name": "上海马拉松",
+      "alias": "上马",
+      "index": "S",
+      "city": "上海",
+      "province": "上海",
+      "region": "华东",
+      "grade": "A",
+      "types": [
+        "full"
+      ],
+      "month": 11,
+      "since": 1996,
+      "start": "外滩金牛广场",
+      "finish": "上海体育场",
+      "startLL": [
+        31.2401,
+        121.4905
+      ],
+      "finishLL": [
+        31.183,
+        121.437
+      ],
+      "gain": 65,
+      "difficulty": 1,
+      "altitude": 4,
+      "feature": "外滩起步，穿越静安、黄浦、徐汇，后半程进入徐汇滨江与龙腾大道，路面平整、爬升极小。11 月气温约 15℃，是国内公认的顶级快速赛道。",
+      "tags": [
+        "白金标",
+        "PB友好",
+        "城市穿行"
+      ]
+    },
+    {
+      "id": "shhalf",
+      "name": "上海半程马拉松",
+      "alias": "上马半程",
+      "index": "S",
+      "city": "上海",
+      "province": "上海",
+      "region": "华东",
+      "grade": "A",
+      "types": [
+        "half"
+      ],
+      "month": 4,
+      "since": 2015,
+      "start": "东方明珠",
+      "finish": "东方体育中心",
+      "startLL": [
+        31.2397,
+        121.4998
+      ],
+      "finishLL": [
+        31.162,
+        121.491
+      ],
+      "gain": 35,
+      "difficulty": 1,
+      "altitude": 4,
+      "feature": "浦东滨江一线，途经陆家嘴与前滩，几乎全平。春季赛事，气温通常在 12–18℃，出成绩概率高。",
+      "tags": [
+        "滨江",
+        "PB友好"
+      ]
+    },
+    {
+      "id": "hz",
+      "name": "杭州马拉松",
+      "alias": "杭马",
+      "index": "H",
+      "city": "杭州",
+      "province": "浙江",
+      "region": "华东",
+      "grade": "A",
+      "types": [
+        "full",
+        "half"
+      ],
+      "month": 11,
+      "since": 1987,
+      "start": "黄龙体育中心",
+      "finish": "杭州奥体中心体育场",
+      "startLL": [
+        30.265,
+        120.129
+      ],
+      "finishLL": [
+        30.228,
+        120.227
+      ],
+      "gain": 205,
+      "difficulty": 3,
+      "altitude": 15,
+      "feature": "西湖段风景极佳但路面窄、有起伏，过钱塘江后进入滨江与奥体，桥面爬升明显。前半程偏慢、后半程可提速。",
+      "tags": [
+        "西湖",
+        "风景",
+        "金标"
+      ]
+    },
+    {
+      "id": "wx",
+      "name": "无锡马拉松",
+      "alias": "锡马",
+      "index": "W",
+      "city": "无锡",
+      "province": "江苏",
+      "region": "华东",
+      "grade": "A",
+      "types": [
+        "full",
+        "half"
+      ],
+      "month": 3,
+      "since": 2014,
+      "start": "太湖大道隐秀路路口",
+      "finish": "无锡太湖国际博览中心",
+      "startLL": [
+        31.5385,
+        120.254
+      ],
+      "finishLL": [
+        31.46,
+        120.339
+      ],
+      "gain": 45,
+      "difficulty": 1,
+      "altitude": 8,
+      "feature": "中国最著名的「PB 赛道」之一。蠡湖与太湖新城一线，全程几乎无坡，3 月气温 10℃ 左右，每年吸引大量跑者来此冲击个人最好成绩。",
+      "tags": [
+        "PB圣地",
+        "樱花",
+        "金标"
+      ]
+    },
+    {
+      "id": "nj",
+      "name": "南京马拉松",
+      "alias": "南马",
+      "index": "N",
+      "city": "南京",
+      "province": "江苏",
+      "region": "华东",
+      "grade": "A",
+      "types": [
+        "full",
+        "half"
+      ],
+      "month": 11,
+      "since": 2015,
+      "start": "南京奥体中心",
+      "finish": "南京奥体中心",
+      "startLL": [
+        32.01,
+        118.73
+      ],
+      "finishLL": [
+        32.01,
+        118.73
+      ],
+      "gain": 180,
+      "difficulty": 3,
+      "altitude": 12,
+      "feature": "穿越明城墙、玄武湖与新街口，历史文化感强。城墙周边有连续缓坡，玄武湖段路面偏窄。",
+      "tags": [
+        "历史",
+        "城墙"
+      ]
+    },
+    {
+      "id": "su",
+      "name": "苏州马拉松",
+      "alias": "苏马",
+      "index": "S",
+      "city": "苏州",
+      "province": "江苏",
+      "region": "华东",
+      "grade": "A",
+      "types": [
+        "full",
+        "half"
+      ],
+      "month": 4,
+      "since": 2015,
+      "start": "金鸡湖",
+      "finish": "苏州奥体中心",
+      "startLL": [
+        31.312,
+        120.705
+      ],
+      "finishLL": [
+        31.293,
+        120.743
+      ],
+      "gain": 50,
+      "difficulty": 1,
+      "altitude": 5,
+      "feature": "环金鸡湖起步，园区道路宽阔平整，几乎没有爬升，春季气温舒适，是长三角快速赛道。",
+      "tags": [
+        "湖景",
+        "PB友好"
+      ]
+    },
+    {
+      "id": "yz",
+      "name": "扬州鉴真半程马拉松",
+      "alias": "扬马",
+      "index": "Y",
+      "city": "扬州",
+      "province": "江苏",
+      "region": "华东",
+      "grade": "A",
+      "types": [
+        "half"
+      ],
+      "month": 4,
+      "since": 2006,
+      "start": "宋夹城体育休闲公园",
+      "finish": "扬州体育公园",
+      "startLL": [
+        32.42,
+        119.44
+      ],
+      "finishLL": [
+        32.405,
+        119.41
+      ],
+      "gain": 40,
+      "difficulty": 1,
+      "altitude": 6,
+      "feature": "国内历史最久的半马之一，瘦西湖与古城一线，路面平坦，4 月烟花三月气候宜人，是国内半马出成绩的热门赛事。",
+      "tags": [
+        "半马名赛",
+        "金标",
+        "PB友好"
+      ]
+    },
+    {
+      "id": "qd",
+      "name": "青岛马拉松",
+      "alias": "青马",
+      "index": "Q",
+      "city": "青岛",
+      "province": "山东",
+      "region": "华东",
+      "grade": "A",
+      "types": [
+        "full",
+        "half"
+      ],
+      "month": 5,
+      "since": 2017,
+      "start": "五四广场",
+      "finish": "青岛体育中心",
+      "startLL": [
+        36.061,
+        120.385
+      ],
+      "finishLL": [
+        36.09,
+        120.44
+      ],
+      "gain": 350,
+      "difficulty": 4,
+      "altitude": 20,
+      "feature": "八大关、栈桥、海滨一线，风景一流但坡多且坡度陡，加上海风影响，是明显的「难度高于成绩」型赛道。适合想跑风景而非 PB 的人。",
+      "tags": [
+        "滨海",
+        "坡多",
+        "风景"
+      ]
+    },
+    {
+      "id": "jn",
+      "name": "济南马拉松",
+      "alias": "济马",
+      "index": "J",
+      "city": "济南",
+      "province": "山东",
+      "region": "华东",
+      "grade": "A",
+      "types": [
+        "full",
+        "half"
+      ],
+      "month": 10,
+      "since": 2015,
+      "start": "济南奥体中心",
+      "finish": "大明湖",
+      "startLL": [
+        36.66,
+        117.15
+      ],
+      "finishLL": [
+        36.68,
+        117.02
+      ],
+      "gain": 165,
+      "difficulty": 3,
+      "altitude": 50,
+      "feature": "经泉城广场、趵突泉、大明湖，城市核心区穿行。部分路段窄、转弯多，10 月秋高气爽。",
+      "tags": [
+        "泉城",
+        "城市穿行"
+      ]
+    },
+    {
+      "id": "hf",
+      "name": "合肥马拉松",
+      "alias": "合马",
+      "index": "H",
+      "city": "合肥",
+      "province": "安徽",
+      "region": "华东",
+      "grade": "A",
+      "types": [
+        "full",
+        "half"
+      ],
+      "month": 11,
+      "since": 2014,
+      "start": "渡江战役纪念馆",
+      "finish": "滨湖新区",
+      "startLL": [
+        31.7,
+        117.3
+      ],
+      "finishLL": [
+        31.69,
+        117.32
+      ],
+      "gain": 80,
+      "difficulty": 2,
+      "altitude": 30,
+      "feature": "滨湖新区宽敞大道为主，路面平整、车流少，11 月气温适宜，是华东性价比很高的赛道。",
+      "tags": [
+        "平坦",
+        "PB友好"
+      ]
+    },
+    {
+      "id": "fz",
+      "name": "福州马拉松",
+      "alias": "福马",
+      "index": "F",
+      "city": "福州",
+      "province": "福建",
+      "region": "华东",
+      "grade": "A",
+      "types": [
+        "full",
+        "half"
+      ],
+      "month": 12,
+      "since": 2015,
+      "start": "海峡奥体中心",
+      "finish": "海峡奥体中心",
+      "startLL": [
+        26.03,
+        119.3
+      ],
+      "finishLL": [
+        26.03,
+        119.3
+      ],
+      "gain": 150,
+      "difficulty": 3,
+      "altitude": 20,
+      "feature": "闽江两岸往返，有桥面爬升。12 月气温约 15℃，湿度偏高，体感偏闷。",
+      "tags": [
+        "江畔",
+        "高湿"
+      ]
+    },
+    {
+      "id": "nc",
+      "name": "南昌马拉松",
+      "alias": "南马（南昌）",
+      "index": "N",
+      "city": "南昌",
+      "province": "江西",
+      "region": "华东",
+      "grade": "A",
+      "types": [
+        "full",
+        "half"
+      ],
+      "month": 11,
+      "since": 2016,
+      "start": "八一广场",
+      "finish": "南昌国际体育中心",
+      "startLL": [
+        28.68,
+        115.89
+      ],
+      "finishLL": [
+        28.63,
+        115.82
+      ],
+      "gain": 90,
+      "difficulty": 2,
+      "altitude": 30,
+      "feature": "赣江两岸与红谷滩新区，路面宽阔，主要难度来自 11 月偶发的湿冷与江风。",
+      "tags": [
+        "江畔",
+        "PB友好"
+      ]
+    },
+    {
+      "id": "qdh",
+      "name": "千岛湖马拉松",
+      "alias": "千岛湖马",
+      "index": "Q",
+      "city": "杭州",
+      "province": "浙江",
+      "region": "华东",
+      "grade": "C",
+      "types": [
+        "full",
+        "half"
+      ],
+      "month": 11,
+      "since": 2016,
+      "start": "淳安千岛湖广场",
+      "finish": "淳安千岛湖广场",
+      "startLL": [
+        29.61,
+        119.04
+      ],
+      "gain": 300,
+      "difficulty": 4,
+      "altitude": 110,
+      "feature": "环湖公路，山水极美，但连续起伏、坡度变化大，属于典型的风景型硬赛道，不建议冲 PB。",
+      "tags": [
+        "湖景",
+        "坡多",
+        "风景"
+      ]
+    },
+    {
+      "id": "gz",
+      "name": "广州马拉松",
+      "alias": "广马",
+      "index": "G",
+      "city": "广州",
+      "province": "广东",
+      "region": "华南",
+      "grade": "A",
+      "types": [
+        "full"
+      ],
+      "month": 12,
+      "since": 2012,
+      "start": "天河体育中心南广场",
+      "finish": "海心沙亚运公园",
+      "startLL": [
+        23.1405,
+        113.3245
+      ],
+      "finishLL": [
+        23.1066,
+        113.324
+      ],
+      "gain": 140,
+      "difficulty": 2,
+      "altitude": 10,
+      "feature": "珠江两岸穿行，途经猎德大桥、广州塔、二沙岛。桥面有爬升，12 月气温约 18℃，湿度大，体感偏热。",
+      "tags": [
+        "金标",
+        "珠江",
+        "高湿"
+      ]
+    },
+    {
+      "id": "sz",
+      "name": "深圳马拉松",
+      "alias": "深马",
+      "index": "S",
+      "city": "深圳",
+      "province": "广东",
+      "region": "华南",
+      "grade": "A",
+      "types": [
+        "full"
+      ],
+      "month": 12,
+      "since": 2013,
+      "start": "深圳市民中心",
+      "finish": "宝安海滨广场",
+      "startLL": [
+        22.5455,
+        114.0545
+      ],
+      "finishLL": [
+        22.556,
+        113.879
+      ],
+      "gain": 200,
+      "difficulty": 3,
+      "altitude": 12,
+      "feature": "深南大道开局，后半程沿海岸线至深圳湾。多座立交桥与地下通道形成反复升降，湿热是主要挑战。",
+      "tags": [
+        "金标",
+        "滨海",
+        "起伏"
+      ]
+    },
+    {
+      "id": "nshalf",
+      "name": "深圳南山半程马拉松",
+      "alias": "南山半马",
+      "index": "S",
+      "city": "深圳",
+      "province": "广东",
+      "region": "华南",
+      "grade": "B",
+      "types": [
+        "half"
+      ],
+      "month": 11,
+      "since": 2015,
+      "start": "深圳湾体育中心",
+      "finish": "深圳湾体育中心",
+      "startLL": [
+        22.512,
+        113.943
+      ],
+      "finishLL": [
+        22.512,
+        113.943
+      ],
+      "gain": 150,
+      "difficulty": 3,
+      "altitude": 10,
+      "feature": "深圳湾公园与科技园一线，风景好但 11 月仍偏热，沿海段逆风概率高。",
+      "tags": [
+        "滨海",
+        "湿热"
+      ]
+    },
+    {
+      "id": "xm",
+      "name": "厦门马拉松",
+      "alias": "厦马",
+      "index": "X",
+      "city": "厦门",
+      "province": "福建",
+      "region": "华南",
+      "grade": "A",
+      "types": [
+        "full"
+      ],
+      "month": 1,
+      "since": 2003,
+      "start": "厦门国际会展中心",
+      "finish": "厦门国际会展中心",
+      "startLL": [
+        24.529,
+        118.179
+      ],
+      "finishLL": [
+        24.529,
+        118.179
+      ],
+      "gain": 120,
+      "difficulty": 2,
+      "altitude": 8,
+      "feature": "国内开年第一场大马，环岛路一线海景。演武大桥段有连续缓上坡与海风，1 月气温约 15℃，是国内冬季最好的赛道之一。",
+      "tags": [
+        "白金标",
+        "滨海",
+        "开年首马"
+      ]
+    },
+    {
+      "id": "hk",
+      "name": "海口马拉松",
+      "alias": "海马",
+      "index": "H",
+      "city": "海口",
+      "province": "海南",
+      "region": "华南",
+      "grade": "B",
+      "types": [
+        "full",
+        "half"
+      ],
+      "month": 12,
+      "since": 2015,
+      "start": "万绿园",
+      "finish": "万绿园",
+      "startLL": [
+        20.03,
+        110.32
+      ],
+      "finishLL": [
+        20.03,
+        110.32
+      ],
+      "gain": 60,
+      "difficulty": 4,
+      "altitude": 10,
+      "feature": "赛道本身平坦，但 12 月气温仍可达 25℃ 以上、湿度大，属于「赛道容易、天气难」的典型。",
+      "tags": [
+        "热带",
+        "高温高湿"
+      ]
+    },
+    {
+      "id": "sanya",
+      "name": "三亚马拉松",
+      "alias": "三亚马",
+      "index": "S",
+      "city": "三亚",
+      "province": "海南",
+      "region": "华南",
+      "grade": "C",
+      "types": [
+        "full",
+        "half"
+      ],
+      "month": 3,
+      "since": 2016,
+      "start": "三亚湾",
+      "finish": "三亚湾",
+      "startLL": [
+        18.25,
+        109.51
+      ],
+      "finishLL": [
+        18.25,
+        109.51
+      ],
+      "gain": 50,
+      "difficulty": 4,
+      "altitude": 5,
+      "feature": "沿海椰梦长廊，路面平但 3 月已相当炎热，日照强烈，配速通常比平原赛事慢 15–30 秒/公里。",
+      "tags": [
+        "滨海",
+        "高温"
+      ]
+    },
+    {
+      "id": "gl",
+      "name": "桂林马拉松",
+      "alias": "桂马",
+      "index": "G",
+      "city": "桂林",
+      "province": "广西",
+      "region": "华南",
+      "grade": "B",
+      "types": [
+        "full",
+        "half"
+      ],
+      "month": 11,
+      "since": 2016,
+      "start": "桂林中心广场",
+      "finish": "桂林体育中心",
+      "startLL": [
+        25.28,
+        110.29
+      ],
+      "finishLL": [
+        25.27,
+        110.31
+      ],
+      "gain": 120,
+      "difficulty": 3,
+      "altitude": 150,
+      "feature": "漓江与两江四湖一线，山水风景出色，城市道路有轻度起伏，11 月气候舒适。",
+      "tags": [
+        "山水",
+        "风景"
+      ]
+    },
+    {
+      "id": "wh",
+      "name": "武汉马拉松",
+      "alias": "汉马",
+      "index": "W",
+      "city": "武汉",
+      "province": "湖北",
+      "region": "华中",
+      "grade": "A",
+      "types": [
+        "full",
+        "half"
+      ],
+      "month": 4,
+      "since": 2016,
+      "start": "沿江大道三阳路口",
+      "finish": "青山江滩",
+      "startLL": [
+        30.602,
+        114.308
+      ],
+      "finishLL": [
+        30.628,
+        114.416
+      ],
+      "gain": 300,
+      "difficulty": 4,
+      "altitude": 25,
+      "feature": "「一城两江三镇四桥五湖」，赛道串起长江大桥、沙湖、东湖。多座大桥爬升明显，桥面风大，是国内风景与难度并存的名赛。",
+      "tags": [
+        "金标",
+        "长江大桥",
+        "坡多",
+        "风景"
+      ]
+    },
+    {
+      "id": "cs",
+      "name": "长沙马拉松",
+      "alias": "长马",
+      "index": "C",
+      "city": "长沙",
+      "province": "湖南",
+      "region": "华中",
+      "grade": "A",
+      "types": [
+        "full",
+        "half"
+      ],
+      "month": 10,
+      "since": 2015,
+      "start": "贺龙体育场",
+      "finish": "贺龙体育场",
+      "startLL": [
+        28.19,
+        112.98
+      ],
+      "finishLL": [
+        28.19,
+        112.98
+      ],
+      "gain": 180,
+      "difficulty": 3,
+      "altitude": 45,
+      "feature": "湘江两岸与橘子洲头，赛道穿越城市核心，桥梁与地下通道形成起伏，10 月气温舒适。",
+      "tags": [
+        "湘江",
+        "城市穿行"
+      ]
+    },
+    {
+      "id": "zz",
+      "name": "郑州马拉松",
+      "alias": "郑马",
+      "index": "Z",
+      "city": "郑州",
+      "province": "河南",
+      "region": "华中",
+      "grade": "A",
+      "types": [
+        "full",
+        "half"
+      ],
+      "month": 10,
+      "since": 2018,
+      "start": "郑东新区",
+      "finish": "郑州奥体中心",
+      "startLL": [
+        34.77,
+        113.73
+      ],
+      "finishLL": [
+        34.73,
+        113.53
+      ],
+      "gain": 85,
+      "difficulty": 2,
+      "altitude": 100,
+      "feature": "郑东新区宽阔大道为主，路面平整、爬升小，10 月秋高气爽，是中原地区最容易出成绩的赛道。",
+      "tags": [
+        "平坦",
+        "PB友好"
+      ]
+    },
+    {
+      "id": "cq",
+      "name": "重庆马拉松",
+      "alias": "重马",
+      "index": "C",
+      "city": "重庆",
+      "province": "重庆",
+      "region": "西南",
+      "grade": "A",
+      "types": [
+        "full",
+        "half"
+      ],
+      "month": 3,
+      "since": 2011,
+      "start": "南滨路",
+      "finish": "南滨路",
+      "startLL": [
+        29.545,
+        106.58
+      ],
+      "finishLL": [
+        29.545,
+        106.58
+      ],
+      "gain": 250,
+      "difficulty": 3,
+      "altitude": 250,
+      "feature": "南滨路沿长江往返，山城地形带来连续缓坡与折返，3 月气温约 18℃，湿度偏高。",
+      "tags": [
+        "金标",
+        "江畔",
+        "起伏"
+      ]
+    },
+    {
+      "id": "cd",
+      "name": "成都马拉松",
+      "alias": "成马",
+      "index": "C",
+      "city": "成都",
+      "province": "四川",
+      "region": "西南",
+      "grade": "A",
+      "types": [
+        "full",
+        "half"
+      ],
+      "month": 10,
+      "since": 2017,
+      "start": "天府广场",
+      "finish": "世纪城新会展",
+      "startLL": [
+        30.657,
+        104.066
+      ],
+      "finishLL": [
+        30.57,
+        104.06
+      ],
+      "gain": 100,
+      "difficulty": 2,
+      "altitude": 500,
+      "feature": "天府大道直线贯穿城市中轴，路面极宽、爬升小。海拔约 500 米，对成绩影响很小，10 月气候温和。",
+      "tags": [
+        "金标",
+        "中轴大道",
+        "PB友好"
+      ]
+    },
+    {
+      "id": "gy",
+      "name": "贵阳马拉松",
+      "alias": "贵马",
+      "index": "G",
+      "city": "贵阳",
+      "province": "贵州",
+      "region": "西南",
+      "grade": "A",
+      "types": [
+        "full",
+        "half"
+      ],
+      "month": 7,
+      "since": 2014,
+      "start": "观山湖公园",
+      "finish": "观山湖公园",
+      "startLL": [
+        26.62,
+        106.63
+      ],
+      "finishLL": [
+        26.62,
+        106.63
+      ],
+      "gain": 220,
+      "difficulty": 4,
+      "altitude": 1100,
+      "feature": "「爽爽的贵阳」，夏季凉爽是最大优势，但海拔约 1100 米、坡道多，7 月午后紫外线强。",
+      "tags": [
+        "避暑",
+        "亚高原",
+        "坡多"
+      ]
+    },
+    {
+      "id": "km",
+      "name": "昆明高原半程马拉松",
+      "alias": "昆马",
+      "index": "K",
+      "city": "昆明",
+      "province": "云南",
+      "region": "西南",
+      "grade": "B",
+      "types": [
+        "half"
+      ],
+      "month": 11,
+      "since": 2016,
+      "start": "滇池国际会展中心",
+      "finish": "滇池国际会展中心",
+      "startLL": [
+        24.96,
+        102.68
+      ],
+      "finishLL": [
+        24.96,
+        102.68
+      ],
+      "gain": 100,
+      "difficulty": 4,
+      "altitude": 1890,
+      "feature": "海拔近 1900 米的高原半马，初到者普遍配速慢 20–40 秒/公里。滇池边风景好，11 月气温适宜、日照强。",
+      "tags": [
+        "高原",
+        "滇池"
+      ]
+    },
+    {
+      "id": "xc",
+      "name": "西昌邛海湿地马拉松",
+      "alias": "西马",
+      "index": "X",
+      "city": "西昌",
+      "province": "四川",
+      "region": "西南",
+      "grade": "B",
+      "types": [
+        "full",
+        "half"
+      ],
+      "month": 11,
+      "since": 2014,
+      "start": "邛海湿地公园",
+      "finish": "邛海湿地公园",
+      "startLL": [
+        27.86,
+        102.28
+      ],
+      "finishLL": [
+        27.86,
+        102.28
+      ],
+      "gain": 120,
+      "difficulty": 3,
+      "altitude": 1510,
+      "feature": "环邛海一圈，湖景开阔、路面平整，海拔约 1500 米，11 月阳光充足、早晚温差大。",
+      "tags": [
+        "湖景",
+        "亚高原"
+      ]
+    },
+    {
+      "id": "lz",
+      "name": "兰州马拉松",
+      "alias": "兰马",
+      "index": "L",
+      "city": "兰州",
+      "province": "甘肃",
+      "region": "西北",
+      "grade": "A",
+      "types": [
+        "full",
+        "half"
+      ],
+      "month": 6,
+      "since": 2011,
+      "start": "甘肃国际会展中心",
+      "finish": "甘肃国际会展中心",
+      "startLL": [
+        36.07,
+        103.85
+      ],
+      "finishLL": [
+        36.07,
+        103.85
+      ],
+      "gain": 160,
+      "difficulty": 4,
+      "altitude": 1520,
+      "feature": "黄河风情线两岸往返，沿途观众热情全国闻名。海拔 1520 米 + 6 月升温，是难度被低估的赛事。",
+      "tags": [
+        "金标",
+        "黄河",
+        "亚高原"
+      ]
+    },
+    {
+      "id": "yc",
+      "name": "银川马拉松",
+      "alias": "银马",
+      "index": "Y",
+      "city": "银川",
+      "province": "宁夏",
+      "region": "西北",
+      "grade": "B",
+      "types": [
+        "full",
+        "half"
+      ],
+      "month": 9,
+      "since": 2017,
+      "start": "人民广场",
+      "finish": "银川花博园",
+      "startLL": [
+        38.49,
+        106.23
+      ],
+      "finishLL": [
+        38.49,
+        106.17
+      ],
+      "gain": 60,
+      "difficulty": 2,
+      "altitude": 1110,
+      "feature": "「塞上江南」，赛道平直、车少人稀。海拔 1100 米，9 月干燥少雨，注意补水和防晒。",
+      "tags": [
+        "平坦",
+        "干燥"
+      ]
+    },
+    {
+      "id": "xa",
+      "name": "西安马拉松",
+      "alias": "西马（西安）",
+      "index": "X",
+      "city": "西安",
+      "province": "陕西",
+      "region": "西北",
+      "grade": "A",
+      "types": [
+        "full",
+        "half"
+      ],
+      "month": 10,
+      "since": 2017,
+      "start": "永宁门",
+      "finish": "大明宫国家遗址公园",
+      "startLL": [
+        34.26,
+        108.947
+      ],
+      "finishLL": [
+        34.3,
+        108.96
+      ],
+      "gain": 130,
+      "difficulty": 2,
+      "altitude": 400,
+      "feature": "从城墙南门起跑，穿过钟楼、大雁塔、曲江，终点大明宫。城市道路平整，10 月气候干爽。",
+      "tags": [
+        "金标",
+        "古城",
+        "PB友好"
+      ]
+    },
+    {
+      "id": "dh",
+      "name": "敦煌双遗马拉松",
+      "alias": "敦煌马",
+      "index": "D",
+      "city": "敦煌",
+      "province": "甘肃",
+      "region": "西北",
+      "grade": "B",
+      "types": [
+        "full",
+        "half"
+      ],
+      "month": 9,
+      "since": 2016,
+      "start": "鸣沙山月牙泉",
+      "finish": "莫高窟",
+      "startLL": [
+        40.09,
+        94.66
+      ],
+      "gain": 110,
+      "difficulty": 4,
+      "altitude": 1140,
+      "feature": "从鸣沙山跑向莫高窟，戈壁公路，风景独一无二。极度干燥、日照强、补给点间距大，属于体验型赛事。",
+      "tags": [
+        "戈壁",
+        "风景",
+        "干燥"
+      ]
+    },
+    {
+      "id": "sy",
+      "name": "沈阳马拉松",
+      "alias": "沈马",
+      "index": "S",
+      "city": "沈阳",
+      "province": "辽宁",
+      "region": "东北",
+      "grade": "A",
+      "types": [
+        "full",
+        "half"
+      ],
+      "month": 9,
+      "since": 2015,
+      "start": "沈阳奥体中心",
+      "finish": "沈阳奥体中心",
+      "startLL": [
+        41.74,
+        123.46
+      ],
+      "finishLL": [
+        41.74,
+        123.46
+      ],
+      "gain": 75,
+      "difficulty": 2,
+      "altitude": 50,
+      "feature": "浑河两岸，路面宽阔平整，9 月气温约 20℃，是国内东北地区最成熟的赛道。",
+      "tags": [
+        "平坦",
+        "PB友好"
+      ]
+    },
+    {
+      "id": "dl",
+      "name": "大连马拉松",
+      "alias": "大马",
+      "index": "D",
+      "city": "大连",
+      "province": "辽宁",
+      "region": "东北",
+      "grade": "A",
+      "types": [
+        "full",
+        "half"
+      ],
+      "month": 5,
+      "since": 1987,
+      "start": "星海广场",
+      "finish": "星海广场",
+      "startLL": [
+        38.88,
+        121.59
+      ],
+      "finishLL": [
+        38.88,
+        121.59
+      ],
+      "gain": 400,
+      "difficulty": 5,
+      "altitude": 30,
+      "feature": "滨海路赛道，海景极美但连续长坡，累计爬升可达 400 米，是国内公认最难的赛道之一。想 PB 请绕行，想体验请一定来。",
+      "tags": [
+        "滨海",
+        "硬核",
+        "坡多",
+        "风景"
+      ]
+    },
+    {
+      "id": "cc",
+      "name": "长春净月潭马拉松",
+      "alias": "长马（长春）",
+      "index": "C",
+      "city": "长春",
+      "province": "吉林",
+      "region": "东北",
+      "grade": "C",
+      "types": [
+        "full",
+        "half"
+      ],
+      "month": 9,
+      "since": 2015,
+      "start": "净月潭",
+      "finish": "净月潭",
+      "startLL": [
+        43.79,
+        125.45
+      ],
+      "finishLL": [
+        43.79,
+        125.45
+      ],
+      "gain": 250,
+      "difficulty": 4,
+      "altitude": 250,
+      "feature": "森林公园环潭赛道，林间空气极好，但有连续起伏与长坡，9 月早晚温差大。",
+      "tags": [
+        "森林",
+        "坡多"
+      ]
+    },
+    {
+      "id": "heb",
+      "name": "哈尔滨马拉松",
+      "alias": "哈马",
+      "index": "H",
+      "city": "哈尔滨",
+      "province": "黑龙江",
+      "region": "东北",
+      "grade": "A",
+      "types": [
+        "full",
+        "half"
+      ],
+      "month": 8,
+      "since": 2016,
+      "start": "中央大街",
+      "finish": "太阳岛",
+      "startLL": [
+        45.77,
+        126.62
+      ],
+      "finishLL": [
+        45.79,
+        126.59
+      ],
+      "gain": 90,
+      "difficulty": 2,
+      "altitude": 150,
+      "feature": "中央大街、松花江、太阳岛一线，8 月是国内少有的凉爽赛事，路面平坦，适合夏季出成绩。",
+      "tags": [
+        "凉爽",
+        "PB友好",
+        "俄式风情"
+      ]
+    },
+    {
+      "id": "hs",
+      "name": "衡水湖马拉松",
+      "alias": "衡马",
+      "index": "H",
+      "city": "衡水",
+      "province": "河北",
+      "region": "华北",
+      "grade": "A",
+      "types": [
+        "full",
+        "half"
+      ],
+      "month": 9,
+      "since": 2012,
+      "start": "衡水湖马拉松广场",
+      "finish": "衡水湖马拉松广场",
+      "startLL": [
+        37.63,
+        115.68
+      ],
+      "finishLL": [
+        37.63,
+        115.68
+      ],
+      "gain": 30,
+      "difficulty": 1,
+      "altitude": 25,
+      "feature": "环湖平原赛道，累计爬升仅 30 米左右，是中国最平坦的马拉松之一。9 月气温适宜，长期作为国内专业队的达标赛场地。",
+      "tags": [
+        "超平坦",
+        "PB圣地",
+        "达标赛"
+      ]
+    },
+    {
+      "id": "dy",
+      "name": "黄河口（东营）马拉松",
+      "alias": "东马",
+      "index": "D",
+      "city": "东营",
+      "province": "山东",
+      "region": "华东",
+      "grade": "A",
+      "types": [
+        "full",
+        "half"
+      ],
+      "month": 9,
+      "since": 2008,
+      "start": "新世纪广场",
+      "finish": "新世纪广场",
+      "startLL": [
+        37.44,
+        118.67
+      ],
+      "finishLL": [
+        37.44,
+        118.67
+      ],
+      "gain": 40,
+      "difficulty": 1,
+      "altitude": 8,
+      "feature": "黄河入海口平原，赛道几乎没有爬升，9 月凉爽少雨，是公认的北方快速赛道。",
+      "tags": [
+        "平坦",
+        "PB友好"
+      ]
+    },
+    {
+      "id": "berlin",
+      "name": "柏林马拉松",
+      "alias": "柏林马",
+      "index": "B",
+      "city": "柏林",
+      "province": "德国",
+      "region": "海外",
+      "types": [
+        "full"
+      ],
+      "month": 9,
+      "since": 1974,
+      "start": "蒂尔加滕公园",
+      "finish": "勃兰登堡门",
+      "startLL": [
+        52.5145,
+        13.3501
+      ],
+      "finishLL": [
+        52.5163,
+        13.3777
+      ],
+      "gain": 25,
+      "difficulty": 1,
+      "altitude": 35,
+      "feature": "世界纪录赛道，累计爬升约 25 米，几乎全程直线平路。9 月末气温 12–18℃，是全世界跑者心中的「最快赛道」。",
+      "tags": [
+        "大满贯",
+        "世界纪录",
+        "PB圣地"
+      ]
+    },
+    {
+      "id": "chicago",
+      "name": "芝加哥马拉松",
+      "alias": "芝马",
+      "index": "C",
+      "city": "芝加哥",
+      "province": "美国",
+      "region": "海外",
+      "types": [
+        "full"
+      ],
+      "month": 10,
+      "since": 1977,
+      "start": "格兰特公园",
+      "finish": "格兰特公园",
+      "startLL": [
+        41.8756,
+        -87.6244
+      ],
+      "finishLL": [
+        41.8756,
+        -87.6244
+      ],
+      "gain": 30,
+      "difficulty": 1,
+      "altitude": 180,
+      "feature": "城市环线，世界最平坦的赛道之一，10 月气温理想。赛道氛围极佳，观众几乎连续不断。",
+      "tags": [
+        "大满贯",
+        "超平坦",
+        "PB圣地"
+      ]
+    },
+    {
+      "id": "boston",
+      "name": "波士顿马拉松",
+      "alias": "波马",
+      "index": "B",
+      "city": "波士顿",
+      "province": "美国",
+      "region": "海外",
+      "types": [
+        "full"
+      ],
+      "month": 4,
+      "since": 1897,
+      "start": "霍普金顿",
+      "finish": "博伊尔斯顿街",
+      "startLL": [
+        42.2135,
+        -71.5226
+      ],
+      "finishLL": [
+        42.3496,
+        -71.0787
+      ],
+      "gain": 250,
+      "difficulty": 4,
+      "altitude": 40,
+      "feature": "世界最古老的年度马拉松，需要达标成绩才能报名。前 16 公里净下降，但 25–34 公里的牛顿四连坡（Heartbreak Hill）是著名的「碎心坡」。",
+      "tags": [
+        "大满贯",
+        "波士顿资格",
+        "硬核"
+      ]
+    },
+    {
+      "id": "nyc",
+      "name": "纽约马拉松",
+      "alias": "纽马",
+      "index": "N",
+      "city": "纽约",
+      "province": "美国",
+      "region": "海外",
+      "types": [
+        "full"
+      ],
+      "month": 11,
+      "since": 1970,
+      "start": "韦拉扎诺海峡大桥",
+      "finish": "中央公园",
+      "startLL": [
+        40.606,
+        -74.045
+      ],
+      "finishLL": [
+        40.772,
+        -73.974
+      ],
+      "gain": 300,
+      "difficulty": 5,
+      "altitude": 20,
+      "feature": "穿越五个行政区，跨五座大桥，桥面长坡与桥头风是最大难点。11 月气温低，是「难度最高的大满贯」。",
+      "tags": [
+        "大满贯",
+        "五桥",
+        "硬核"
+      ]
+    },
+    {
+      "id": "london",
+      "name": "伦敦马拉松",
+      "alias": "伦马",
+      "index": "L",
+      "city": "伦敦",
+      "province": "英国",
+      "region": "海外",
+      "types": [
+        "full"
+      ],
+      "month": 4,
+      "since": 1981,
+      "start": "格林威治",
+      "finish": "圣詹姆斯公园",
+      "startLL": [
+        51.4826,
+        -0.0077
+      ],
+      "finishLL": [
+        51.5033,
+        -0.135
+      ],
+      "gain": 120,
+      "difficulty": 3,
+      "altitude": 20,
+      "feature": "从格林威治出发向东再折向西，跨过塔桥。赛道整体平缓，但 30 公里后有轻微起伏，4 月天气多变。",
+      "tags": [
+        "大满贯",
+        "慈善名额"
+      ]
+    },
+    {
+      "id": "tokyo",
+      "name": "东京马拉松",
+      "alias": "东马",
+      "index": "D",
+      "city": "东京",
+      "province": "日本",
+      "region": "海外",
+      "types": [
+        "full"
+      ],
+      "month": 3,
+      "since": 2007,
+      "start": "东京都厅",
+      "finish": "东京站",
+      "startLL": [
+        35.6896,
+        139.6917
+      ],
+      "finishLL": [
+        35.6812,
+        139.7671
+      ],
+      "gain": 60,
+      "difficulty": 2,
+      "altitude": 40,
+      "feature": "亚洲唯一大满贯，赛道平坦快速，3 月气温约 10℃。组织与观众服务被誉为世界顶级，中签率极低。",
+      "tags": [
+        "大满贯",
+        "PB友好",
+        "服务顶级"
+      ]
+    },
+    {
+      "id": "utnh",
+      "name": "宁海越野挑战赛",
+      "alias": "宁海越野",
+      "index": "N",
+      "city": "宁波",
+      "province": "浙江",
+      "region": "华东",
+      "types": [
+        "trail"
+      ],
+      "month": 4,
+      "since": 2014,
+      "start": "宁海县跃龙街道",
+      "finish": "宁海县岔路镇",
+      "startLL": [
+        29.288,
+        121.432
+      ],
+      "finishLL": [
+        29.227,
+        121.326
+      ],
+      "gain": 3200,
+      "difficulty": 4,
+      "altitude": 120,
+      "feature": "江南丘陵茶山与技术性土路混合，雨天泥泞打滑是最大变数。50 公里组爬升约 3000 米，是国内 ITRA 积分赛事里组织口碑最好的一场。",
+      "tags": [
+        "越野",
+        "ITRA",
+        "江南茶山"
+      ]
+    },
+    {
+      "id": "tnf100bj",
+      "name": "TNF100 北京国际越野挑战赛",
+      "alias": "TNF100 北京",
+      "index": "T",
+      "city": "北京",
+      "province": "北京",
+      "region": "华北",
+      "types": [
+        "trail"
+      ],
+      "month": 5,
+      "since": 2009,
+      "start": "昌平区十三陵水库",
+      "finish": "居庸关长城",
+      "startLL": [
+        40.248,
+        116.236
+      ],
+      "finishLL": [
+        40.288,
+        116.069
+      ],
+      "gain": 3000,
+      "difficulty": 4,
+      "altitude": 300,
+      "feature": "国内最早的百公里越野之一。前半程沿十三陵水库与蟒山脊线，后半程连续上下坡接居庸关长城，夜跑段碎石多，头灯要够亮。",
+      "tags": [
+        "越野",
+        "百公里",
+        "老牌"
+      ]
+    },
+    {
+      "id": "chongli168",
+      "name": "崇礼168超级越野赛",
+      "alias": "崇礼168",
+      "index": "C",
+      "city": "张家口",
+      "province": "河北",
+      "region": "华北",
+      "types": [
+        "trail"
+      ],
+      "month": 7,
+      "since": 2017,
+      "start": "崇礼区太舞滑雪小镇",
+      "finish": "崇礼区庆典广场",
+      "startLL": [
+        40.972,
+        115.431
+      ],
+      "finishLL": [
+        40.976,
+        115.282
+      ],
+      "gain": 5500,
+      "difficulty": 5,
+      "altitude": 1500,
+      "feature": "冬奥赛区山脊上的大爬升赛道，草甸、风车道与碎石路交替。168 公里组爬升过万，7 月午后雷阵雨频繁，是华北最硬的一场。",
+      "tags": [
+        "越野",
+        "168K",
+        "高海拔爬升"
+      ]
+    },
+    {
+      "id": "hk100",
+      "name": "香港100越野赛",
+      "alias": "HK100",
+      "index": "H",
+      "city": "香港",
+      "province": "香港",
+      "region": "华南",
+      "types": [
+        "trail"
+      ],
+      "month": 1,
+      "since": 2011,
+      "start": "西贡北潭涌",
+      "finish": "荃湾大帽山扶轮公园",
+      "startLL": [
+        22.393,
+        114.328
+      ],
+      "finishLL": [
+        22.406,
+        114.124
+      ],
+      "gain": 4500,
+      "difficulty": 5,
+      "altitude": 950,
+      "feature": "麦理浩径全程，100 公里爬升 4500 米。前 50 公里海景沙滩极美但台阶密集，后 50 公里四座大山连轴，1 月湿冷海风是隐藏难点。",
+      "tags": [
+        "越野",
+        "麦理浩径",
+        "百公里"
+      ]
+    },
+    {
+      "id": "jn100",
+      "name": "江南100越野赛",
+      "alias": "江南100",
+      "index": "J",
+      "city": "杭州",
+      "province": "浙江",
+      "region": "华东",
+      "types": [
+        "trail"
+      ],
+      "month": 3,
+      "since": 2016,
+      "start": "临安区天目山",
+      "finish": "临安区青山湖",
+      "startLL": [
+        30.34,
+        119.43
+      ],
+      "finishLL": [
+        30.245,
+        119.725
+      ],
+      "gain": 4000,
+      "difficulty": 4,
+      "altitude": 300,
+      "feature": "天目山竹林与山脊防火道为主，3 月雨后湿滑，竹根和青石板是主要技术点。100 公里组爬升约 4000 米，关门时间相对宽松。",
+      "tags": [
+        "越野",
+        "竹林",
+        "百公里"
+      ]
+    },
+    {
+      "id": "czts",
+      "name": "柴古唐斯括苍越野赛",
+      "alias": "柴古唐斯",
+      "index": "C",
+      "city": "台州",
+      "province": "浙江",
+      "region": "华东",
+      "types": [
+        "trail"
+      ],
+      "month": 11,
+      "since": 2015,
+      "start": "临海市古城墙",
+      "finish": "临海市括苍山",
+      "startLL": [
+        28.858,
+        121.145
+      ],
+      "finishLL": [
+        28.808,
+        120.925
+      ],
+      "gain": 5000,
+      "difficulty": 5,
+      "altitude": 200,
+      "feature": "从临海古城墙起步一路爬向括苍山风车阵，115 公里组爬升 6500 米。以「虐」著称，长陡坡连续不断，是国内完赛率偏低的硬赛道。",
+      "tags": [
+        "越野",
+        "硬核",
+        "115K"
+      ]
+    },
+    {
+      "id": "mg100",
+      "name": "莫干山越野赛",
+      "alias": "莫干山",
+      "index": "M",
+      "city": "湖州",
+      "province": "浙江",
+      "region": "华东",
+      "types": [
+        "trail"
+      ],
+      "month": 10,
+      "since": 2018,
+      "start": "德清县莫干山镇",
+      "finish": "德清县莫干山风景区",
+      "startLL": [
+        30.61,
+        119.868
+      ],
+      "finishLL": [
+        30.6,
+        119.883
+      ],
+      "gain": 3500,
+      "difficulty": 3,
+      "altitude": 400,
+      "feature": "竹海与民国老别墅间的中等难度赛道，路况以土路和村落石阶为主，爬升分散。10 月气温舒适，适合第一次挑战 50 公里。",
+      "tags": [
+        "越野",
+        "入门友好",
+        "竹海"
+      ]
+    },
+    {
+      "id": "sgn",
+      "name": "环四姑娘山超级越野跑",
+      "alias": "四姑娘山",
+      "index": "S",
+      "city": "阿坝",
+      "province": "四川",
+      "region": "西南",
+      "types": [
+        "trail"
+      ],
+      "month": 11,
+      "since": 2014,
+      "start": "小金县四姑娘山镇",
+      "finish": "小金县长坪村",
+      "startLL": [
+        31.079,
+        102.902
+      ],
+      "finishLL": [
+        31.05,
+        102.88
+      ],
+      "gain": 6500,
+      "difficulty": 5,
+      "altitude": 3200,
+      "feature": "全程在 3200—4600 米之间，高反是第一道门槛。雪线、碎石坡与高山草甸交替，11 月夜间可到零下十度，装备要求接近阿尔卑斯标准。",
+      "tags": [
+        "越野",
+        "高海拔",
+        "雪山"
+      ]
+    },
+    {
+      "id": "dalian100",
+      "name": "大连100越野赛",
+      "alias": "大连100",
+      "index": "D",
+      "city": "大连",
+      "province": "辽宁",
+      "region": "东北",
+      "types": [
+        "trail"
+      ],
+      "month": 9,
+      "since": 2013,
+      "start": "金石滩黄金海岸",
+      "finish": "金石滩黄金海岸",
+      "startLL": [
+        39.072,
+        122.011
+      ],
+      "finishLL": [
+        39.072,
+        122.011
+      ],
+      "gain": 2800,
+      "difficulty": 3,
+      "altitude": 60,
+      "feature": "环金石滩海岸线与丘陵，爬升在百公里赛事里算温和，主要难点是海边礁石段和 9 月的日晒。适合做首个百公里。",
+      "tags": [
+        "越野",
+        "百公里",
+        "海岸线"
+      ]
+    },
+    {
+      "id": "wulong",
+      "name": "武隆喀斯特越野赛",
+      "alias": "武隆越野",
+      "index": "W",
+      "city": "重庆",
+      "province": "重庆",
+      "region": "西南",
+      "types": [
+        "trail"
+      ],
+      "month": 10,
+      "since": 2017,
+      "start": "武隆区仙女山镇",
+      "finish": "武隆区天生三桥",
+      "startLL": [
+        29.465,
+        107.74
+      ],
+      "finishLL": [
+        29.448,
+        107.792
+      ],
+      "gain": 3800,
+      "difficulty": 4,
+      "altitude": 1200,
+      "feature": "天坑、地缝与喀斯特石林间的技术型赛道，湿滑石阶和垂直爬升多。10 月雾大，能见度低时要靠路标判断方向。",
+      "tags": [
+        "越野",
+        "喀斯特",
+        "技术型"
+      ]
+    }
+  ],
+  "routeHistory": {
+    "bj": [
+      {
+        "from": 2023,
+        "start": "天安门广场",
+        "finish": "奥林匹克中心区景观大道",
+        "startLL": [
+          39.9087,
+          116.3975
+        ],
+        "finishLL": [
+          40.0009,
+          116.3875
+        ],
+        "note": "2023 年起改走西三环—学院路—奥林西路，30 公里后进入奥森，终点在景观大道"
+      },
+      {
+        "from": 1981,
+        "start": "天安门广场",
+        "finish": "奥林匹克公园庆典广场",
+        "startLL": [
+          39.9087,
+          116.3975
+        ],
+        "finishLL": [
+          40.0053,
+          116.3926
+        ],
+        "note": "2019 年及以前的老路线，终点在庆典广场"
+      }
+    ],
+    "sh": [
+      {
+        "from": 2025,
+        "start": "外滩金牛广场",
+        "finish": "上海体育场",
+        "startLL": [
+          31.2401,
+          121.4905
+        ],
+        "finishLL": [
+          31.183,
+          121.437
+        ],
+        "note": "回归经典赛道，终点重回上海体育场"
+      },
+      {
+        "from": 2020,
+        "start": "外滩金牛广场",
+        "finish": "徐汇滨江西岸艺术中心",
+        "startLL": [
+          31.2401,
+          121.4905
+        ],
+        "finishLL": [
+          31.172,
+          121.462
+        ],
+        "note": "体育场改造期间，终点临时设于徐汇滨江西岸艺术中心"
+      },
+      {
+        "from": 1996,
+        "start": "外滩金牛广场",
+        "finish": "上海体育场",
+        "startLL": [
+          31.2401,
+          121.4905
+        ],
+        "finishLL": [
+          31.183,
+          121.437
+        ],
+        "note": "经典路线"
+      }
+    ],
+    "gz": [
+      {
+        "from": 2024,
+        "start": "天河体育中心南广场",
+        "finish": "海心沙亚运公园",
+        "startLL": [
+          23.1405,
+          113.3245
+        ],
+        "finishLL": [
+          23.1066,
+          113.324
+        ],
+        "note": "起点迁至天河体育中心，沿「一江两岸」跑向海心沙"
+      },
+      {
+        "from": 2012,
+        "start": "花城广场",
+        "finish": "海心沙亚运公园",
+        "startLL": [
+          23.1195,
+          113.3245
+        ],
+        "finishLL": [
+          23.1066,
+          113.324
+        ],
+        "note": "老路线，花城广场起跑"
+      }
+    ],
+    "wx": [
+      {
+        "from": 2023,
+        "start": "太湖大道隐秀路路口",
+        "finish": "无锡太湖国际博览中心",
+        "startLL": [
+          31.5385,
+          120.254
+        ],
+        "finishLL": [
+          31.46,
+          120.339
+        ],
+        "note": "全马终点改为太湖国际博览中心；半马终点为江南大学体育中心"
+      },
+      {
+        "from": 2014,
+        "start": "太湖大道",
+        "finish": "无锡体育中心",
+        "startLL": [
+          31.5385,
+          120.254
+        ],
+        "finishLL": [
+          31.568,
+          120.29
+        ],
+        "note": "老路线，终点在无锡体育中心"
+      }
+    ],
+    "hz": [
+      {
+        "from": 2019,
+        "start": "黄龙体育中心",
+        "finish": "杭州奥体中心体育场",
+        "startLL": [
+          30.265,
+          120.129
+        ],
+        "finishLL": [
+          30.228,
+          120.227
+        ],
+        "note": "终点为大莲花；半马终点市民广场。2026 年跨江改走彭埠大桥"
+      },
+      {
+        "from": 1987,
+        "start": "黄龙体育中心",
+        "finish": "黄龙体育中心",
+        "startLL": [
+          30.265,
+          120.129
+        ],
+        "finishLL": [
+          30.265,
+          120.129
+        ],
+        "note": "老路线，回到黄龙体育中心"
+      }
+    ],
+    "sz": [
+      {
+        "from": 2023,
+        "start": "深圳市民中心",
+        "finish": "宝安海滨广场",
+        "startLL": [
+          22.5455,
+          114.0545
+        ],
+        "finishLL": [
+          22.556,
+          113.879
+        ],
+        "note": "沿深南大道一路向西，终点设在宝安海滨广场"
+      },
+      {
+        "from": 2013,
+        "start": "深圳市民中心",
+        "finish": "深圳湾体育中心",
+        "startLL": [
+          22.5455,
+          114.0545
+        ],
+        "finishLL": [
+          22.518,
+          113.945
+        ],
+        "note": "老路线，终点在深圳湾体育中心"
+      }
+    ],
+    "wh": [
+      {
+        "from": 2026,
+        "start": "沿江大道三阳路口",
+        "finish": "青山江滩",
+        "startLL": [
+          30.602,
+          114.308
+        ],
+        "finishLL": [
+          30.628,
+          114.416
+        ],
+        "note": "全马终点首次落户青山江滩，首次串起武汉全部中心城区；半马终点省图书馆"
+      },
+      {
+        "from": 2016,
+        "start": "汉口江滩",
+        "finish": "武汉体育中心",
+        "startLL": [
+          30.602,
+          114.308
+        ],
+        "finishLL": [
+          30.502,
+          114.166
+        ],
+        "note": "老路线，终点在武汉体育中心"
+      }
+    ]
+  }
+}

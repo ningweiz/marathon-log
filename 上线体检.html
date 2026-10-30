@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>超能跑 · 上线体检单</title>
+<style>
+  :root{
+    --vio:#7C6CF0; --vio-deep:#2E2870; --vio-soft:#EFECFE; --vio-line:#CFC7FB;
+    --lime:#D9F26B; --lime-ink:#2A3306;
+    --paper:#F6F6FA; --card:#FFFFFF; --ink:#14140F; --ink-2:#5A5A66; --ink-3:#8B8B9C;
+    --line:#E8E6F0;
+    --risk:#A8453C; --risk-bg:#FBEAE7; --risk-line:#F0CEC9;
+    --warn:#8A6A16; --warn-bg:#FBF3DC; --warn-line:#EFDFB6;
+    --ok:#3E5F16; --ok-bg:#F0F6DF; --ok-line:#DCE8BD;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; background:var(--paper); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+    -webkit-font-smoothing:antialiased; line-height:1.65; font-size:15px;
+  }
+  .wrap{max-width:860px;margin:0 auto;padding:0 20px 80px}
+
+  /* 顶部 */
+  header{
+    background:linear-gradient(160deg,#2E2870 0%,#191540 100%);
+    color:#fff; padding:44px 20px 40px; margin-bottom:-1px;
+  }
+  .hinner{max-width:820px;margin:0 auto}
+  .eyebrow{font-size:12px;letter-spacing:.18em;color:#B9B2F5;text-transform:uppercase;margin-bottom:14px}
+  h1{margin:0 0 10px;font-size:30px;line-height:1.3;letter-spacing:-.01em}
+  .sub{color:#C6C0F0;font-size:14px;margin:0}
+  .verdict{
+    margin-top:26px;display:flex;gap:14px;align-items:flex-start;
+    background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.16);
+    border-radius:14px;padding:16px 18px;
+  }
+  .verdict-ico{
+    flex:0 0 34px;height:34px;border-radius:10px;background:var(--lime);color:var(--lime-ink);
+    display:flex;align-items:center;justify-content:center;font-weight:800;font-size:17px;
+  }
+  .verdict b{font-size:16px;display:block;margin-bottom:3px}
+  .verdict span{color:#D5D0F2;font-size:13.5px;line-height:1.6;display:block}
+
+  /* 进度 */
+  .progress-bar{
+    position:sticky;top:0;z-index:10;background:rgba(246,246,250,.94);
+    backdrop-filter:blur(10px);border-bottom:1px solid var(--line);
+  }
+  .progress-inner{max-width:820px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:14px}
+  .progress-track{flex:1;height:7px;border-radius:4px;background:#E7E4F3;overflow:hidden}
+  .progress-fill{height:100%;width:0%;background:var(--lime);border-radius:4px;transition:width .3s}
+  .progress-text{font-size:13px;color:var(--ink-2);white-space:nowrap;font-variant-numeric:tabular-nums}
+  .progress-text b{color:var(--ink);font-size:14px}
+  .progress-text .reset{margin-left:12px;font-size:12px;font-weight:600;color:var(--vio);cursor:pointer;text-decoration:underline;text-underline-offset:2px;opacity:.8}
+  .progress-text .reset:hover{opacity:1}
+
+  /* 分数 */
+  .scores{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:26px 0 8px}
+  .score{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 14px}
+  .score-num{font-size:26px;font-weight:800;letter-spacing:-.02em;line-height:1.1}
+  .score-num i{font-size:12px;font-weight:600;font-style:normal;color:var(--ink-3);margin-left:2px}
+  .score-label{font-size:12.5px;color:var(--ink-2);margin-top:4px}
+  .score-meter{height:4px;border-radius:3px;background:#EDEBF6;margin-top:10px;overflow:hidden}
+  .score-meter span{display:block;height:100%;border-radius:3px;background:var(--vio)}
+  .score.low .score-num{color:var(--risk)}
+  .score.low .score-meter span{background:var(--risk)}
+
+  /* 分组 */
+  section{margin-top:38px}
+  .sec-head{display:flex;align-items:baseline;gap:10px;margin-bottom:4px}
+  .sec-title{font-size:19px;font-weight:800;letter-spacing:-.01em}
+  .sec-desc{font-size:13px;color:var(--ink-3);margin:0 0 16px}
+
+  .tag{
+    display:inline-block;font-size:11px;font-weight:800;letter-spacing:.06em;
+    padding:2px 8px;border-radius:6px;vertical-align:2px;
+  }
+  .tag-p0{background:var(--risk-bg);color:var(--risk);border:1px solid var(--risk-line)}
+  .tag-p1{background:var(--warn-bg);color:var(--warn);border:1px solid var(--warn-line)}
+  .tag-p2{background:#EFEFF4;color:#6A6A78;border:1px solid #DEDEE8}
+
+  /* 条目 */
+  .item{
+    background:var(--card);border:1px solid var(--line);border-radius:14px;
+    padding:16px 18px 16px 16px;margin-bottom:10px;display:flex;gap:13px;
+    transition:border-color .2s,background .2s;
+  }
+  .item:hover{border-color:var(--vio-line)}
+  .item.done{background:#FCFCFE;border-color:var(--line)}
+  .item.done .item-title{color:var(--ink-3);text-decoration:line-through;text-decoration-thickness:1px}
+  .item.done .item-body{opacity:.55}
+  .chk{
+    flex:0 0 21px;height:21px;margin-top:2px;border-radius:7px;border:1.8px solid #C9C4E4;
+    cursor:pointer;display:flex;align-items:center;justify-content:center;
+    background:#fff;transition:all .16s;user-select:none;
+  }
+  .chk:hover{border-color:var(--vio)}
+  .chk svg{width:12px;height:12px;opacity:0;transition:opacity .16s}
+  .item.done .chk{background:var(--lime);border-color:var(--lime)}
+  .item.done .chk svg{opacity:1}
+  /* 半完成：代码侧已就绪、只等后台操作或部署。不跟「真做完了」混在一起 */
+  .item.part{background:#FCFDF3;border-color:#E7EFC7}
+  .item.part .item-title{color:#414B18}
+  .item.part .chk{background:var(--lime);border-color:#C6DA6E;opacity:.45}
+  .item.part .chk svg{opacity:1}
+  .item-flag{display:inline-block;font-size:10.5px;font-weight:800;padding:1px 6px;border-radius:5px;margin-left:6px;vertical-align:1.5px;letter-spacing:.3px}
+  .flag-done{background:#E9F5C6;color:#3E4A0C}
+  .flag-part{background:#F1EEFE;color:#574AB8;border:1px solid #DED7FA}
+  .item-main{flex:1;min-width:0}
+  .item-title{font-weight:700;font-size:15.5px;line-height:1.45;margin-bottom:5px}
+  .item-body{font-size:13.5px;color:var(--ink-2)}
+  .item-body p{margin:0 0 7px}
+  .item-body p:last-child{margin-bottom:0}
+  .item-body strong{color:var(--ink);font-weight:650}
+  .kbd{
+    font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;
+    background:#F3F1FA;border:1px solid #E3DFF2;border-radius:5px;padding:1px 5px;color:#4B3F8F;
+  }
+  .cost{
+    display:inline-block;font-size:11.5px;color:var(--ink-3);
+    border:1px solid var(--line);border-radius:20px;padding:1px 9px;margin-top:9px;
+  }
+  .cost.hot{border-color:var(--risk-line);color:var(--risk);background:var(--risk-bg)}
+  .strip{width:3px;border-radius:2px;flex:0 0 3px;align-self:stretch}
+  .strip.p0{background:var(--risk)}
+  .strip.p1{background:#D9BC5C}
+  .strip.p2{background:#C9C9D6}
+
+  /* 表格 */
+  .facts{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+  .fact{display:flex;justify-content:space-between;gap:16px;padding:12px 18px;border-bottom:1px solid #F1EFF8;font-size:13.5px}
+  .fact:last-child{border-bottom:0}
+  .fact-k{color:var(--ink-2)}
+  .fact-v{font-weight:650;font-variant-numeric:tabular-nums;text-align:right}
+  .fact-v.good{color:var(--ok)}
+  .fact-v.bad{color:var(--risk)}
+
+  /* 节奏 */
+  .steps{counter-reset:s;margin:0;padding:0;list-style:none}
+  .steps li{
+    position:relative;padding:0 0 20px 42px;border-left:2px solid #E7E4F3;margin-left:14px;
+  }
+  .steps li:last-child{border-left-color:transparent;padding-bottom:0}
+  .steps li::before{
+    counter-increment:s;content:counter(s);
+    position:absolute;left:-15px;top:-2px;width:28px;height:28px;border-radius:50%;
+    background:#fff;border:2px solid var(--vio-line);color:var(--vio);
+    display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;
+  }
+  .steps b{display:block;font-size:14.5px;margin-bottom:2px}
+  .steps span{font-size:13px;color:var(--ink-2)}
+
+  .note{
+    margin-top:26px;background:var(--vio-soft);border:1px solid var(--vio-line);
+    border-radius:14px;padding:16px 18px;font-size:13.5px;color:#3B3170;
+  }
+  .note b{display:block;margin-bottom:4px}
+
+  @media (max-width:640px){
+    .scores{grid-template-columns:repeat(2,1fr)}
+    h1{font-size:24px}
+    .verdict{flex-direction:row}
+  }
+  @media print{
+    .progress-bar{display:none}
+    body{background:#fff}
+    .item{break-inside:avoid}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="hinner">
+    <div class="eyebrow">上线前体检 · 2026-10-27 首检 · 2026-10-28 更新</div>
+    <h1>超能跑，现在能上线吗？</h1>
+    <p class="sub">代码层面已就绪（12 个回归脚本全绿、合计 371 项断言；主包 0.62MB / 31%），手续四件已办完三件，只剩隐私指引一件。</p>
+    <div class="verdict">
+      <div class="verdict-ico">!</div>
+      <div>
+        <b>11 件已完成，只剩 1 件必办 + 2 件提审时顺手做</b>
+        <span>已完成（2026-10-28 截图确认）：ICP 备案（陇ICP备2026000482号-2X，格式已核实）、「我的」页底部自动展示、云存储权限改「仅创建者可读写」、后台名称改「超能跑」；此前完成：提醒开关隐藏、全局错误捕获、分包判断撤销、照片跨模式迁移、转发封面图、注销账号、4 场西北坐标、年度海报。剩三件：① 隐私保护指引勾选（最后一件必办）；② 云函数重传确认（timeout 20 要重传才生效）；③ 提审备注模板（提审时粘贴即可）。「华南/华中/东北补赛事」可做可不做——赛事库 64 场，够用。</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="progress-bar">
+  <div class="progress-inner">
+    <div class="progress-track"><div class="progress-fill" id="bar"></div></div>
+    <div class="progress-text"><b id="done">0</b> 已完成 · <b id="partn">0</b> 待你操作 · <span id="total">14</span> 总计<span class="reset" id="reset">重置</span></div>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <div class="scores">
+    <div class="score">
+      <div class="score-num">96<i>分</i></div>
+      <div class="score-label">功能完整度</div>
+      <div class="score-meter"><span style="width:96%"></span></div>
+    </div>
+    <div class="score low">
+      <div class="score-num">82<i>分</i></div>
+      <div class="score-label">审核就绪度</div>
+      <div class="score-meter"><span style="width:82%"></span></div>
+    </div>
+    <div class="score">
+      <div class="score-num">92<i>分</i></div>
+      <div class="score-label">数据安全</div>
+      <div class="score-meter"><span style="width:92%"></span></div>
+    </div>
+    <div class="score">
+      <div class="score-num">93<i>分</i></div>
+      <div class="score-label">体验打磨</div>
+      <div class="score-meter"><span style="width:93%"></span></div>
+    </div>
+  </div>
+  <p class="sec-desc" style="margin-top:10px">分数是相对「个人工具类小程序一次过审」的标准给的。<strong>2026-10-28：审核就绪 66 → 82</strong>，备案、云存储权限、对外名称三件手续已办（后台截图确认）；剩的 18 分里 15 分押在最后一件事上——隐私保护指引勾选发布。数据安全 86 → 92，云存储锁到「仅创建者」后照片不再有被围观的可能。体验 +2 来自 tab 栏图标化和真机反馈修复。</p>
+
+  <section>
+    <div class="sec-head">
+      <div class="sec-title">阻断项</div>
+      <span class="tag tag-p0">P0 · 不处理必被打回</span>
+    </div>
+    <p class="sec-desc">这三件没解决，提审会卡在入口，或者上线第一天功能就报错。<strong>2026-10-28 更新：②③已办完，只剩第①件。</strong></p>
+
+    <div class="item part" data-key="p0-1" data-part="1">
+      <div class="chk"><svg viewBox="0 0 12 12" fill="none"><path d="M1.5 6.5L4.5 9.5L10.5 2.5" stroke="#2A3306" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="strip p0"></div>
+      <div class="item-main">
+        <div class="item-title">隐私保护指引未勾选，但代码在调 4 类隐私接口<span class="item-flag flag-part">最后一件事 · 后台 20 分钟</span></div>
+        <div class="item-body">
+          <p>全项目搜索 <span class="kbd">privacy</span> 零命中。实际用到的隐私接口有：<strong>选相册/拍照</strong>（证书照片、成绩截图识别）、<strong>选聊天文件</strong>（导入备份）、<strong>读写剪贴板</strong>（导出 CSV、从剪贴板导入）、<strong>写入相册</strong>（存徽章海报）。</p>
+          <p>后台没配《用户隐私保护指引》时，这些接口在真机会直接失败（<span class="kbd">errno 112</span>，提示 api scope 未声明）。也就是说：<strong>用户一点「加照片」就报错</strong>，而且审核必查这一项。</p>
+          <p><strong>怎么改（现在只剩这一步）：</strong>小程序后台「设置 → 服务内容声明 → 用户隐私保护指引」→ 更新，勾上「相册（仅写入）」「选中的照片或视频信息」「选中的文件」「剪切板」→ 提交。审核一般几分钟到几小时，状态变成「已发布/生效」才算完。</p>
+          <p><strong>代码侧已改好（2026-10-27）：</strong>新增 <span class="kbd">utils/privacy.js</span>，六个调用点全部过闸；<span class="kbd">app.json</span> 已开 <span class="kbd">__usePrivacyCheck__</span>；「我的」底部加了协议入口。不勾的话真机选图/复制/存海报就是 errno 112，而且审核必查。</p>
+          <span class="cost hot">最后一件事 · 办完四件手续齐活，随时可提审</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="item done" data-key="p0-2" data-done="1">
+      <div class="chk"><svg viewBox="0 0 12 12" fill="none"><path d="M1.5 6.5L4.5 9.5L10.5 2.5" stroke="#2A3306" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="strip p0"></div>
+      <div class="item-main">
+        <div class="item-title">备案还没办：没备案号连「提交审核」的按钮都不给<span class="item-flag flag-done">已完成 · 2026-10-28</span></div>
+        <div class="item-body">
+          <p><strong>已办下来并填进代码：</strong><span class="kbd">config.js</span> 的 <span class="kbd">BEIAN_NO = '陇ICP备2026000482号-2X'</span>。「我的」页底部的预留展示位自动显示，代码零改动。</p>
+          <p>号码格式已按官方口径核实：甘肃官方前缀就是「陇ICP备」（省政府网站均如此）；小程序备案号后缀以 <strong>X</strong> 结尾是国家行业标准 YD/T 3565-2019 的规定（App=A、小程序=X、快应用=K），<strong>-2</strong> 表示主体下第二个服务项。整个上线流程里最长的链路（7～20 个工作日）已经走完，时间线不再卡脖子。</p>
+          <span class="cost">已完成 · 「我的」页拉到底可见</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="item done" data-key="p0-3" data-done="1">
+      <div class="chk"><svg viewBox="0 0 12 12" fill="none"><path d="M1.5 6.5L4.5 9.5L10.5 2.5" stroke="#2A3306" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="strip p0"></div>
+      <div class="item-main">
+        <div class="item-title">云存储权限没确认，照片路径里也没带 openid<span class="item-flag flag-done">已完成 · 2026-10-28</span></div>
+        <div class="item-body">
+          <p><strong>已在云开发控制台改好（后台截图确认）：</strong>存储 → 权限设置 →「仅创建者可读写」。控制台提示权限生效需 1～3 分钟，过后完全生效，代码不用动。</p>
+          <p>效果：证书照片存在 <span class="kbd">cert/&lt;recordId&gt;/</span> 下（路径不含用户标识），现在只有存它的那个微信（openid 不变，换手机也一样）能读写，别人拿到 fileID 也看不到原图。徽章海报是本地 canvas 生成的、不走云存储，对外分享完全不受影响。</p>
+          <span class="cost">已完成</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="item done" data-key="p0-4" data-done="1">
+      <div class="chk"><svg viewBox="0 0 12 12" fill="none"><path d="M1.5 6.5L4.5 9.5L10.5 2.5" stroke="#2A3306" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="strip p0"></div>
+      <div class="item-main">
+        <div class="item-title">对外名称和代码品牌字样不一致<span class="item-flag flag-done">已完成 · 2026-10-28</span></div>
+        <div class="item-body">
+          <p>代码里 35 处品牌字样在第 43 轮已全部换成「超能跑」，但对外名称要后台改才算数。<strong>2026-10-28 已在后台改好（截图确认）</strong>，本年还剩 2 次改名机会（每年 1 月 1 日重置）。名称、代码、分享卡片、海报落款现在完全一致。</p>
+          <span class="cost">已完成</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <div class="sec-title">上线首周会被投诉</div>
+      <span class="tag tag-p1">P1 · 建议提审前一并改</span>
+    </div>
+    <p class="sec-desc">不影响审核通过，但用起来会露馅，或者出问题时你没法排查。</p>
+
+    <div class="item" data-key="p1-1" data-done="1">
+      <div class="chk"><svg viewBox="0 0 12 12" fill="none"><path d="M1.5 6.5L4.5 9.5L10.5 2.5" stroke="#2A3306" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="strip p1"></div>
+      <div class="item-main">
+        <div class="item-title">「赛前提醒」开关是个半成品，文案还在跟开发者说话<span class="item-flag flag-done">已完成</span></div>
+        <div class="item-body">
+          <p><span class="kbd">REMIND_TMPL</span> 是空的。用户点开关会看到「需要先在小程序后台申请一条模板，把模板 ID 填进 config.js 的 REMIND_TMPL」——<strong>这是写给你看的话，不能给用户看</strong>。</p>
+          <p>更根本的问题：一次性订阅消息<strong>只能发一条</strong>，做不到「每月提醒」。要么接定时触发云函数在赛前 N 天推，要么先把开关藏起来、只留倒计时。</p>
+          <p><strong>2026-10-27 已改：</strong>模板没配好之前整块 UI 隐藏，那句教用户改 config.js 的弹窗也删了。</p>
+          <span class="cost">已隐藏 · 真做出来还差半天</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="item done" data-key="p1-2" data-done="1">
+      <div class="chk"><svg viewBox="0 0 12 12" fill="none"><path d="M1.5 6.5L4.5 9.5L10.5 2.5" stroke="#2A3306" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="strip p1"></div>
+      <div class="item-main">
+        <div class="item-title">老照片不会跟着上云：本机模式存图后绑微信，图就留在旧手机<span class="item-flag flag-done">已完成</span></div>
+        <div class="item-body">
+          <p>现在只有「新增的图」走云上传。用户先不登录、存了几张证书，后来才绑微信——这些图还在本机 <span class="kbd">USER_DATA_PATH</span>，换手机就没了（记录本身会上云）。</p>
+          <p><strong>2026-10-27 已改：</strong><span class="kbd">utils/media.js</span> 新增 <span class="kbd">migratePhotos()</span>，把记录里所有非 <span class="kbd">cloud://</span> 的照片批量传上云并回写 fileID。绑定成功时（登录页）带 loading 立刻跑一次；启动后再静默兜底一次，处理上次断网/中途退出没传完的情况。</p>
+          <p>两条刻意的取舍：<strong>幂等</strong>（已是云文件直接跳过，重复调用无害）、<strong>绝不删引用</strong>（本机文件找不到就跳过并计数，不把 photos 里的项清掉——误判一次就是永久丢图）。</p>
+          <span class="cost">已完成 · 53 项测试覆盖（含「文件不存在不改原值」）</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="item" data-key="p1-3" data-done="1">
+      <div class="chk"><svg viewBox="0 0 12 12" fill="none"><path d="M1.5 6.5L4.5 9.5L10.5 2.5" stroke="#2A3306" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="strip p1"></div>
+      <div class="item-main">
+        <div class="item-title">没有全局错误捕获：线上白屏了，你只能等用户来骂<span class="item-flag flag-done">已完成</span></div>
+        <div class="item-body">
+          <p><span class="kbd">app.js</span> 里没有 <span class="kbd">onError</span>、也没有 <span class="kbd">onUnhandledRejection</span>。小程序线上出异常时你拿不到任何堆栈，只能靠用户描述「打开就白屏」。</p>
+          <p><strong>怎么改：</strong>加两个钩子，把错误和当前页面路径存到本地，在「我的」里放一个「反馈问题时点这里复制诊断信息」的入口。10 行代码，能省掉大量瞎猜。</p>
+          <p><strong>2026-10-27 已改：</strong><span class="kbd">app.js</span> 加了 onError / onUnhandledRejection / onPageNotFound，报错记本机最近 20 条；「我的」底部「复制诊断信息」一键复制设备、版本、当前页和错误列表。</p>
+          <span class="cost">已完成</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="item done" data-key="p1-4" data-done="1">
+      <div class="chk"><svg viewBox="0 0 12 12" fill="none"><path d="M1.5 6.5L4.5 9.5L10.5 2.5" stroke="#2A3306" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="strip p1"></div>
+      <div class="item-main">
+        <div class="item-title">能删记录，但没有「注销账号」<span class="item-flag flag-done">已完成</span></div>
+        <div class="item-body">
+          <p>「清空全部记录」做得挺稳（会给每条打墓碑、连云端一起删，不会删了又长回来）。但 <span class="kbd">users</span> 集合里那条账号档案永远留着。隐私指引里一旦写了「你可以删除全部数据」，审核就可能要求提供对应的注销入口。</p>
+          <p><strong>2026-10-27 已改：</strong>「我的」底部新增「注销账号」，两步确认（第一步列清会删什么，第二步要手打「删除」两个字）。新增 <span class="kbd">utils/account.js</span> 把这条不可逆链路收成可测试的流程：<strong>先删云端、确认后才清本机</strong>，云端失败就整体中止，本机一个字节都不动并如实告知。云函数新增 <span class="kbd">purge</span> 动作，只认 <span class="kbd">getWXContext().OPENID</span>，删不到别人的数据。本机按 <span class="kbd">marathon_*</span> 前缀全清，只留公共缓存和微信绑定标记；清完补 <span class="kbd">markSeeded</span>，否则下次启动示例数据又灌回来。</p>
+          <span class="cost">已完成 · 55 项回归守着</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="item done" data-key="p1-5" data-done="1">
+      <div class="chk"><svg viewBox="0 0 12 12" fill="none"><path d="M1.5 6.5L4.5 9.5L10.5 2.5" stroke="#2A3306" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="strip p1"></div>
+      <div class="item-main">
+        <div class="item-title">4 场新赛事的坐标是地标近似值<span class="item-flag flag-done">已完成</span></div>
+        <div class="item-body">
+          <p><strong>2026-10-27 已逐个校准：</strong>杨凌农展广场 34.2630 / 108.1004（神果路与产业路交叉口）、临泽七彩镇广场 38.9759 / 100.0646（丹霞景区北入口）、青海体育中心 36.6505 / 101.6993（五四西街 88 号）、乌鲁木齐冬管中心 43.4905 / 87.4533（乌鲁木齐县水西沟镇，<strong>原来偏了约 7 公里</strong>）。顺带把乌鲁木齐海拔从 1750 改成官方与场馆资料一致的 1650 米。</p>
+          <p><span class="kbd">tools/test-route.js</span> 把这 4 个点钉死了（容差 0.01 度），以后谁改回估算值，测试直接红。</p>
+          <span class="cost">已完成</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="item done" data-key="p1-6" data-done="1">
+      <div class="chk"><svg viewBox="0 0 12 12" fill="none"><path d="M1.5 6.5L4.5 9.5L10.5 2.5" stroke="#2A3306" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="strip p1"></div>
+      <div class="item-main">
+        <div class="item-title">转发卡片没有封面图，微信会截你的首屏<span class="item-flag flag-done">已完成</span></div>
+        <div class="item-body">
+          <p><span class="kbd">onShareAppMessage</span> 只给了 title 和 path，没有 <span class="kbd">imageUrl</span>。微信会按 5:4 截页面首屏，经常截到半张卡或者一段空白——别人收到卡片的第一印象就是这个。</p>
+          <p><strong>2026-10-27 已改：</strong>新增 <span class="kbd">utils/share-cover.js</span>，用离屏 canvas 画一张 750×600（正好 5:4）的封面：深紫渐变底 + 主标题 + 「已跑 N 场 · 全马 PB x:xx:xx」+ 柠檬绿短线。7 个页面的分享统一走 <span class="kbd">shareCover.withCover()</span>。</p>
+          <p>关键设计：<span class="kbd">onShareAppMessage</span> 必须同步返回，所以封面是<strong>提前在后台画好</strong>（启动后 800ms、写操作后 1.5s 节流），分享时同步取路径；内容签名（场次 + PB）没变就复用缓存，不重画。任何一步失败都返回空串，退回微信自动截屏——不比现在差。</p>
+          <span class="cost">已完成 · preview 第 ⑪ 屏可看效果</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <div class="sec-title">可以往后放</div>
+      <span class="tag tag-p2">P2 · 首版不做也不影响</span>
+    </div>
+
+    <div class="item part" data-key="p2-1" data-part="1">
+      <div class="chk"><svg viewBox="0 0 12 12" fill="none"><path d="M1.5 6.5L4.5 9.5L10.5 2.5" stroke="#2A3306" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="strip p2"></div>
+      <div class="item-main">
+        <div class="item-title">提审时记得写清「首屏是示例数据」<span class="item-flag flag-part">模板已备好 · 提审时粘贴</span></div>
+        <div class="item-body">
+          <p>审核员第一次打开会看到一堆成绩 + 「示例数据」横幅。功能上有标记、也能一键清空，但<strong>审核备注里主动写一句</strong>能省掉一轮沟通：<em>打开即为演示态，示例成绩可一键清空；不提供报名、交易、社交功能。</em>最后半句尤其重要——赛事库里有「想跑/已报名」标记，容易被误判成报名服务。</p>
+          <span class="cost">0 分钟（填备注时写）</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="item done" data-key="p2-2" data-done="1">
+      <div class="chk"><svg viewBox="0 0 12 12" fill="none"><path d="M1.5 6.5L4.5 9.5L10.5 2.5" stroke="#2A3306" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="strip p2"></div>
+      <div class="item-main">
+        <div class="item-title">「要不要分包」这个担心可以撤掉<span class="item-flag flag-done">已完成</span></div>
+        <div class="item-body">
+          <p>档案里写着「接近需要考虑分包的体量」——<strong>实测不成立</strong>。主包 <strong>0.56MB</strong>，上限 2MB，差 3.5 倍。最大的三个文件是 <span class="kbd">races.js</span> 52KB、<span class="kbd">badges.wxss</span> 51.5KB、<span class="kbd">icons.wxss</span> 42KB，加一块才占 25%。再补 100 场赛事、加 30 个图标也到不了线。</p>
+          <span class="cost">0 分钟（改档案一句话）</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="item part" data-key="p2-3" data-part="1">
+      <div class="chk"><svg viewBox="0 0 12 12" fill="none"><path d="M1.5 6.5L4.5 9.5L10.5 2.5" stroke="#2A3306" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="strip p2"></div>
+      <div class="item-main">
+        <div class="item-title">云函数没配超时，几百场以后同步会莫名失败<span class="item-flag flag-part">文件已改 · 待重传云函数</span></div>
+        <div class="item-body">
+          <p>现在每次同步都<strong>全量推整个 list</strong>（这是设计如此，简单可靠）。一个人跑 300 场后，一次要推约 300KB，云函数默认 3 秒超时很可能不够——表现是「同步失败」，但不丢数据（dirty 会留着重试）。</p>
+          <p><strong>最便宜的保险：</strong>给 <span class="kbd">cloudfunctions/user</span> 加个 <span class="kbd">config.json</span> 写 <span class="kbd">"timeout": 20</span>。一行配置，不用改逻辑。</p>
+          <p><strong>2026-10-27 已改：</strong><span class="kbd">cloudfunctions/user/config.json</span> 写了 <span class="kbd">timeout: 20</span>，重新上传云函数后生效。</p>
+          <span class="cost">已完成</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="item" data-key="p2-4">
+      <div class="chk"><svg viewBox="0 0 12 12" fill="none"><path d="M1.5 6.5L4.5 9.5L10.5 2.5" stroke="#2A3306" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="strip p2"></div>
+      <div class="item-main">
+        <div class="item-title">赛事库覆盖还是偏：华南 8 / 华中 3 / 东北 5</div>
+        <div class="item-body">
+          <p>64 场、8 个地区都有货了，但华南、华中、东北明显偏薄（西北刚补到 8 场，反而是现在最均衡的之一）。用户搜「珠海」「宜昌」「长春」会搜不到——<strong>赛事库搜不到，往往被理解成「这小程序数据不全」，而不是「这个赛事没收录」</strong>。</p>
+          <span class="cost">每场约 15 分钟（查规程 + 记坐标）</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="item done" data-key="p2-5" data-done="1">
+      <div class="chk"><svg viewBox="0 0 12 12" fill="none"><path d="M1.5 6.5L4.5 9.5L10.5 2.5" stroke="#2A3306" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="strip p2"></div>
+      <div class="item-main">
+        <div class="item-title">年度总结缺一张海报，这是最该被转发的页面<span class="item-flag flag-done">已完成</span></div>
+        <div class="item-body">
+          <p>年度总结原来只能转发小程序卡片。年底是这类工具唯一的高峰期，做成图片才能出圈到朋友圈。</p>
+          <p><strong>2026-10-27 已做：</strong>新增 <span class="kbd">utils/year-poster.js</span>，750×1000（3:4）导出 1500×2000。深紫 hero 放年份大字，下面四个数字（场次 / 里程 / 在跑时间 / 城市）、十二个月柱状、年度最快两行，全用 canvas 路径现画、不依赖图片资源。空年份也有兜底文案，换年份会作废旧图。年度页底部新增「生成年度海报」，可存相册或直接发给朋友。</p>
+          <span class="cost">已完成 · 随 test-purge 一起测</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <div class="sec-title">实测数据</div>
+    </div>
+    <p class="sec-desc">这些是刚跑出来的，不是估的。</p>
+    <div class="facts">
+      <div class="fact"><span class="fact-k">主包体积</span><span class="fact-v good">635 KB / 2 MB（31.0%，2026-10-28 实测）</span></div>
+      <div class="fact"><span class="fact-k">页面数量</span><span class="fact-v">12 个（无分包）</span></div>
+      <div class="fact"><span class="fact-k">赛事库</span><span class="fact-v good">64 场 · 8 个地区 · 版本 2026.14（坐标已校准）</span></div>
+      <div class="fact"><span class="fact-k">静态自检 check.js</span><span class="fact-v good">通过（js 41 / json 17 / wxml 13 / wxss 16 / bind 144）</span></div>
+      <div class="fact"><span class="fact-k">回归测试</span><span class="fact-v good">12 个脚本全绿 · 合计 371 项断言（2026-10-28）</span></div>
+      <div class="fact"><span class="fact-k">隐私协议相关代码</span><span class="fact-v good">utils/privacy.js · 6 个调用点全过闸</span></div>
+      <div class="fact"><span class="fact-k">全局错误捕获</span><span class="fact-v good">onError / onUnhandledRejection / onPageNotFound</span></div>
+      <div class="fact"><span class="fact-k">云函数超时配置</span><span class="fact-v">timeout 20 秒已写入 · <b>确认是否已重传云函数</b></span></div>
+      <div class="fact"><span class="fact-k">备案号</span><span class="fact-v good">陇ICP备2026000482号-2X（已填，格式已核实）</span></div>
+      <div class="fact"><span class="fact-k">云存储权限</span><span class="fact-v good">仅创建者可读写（2026-10-28 后台确认）</span></div>
+      <div class="fact"><span class="fact-k">对外名称</span><span class="fact-v good">超能跑（后台已改，与代码一致）</span></div>
+      <div class="fact"><span class="fact-k">订阅消息模板</span><span class="fact-v">未配（REMIND_TMPL 为空，开关已隐藏）</span></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head"><div class="sec-title">建议的节奏（2026-10-28 更新）</div></div>
+    <p class="sec-desc">长链路（备案 7～20 个工作日）已经走完，剩下的都是当天能办完的小事。</p>
+    <ol class="steps">
+      <li><b>现在：勾《用户隐私保护指引》（唯一必办）</b><span>后台「设置 → 服务内容声明 → 用户隐私保护指引」→ 更新，勾「相册（仅写入）」「选中的照片或视频信息」「选中的文件」「剪切板」→ 提交发布。状态变「已生效」才算完。</span></li>
+      <li><b>顺手确认：云函数重传</b><span>开发者工具里对 <span class="kbd">cloudfunctions/user</span> 右键「上传并部署：云端安装依赖」。没重传的话线上还是默认 3 秒超时，且注销（purge）会返回「不认识的动作」。</span></li>
+      <li><b>上传体验版，真机过一遍四件事</b><span>选证书照片、导入备份、复制诊断信息、保存年度海报——这四类都走隐私接口，指引生效前必报 errno 112，生效后应该全通。</span></li>
+      <li><b>提审</b><span>审核备注粘贴：打开即为演示态，示例成绩可一键清空；不提供报名、交易、社交功能。个人工具类通常几小时到 1 天出结果。</span></li>
+      <li><b>过审后第一周：找 15 个跑友真用</b><span>先让真实用户跑一遍「记一场 + 加张证书照片 + 换设备登录」，这三条走通，才算真的上线了。</span></li>
+    </ol>
+  </section>
+
+  <div class="note">
+    <b>一句话总结</b>
+    手续四件已办三件（备案、权限、名称），代码侧全绿。把隐私指引勾上发布、重传一次云函数，就能提审了——现在加功能是在给还没开通的店进货，先开门。
+  </div>
+
+</div>
+
+<script>
+(function () {
+  var KEY = 'marathon_launch_check_v2'; // v2：2026-10-28 手续三件转完成，换 key 丢弃旧勾选状态
+  var items = Array.prototype.slice.call(document.querySelectorAll('.item'));
+  var totalEl = document.getElementById('total');
+  var doneEl = document.getElementById('done');
+  var partEl = document.getElementById('partn');
+  var barEl = document.getElementById('bar');
+  totalEl.textContent = items.length;
+
+  var state = {};
+  try { state = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { state = {}; }
+
+  function render() {
+    var n = 0, p = 0;
+    items.forEach(function (el) {
+      var k = el.getAttribute('data-key');
+      var clicked = (k in state);
+      // 用户手动点过就以点击为准；没点过就用文件里的预置状态
+      var isDone = clicked ? !!state[k] : el.hasAttribute('data-done');
+      // 「代码就绪、待你操作」是半完成：点了才变全完成
+      var isPart = clicked ? false : el.hasAttribute('data-part');
+
+      el.classList.toggle('done', isDone);
+      el.classList.toggle('part', isPart && !isDone);
+      if (isDone) n++;
+      else if (isPart) p++;
+    });
+    doneEl.textContent = n;
+    if (partEl) partEl.textContent = p;
+    barEl.style.width = Math.round(n / items.length * 100) + '%';
+  }
+
+  items.forEach(function (el) {
+    var k = el.getAttribute('data-key');
+    var chk = el.querySelector('.chk');
+    chk.addEventListener('click', function (e) {
+      e.stopPropagation();
+      state[k] = !state[k];
+      try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (err) {}
+      render();
+    });
+    el.addEventListener('click', function () {
+      state[k] = !state[k];
+      try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (err) {}
+      render();
+    });
+  });
+
+  render();
+
+  var resetEl = document.getElementById('reset');
+  if (resetEl) {
+    resetEl.addEventListener('click', function (e) {
+      e.stopPropagation();
+      state = {};
+      try { localStorage.removeItem(KEY); } catch (err) {}
+      render();
+    });
+  }
+})();
+</script>
+</body>
+</html>

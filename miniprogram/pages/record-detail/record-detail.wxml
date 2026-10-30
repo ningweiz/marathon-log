@@ -1,0 +1,161 @@
+<view class="detail-page" wx:if="{{ready}}">
+
+  <!-- ============ 成绩 HERO ============ -->
+  <view class="hero">
+    <view class="hero-top">
+      <text class="hero-date num">{{rec.date}}</text>
+      <text class="hero-sep">·</text>
+      <text class="hero-wd">{{rec._weekday}}</text>
+      <text class="hero-type">{{rec._typeLabel}}</text>
+      <text class="hero-grade" wx:if="{{gradeText}}">{{gradeText}}</text>
+    </view>
+
+    <view class="hero-name">{{rec.raceName}}</view>
+    <view class="hero-city" wx:if="{{rec.city}}">{{rec.city}}</view>
+
+    <view class="hero-divider"></view>
+
+    <view class="hero-time num">{{rec._timeText}}</view>
+    <view class="hero-pace num">{{rec._paceText}} /km · 净成绩</view>
+  </view>
+
+  <!-- ============ PB 横幅 ============ -->
+  <view class="banner banner-{{pbBanner.type}}" wx:if="{{pbBanner}}">
+    <text class="banner-icon">{{pbBanner.type === 'pb' ? '★' : (pbBanner.type === 'first' ? '●' : '·')}}</text>
+    <text class="banner-text">{{pbBanner.text}}</text>
+  </view>
+
+  <view class="wrap">
+
+    <!-- ============ 指标网格 ============ -->
+    <view class="grid" wx:if="{{grid.length}}">
+      <view class="gitem" wx:for="{{grid}}" wx:key="label">
+        <view class="gval num">{{item.value}}</view>
+        <view class="glabel">{{item.label}}</view>
+      </view>
+    </view>
+
+    <!-- ============ 赛道路书 ============ -->
+    <block wx:if="{{rec.course}}">
+      <view class="section">
+        <view class="section-title">赛道</view>
+        <view class="section-more">{{courseRunCount > 1 ? '第 ' + courseRunCount + ' 次跑' : ''}}</view>
+      </view>
+
+      <view class="card course">
+        <view class="course-row">
+          <view class="crail">
+            <view class="cdot cdot-start"></view>
+            <view class="cline"></view>
+            <view class="cdot cdot-end"></view>
+          </view>
+          <view class="cstops">
+            <view class="cstop">
+              <text class="ctag">起点</text>
+              <text class="cname">{{rec.course.start}}</text>
+              <text class="cmap" data-which="start" bindtap="openMap">地图</text>
+            </view>
+            <view class="cstop">
+              <text class="ctag">终点</text>
+              <text class="cname">{{rec.course.finish}}</text>
+              <text class="cmap" data-which="finish" bindtap="openMap">地图</text>
+            </view>
+          </view>
+        </view>
+
+        <view class="course-metrics">
+          <view class="cm">
+            <view class="cm-val num">{{rec.course.gain || 0}}</view>
+            <view class="cm-label">累计爬升 m</view>
+          </view>
+          <view class="cm-line"></view>
+          <view class="cm">
+            <view class="cm-dots">
+              <view class="cmd {{rec.course.difficulty >= 1 ? 'cmd-on' : ''}}"></view>
+              <view class="cmd {{rec.course.difficulty >= 2 ? 'cmd-on' : ''}}"></view>
+              <view class="cmd {{rec.course.difficulty >= 3 ? 'cmd-on' : ''}}"></view>
+              <view class="cmd {{rec.course.difficulty >= 4 ? 'cmd-on' : ''}}"></view>
+              <view class="cmd {{rec.course.difficulty >= 5 ? 'cmd-on' : ''}}"></view>
+            </view>
+            <view class="cm-label">赛道难度</view>
+          </view>
+          <view class="cm-line"></view>
+          <view class="cm">
+            <view class="cm-val num">{{rec.course.altitude || '--'}}</view>
+            <view class="cm-label">海拔 m</view>
+          </view>
+        </view>
+
+        <view class="course-feature" wx:if="{{rec.course.feature}}">{{rec.course.feature}}</view>
+      </view>
+    </block>
+
+    <!-- ============ 同赛道历次 ============ -->
+    <block wx:if="{{courseRuns.length > 1}}">
+      <view class="section">
+        <view class="section-title">这条赛道的历次成绩</view>
+      </view>
+      <view class="card runs">
+        <view
+          class="run {{item.id === rec.id ? 'run-cur' : ''}}"
+          wx:for="{{courseRuns}}"
+          wx:key="id"
+          data-id="{{item.id}}"
+          bindtap="goRun"
+        >
+          <view class="run-date num">{{item.date}}</view>
+          <view class="run-mid">
+            <text class="run-type">{{item._typeLabel}}</text>
+            <text class="run-cur-tag" wx:if="{{item.id === rec.id}}">本次</text>
+            <text class="run-delta run-{{item._deltaTone}}" wx:if="{{item._deltaText}}">{{item._deltaText}}</text>
+          </view>
+          <view class="run-time num {{item._courseBest ? 'run-best' : ''}}">{{item._timeText}}</view>
+        </view>
+      </view>
+    </block>
+
+    <!-- ============ 证书与照片 ============ -->
+    <view class="section">
+      <view class="section-title">证书与照片</view>
+      <view class="section-more">{{photos.length}}/{{photoMax}}</view>
+    </view>
+
+    <view class="card photos">
+      <view class="ph" wx:for="{{photos}}" wx:key="*this" data-i="{{index}}" bindtap="previewPhoto">
+        <image class="ph-img" src="{{item}}" mode="aspectFill" lazy-load="{{true}}" />
+        <view class="ph-del" data-i="{{index}}" catchtap="onDelPhoto">✕</view>
+      </view>
+
+      <view class="ph ph-add" wx:if="{{photos.length < photoMax}}" bindtap="onAddPhoto">
+        <view class="ph-plus">{{photoBusy ? '…' : '＋'}}</view>
+        <view class="ph-add-t">证书 / 奖牌</view>
+      </view>
+    </view>
+
+    <view class="photo-tip" wx:if="{{!photos.length}}">
+      完赛证书、号码布、奖牌照都能存进来 · 压缩后约 300KB 一张，换手机也跟着回来
+    </view>
+
+    <!-- ============ 赛记 ============ -->
+    <block wx:if="{{rec.note}}">
+      <view class="section">
+        <view class="section-title">赛记</view>
+      </view>
+      <view class="card note-card">
+        <text class="note-text">{{rec.note}}</text>
+      </view>
+    </block>
+
+    <view class="detail-tip" wx:if="{{!rec.course}}">
+      这场没有赛道信息，点「编辑」可以从赛事库补上
+    </view>
+
+  </view>
+
+  <!-- ============ 底部操作 ============ -->
+  <view class="footer">
+    <view class="fbtn fbtn-ghost" bindtap="onDelete">删除</view>
+    <view class="fbtn fbtn-main" bindtap="goEdit">编辑记录</view>
+  </view>
+
+</view>

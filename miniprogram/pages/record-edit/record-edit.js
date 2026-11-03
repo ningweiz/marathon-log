@@ -2,6 +2,7 @@ const store = require('../../utils/store');
 const auth = require('../../utils/auth');
 const cloud = require('../../utils/cloud');
 const signin = require('../../utils/signin');
+const privacy = require('../../utils/privacy');
 const fmt = require('../../utils/format');
 const limits = require('../../utils/limits');
 const badges = require('../../utils/badges');
@@ -106,8 +107,10 @@ Page({
     pbHintTone: '',
     // 保存成功后页顶那条浮条（替代原来的弹窗）
     savedBar: null,
-    // 底部登录条：添加记录且未登录时才出现，不挡表单
+    // 登录半屏弹层：添加记录且未登录时从屏幕下方滑上来，像系统半屏弹窗
     loginHint: false,
+    loginSheet: false,
+    agreed: false,
     loggingIn: false
   },
 
@@ -652,19 +655,40 @@ Page({
       && auth.shouldPromptLogin()
       && cloud.available();
 
-    if (on !== this.data.loginHint) this.setData({ loginHint: on });
+    const patch = {};
+    if (on !== this.data.loginHint) patch.loginHint = on;
+    // 提示该出现 → 弹层滑上来；提示消失（已登录 / 点了暂时跳过）→ 弹层收起
+    if (on && !this.data.loginSheet) { patch.loginSheet = true; patch.agreed = false; }
+    if (!on && this.data.loginSheet) patch.loginSheet = false;
+    if (Object.keys(patch).length) this.setData(patch);
   },
 
-  // ==================== 底部登录条（屏幕下方常驻，非模态） ====================
+  // ==================== 登录半屏弹层（底部滑上来，像系统半屏弹窗） ====================
   /**
-   * 添加记录且未登录时出现，停在屏幕下方，不挡表单。
-   * 编辑老记录、已登录、没配云、或点过「先不用」（7 天静默）都不出现。
-   * 用户点「微信登录」就地登录；点「先不用」走 7 天静默，下次温和再提。
+   * 添加记录且未登录时，从屏幕下方滑上来的半屏登录层（参考常见小程序的登录面板）。
+   * 编辑老记录、已登录、没配云、或点过「暂时跳过」（7 天静默）都不出现。
+   * 没有手机号登录 —— 只有一个「微信一键登录」按钮，走 signin 的微信身份建档。
+   * 用户点「暂时跳过」走 7 天静默；点遮罩只收弹层（提示还在，下次进来还会再弹）。
    */
 
+  /** 遮罩：只收弹层，提示状态不动（下次进页面会再滑上来） */
+  onLoginSheetClose() {
+    this.setData({ loginSheet: false });
+  },
+
+  /** 勾选 / 取消隐私协议（不勾不能点登录） */
+  onToggleAgree() {
+    this.setData({ agreed: !this.data.agreed });
+  },
+
+  /** 打开微信官方《隐私保护指引》 */
+  onOpenPrivacy() {
+    privacy.openContract();
+  },
+
   /**
-   * 登录动作（底部条「微信登录」按钮）
-   * @param {boolean} confirmed 底部条本身就是确认，不再弹二次确认框
+   * 登录动作（弹层「微信一键登录」按钮）
+   * @param {boolean} confirmed 弹层本身就是确认，不再弹二次确认框
    */
   doLogin(confirmed) {
     const that = this;
@@ -684,21 +708,25 @@ Page({
         return;
       }
 
-      that.setData({ loginHint: false });
+      that.setData({ loginHint: false, loginSheet: false, agreed: false });
       wx.showToast({ title: r.photoNote || '已登录，记录会自动备份', icon: 'none', duration: 2200 });
       getApp().touch();
     });
   },
 
-  /** 底部条「微信登录」按钮 */
+  /** 弹层「微信一键登录」按钮：没勾协议先提示，勾了才走登录 */
   onLoginGo() {
+    if (!this.data.agreed) {
+      wx.showToast({ title: '请先阅读并同意隐私保护指引', icon: 'none', duration: 2200 });
+      return;
+    }
     this.doLogin(true);
   },
 
-  /** 先不用：这次不再提，「我的」里随时能登 */
+  /** 暂时跳过：这次不再提，「我的」里随时能登（走 7 天静默） */
   onLoginLater() {
     auth.skipBind();
-    this.setData({ loginHint: false });
+    this.setData({ loginHint: false, loginSheet: false, agreed: false });
   },
 
   // ==================== 保存 ====================

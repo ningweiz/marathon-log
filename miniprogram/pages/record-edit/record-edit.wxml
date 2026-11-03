@@ -16,12 +16,24 @@
     <view class="sb-x" bindtap="dismissSaved">✕</view>
   </view>
 
-  <!-- ========== 0.6 底部登录条：添加记录且未登录时停留在屏幕下方，不挡表单 ========== -->
-  <view class="login-bar" wx:if="{{loginHint}}">
-    <view class="lb-ico ico ico-cloud"></view>
-    <text class="lb-text">微信登录后，成绩自动备份，换手机也不丢</text>
-    <text class="lb-skip" catchtap="onLoginLater">先不用</text>
-    <view class="lb-btn {{loggingIn ? 'off' : ''}}" bindtap="onLoginGo">{{loggingIn ? '登录中…' : '微信登录'}}</view>
+  <!-- ========== 0.6 登录半屏弹层：进页面从底部滑上来（像系统半屏弹窗） ========== -->
+  <view class="ls-mask" wx:if="{{loginSheet}}" bindtap="onLoginSheetClose"></view>
+  <view class="login-sheet" wx:if="{{loginSheet}}">
+    <view class="ls-grip"></view>
+    <view class="ls-head">
+      <view class="ls-logo ico ico-cloud wht"></view>
+      <view class="ls-titles">
+        <text class="ls-title">欢迎登录超能跑</text>
+        <text class="ls-sub">微信登录后，成绩自动备份，换手机也不丢</text>
+      </view>
+    </view>
+    <view class="ls-btn {{loggingIn ? 'off' : ''}} {{agreed ? '' : 'ls-btn-dis'}}" bindtap="onLoginGo">{{loggingIn ? '登录中…' : '微信一键登录'}}</view>
+    <view class="ls-later" bindtap="onLoginLater">暂时跳过</view>
+    <view class="ls-agree">
+      <view class="ls-check {{agreed ? 'on' : ''}}" bindtap="onToggleAgree"></view>
+      <text class="ls-agree-tx">我已阅读并同意</text>
+      <text class="ls-agree-link" bindtap="onOpenPrivacy">《隐私保护指引》</text>
+    </view>
   </view>
 
   <!-- ========== 1. （项目 / 比赛日期 / 赛事已合并到下方「赛事信息」卡片） ========== -->

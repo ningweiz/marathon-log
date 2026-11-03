@@ -1,6 +1,6 @@
 .edit-page {
   min-height: 100vh;
-  padding: 24rpx 32rpx calc(256rpx + env(safe-area-inset-bottom));
+  padding: 24rpx 32rpx calc(150rpx + env(safe-area-inset-bottom));
 }
 
 /* ================= 通用面板 ================= */
@@ -873,73 +873,164 @@
 }
 
 /* ================= 底部登录条：添加记录且未登录时停留在屏幕下方 ================= */
-/* 非模态：只浮在底部、不挡表单；位置在保存条（.footer）正上方 */
-.login-bar {
+/* ================= 登录半屏弹层：底部滑上来的半屏窗 ================= */
+/* 层级必须压过底部保存条（.footer z-index 100），否则弹层被保存条盖住 */
+.ls-mask {
   position: fixed;
   left: 0;
   right: 0;
-  bottom: calc(140rpx + env(safe-area-inset-bottom));
-  z-index: 99;
-  display: flex;
-  align-items: center;
-  padding: 18rpx 24rpx;
-  background: #FFFFFF;
-  border-top: 2rpx solid #E5E5EE;
-  box-shadow: 0 -8rpx 24rpx rgba(20, 20, 15, 0.06);
-  animation: lbUp 0.28s cubic-bezier(0.22, 0.8, 0.36, 1);
+  top: 0;
+  bottom: 0;
+  z-index: 200;
+  background: rgba(20, 20, 15, 0.45);
+  animation: lsFade 0.2s ease-out;
 }
 
-@keyframes lbUp {
-  from { transform: translateY(120%); }
+@keyframes lsFade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.login-sheet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 201;
+  padding: 16rpx 44rpx calc(40rpx + env(safe-area-inset-bottom));
+  border-radius: 36rpx 36rpx 0 0;
+  background: #FFFFFF;
+  box-shadow: 0 -12rpx 40rpx rgba(20, 20, 15, 0.18);
+  animation: lsUp 0.28s cubic-bezier(0.22, 0.8, 0.36, 1);
+}
+
+@keyframes lsUp {
+  from { transform: translateY(100%); }
   to { transform: translateY(0); }
 }
 
-.lb-ico {
-  width: 36rpx;
-  height: 36rpx;
-  margin-right: 12rpx;
-  color: #7C6CF0;
+.ls-grip {
+  width: 72rpx;
+  height: 8rpx;
+  margin: 0 auto 30rpx;
+  border-radius: 4rpx;
+  background: #E3E3EC;
+}
+
+.ls-head {
+  display: flex;
+  align-items: center;
+  margin-bottom: 40rpx;
+}
+
+.ls-logo {
+  width: 88rpx;
+  height: 88rpx;
+  border-radius: 24rpx;
+  background-color: #7C6CF0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 22rpx;
   flex-shrink: 0;
 }
 
-.lb-text {
-  flex: 1;
+.ls-titles {
+  display: flex;
+  flex-direction: column;
   min-width: 0;
-  font-size: 23rpx;
-  line-height: 1.4;
-  color: #6E6E66;
 }
 
-.lb-skip {
-  margin-left: 10rpx;
-  padding: 10rpx 14rpx;
-  font-size: 22rpx;
-  color: #B5B5C4;
-  flex-shrink: 0;
+.ls-title {
+  font-size: 36rpx;
+  font-weight: 800;
+  color: #14140F;
+  line-height: 1.3;
 }
 
-.lb-skip:active { opacity: 0.6; }
+.ls-sub {
+  margin-top: 8rpx;
+  font-size: 24rpx;
+  line-height: 1.5;
+  color: #6E6E82;
+}
 
-.lb-btn {
-  margin-left: 16rpx;
-  flex-shrink: 0;
-  height: 72rpx;
-  line-height: 72rpx;
-  padding: 0 34rpx;
-  border-radius: 36rpx;
+.ls-btn {
+  height: 96rpx;
+  line-height: 96rpx;
+  border-radius: 48rpx;
   background: #D9F26B;
   color: #2A3306;
-  font-size: 26rpx;
+  font-size: 31rpx;
   font-weight: 800;
+  text-align: center;
+  box-shadow: 0 8rpx 22rpx rgba(217, 242, 107, 0.4);
 }
 
-.lb-btn:active {
+.ls-btn:active {
   opacity: 0.85;
   transform: scale(0.98);
 }
 
-.lb-btn.off {
+.ls-btn.off {
   opacity: 0.6;
+}
+
+/* 没勾隐私协议时，按钮变灰不可点 */
+.ls-btn-dis {
+  background: #E6E6EF;
+  color: #A6A6B5;
+  box-shadow: none;
+}
+
+.ls-later {
+  margin: 26rpx 0 30rpx;
+  text-align: center;
+  font-size: 26rpx;
+  color: #8B8B9C;
+}
+
+.ls-later:active { opacity: 0.6; }
+
+.ls-agree {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22rpx;
+  color: #8B8B9C;
+}
+
+.ls-check {
+  width: 30rpx;
+  height: 30rpx;
+  border-radius: 50%;
+  border: 2rpx solid #C7C7D4;
+  margin-right: 10rpx;
+  box-sizing: border-box;
+  position: relative;
+  flex-shrink: 0;
+}
+
+.ls-check.on {
+  background: #7C6CF0;
+  border-color: #7C6CF0;
+}
+
+.ls-check.on::after {
+  content: '';
+  position: absolute;
+  left: 10rpx;
+  top: 5rpx;
+  width: 7rpx;
+  height: 13rpx;
+  border: solid #FFFFFF;
+  border-width: 0 3rpx 3rpx 0;
+  transform: rotate(45deg);
+}
+
+.ls-agree-link {
+  color: #7C6CF0;
+  margin-left: 4rpx;
 }
 
 /* ================= 保存成功浮条 ================= */

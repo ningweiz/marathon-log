@@ -154,9 +154,13 @@ const auth = require(authPath);
   const editNew = loadPage(editPath);
   editNew.onLoad({});
   check('没登录 + 没做过选择 → 显示登录提示', editNew.data.loginHint === true);
+  check('提示出现 → 登录半屏弹层自动滑上来', editNew.data.loginSheet === true);
+  editNew.onLoginGo();
+  check('没勾隐私协议点「微信一键登录」不触发登录（弹层仍在）', editNew.data.loginSheet === true);
 
   editNew.onLoginLater();
   check('点「先不用」后提示立刻消失', editNew.data.loginHint === false);
+  check('点「先不用」也收起弹层', editNew.data.loginSheet === false);
   check('点「先不用」记成 skip', auth3.needBind() === false);
   check('点了「先不用」会记下时间戳', Number(S['marathon_bind_skip_at_v1'] || 0) > 0);
 
@@ -171,9 +175,9 @@ const auth = require(authPath);
   editQuietOver.onLoad({});
   check('静默期过后再进添加页会重新提示', editQuietOver.data.loginHint === true);
 
-  // 底部登录条：跟提示条同一条链路，点「先不用」收条 + 记静默
+  // 登录弹层：跟提示条同一条链路，点「暂时跳过」收弹层 + 记静默
   editQuietOver.onLoginLater();
-  check('底部登录条「先不用」= 收提示条 + 记静默', editQuietOver.data.loginHint === false && auth3.needBind() === false);
+  check('登录弹层「暂时跳过」= 收提示 + 收弹层 + 记静默', editQuietOver.data.loginHint === false && editQuietOver.data.loginSheet === false && auth3.needBind() === false);
 
   // 老数据只有 skip 没有时间戳 → 当作早就过期
   delete S['marathon_bind_skip_at_v1'];

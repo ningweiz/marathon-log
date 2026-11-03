@@ -189,6 +189,40 @@
 <script>
 const DATA = [
   {
+    "id": "43",
+    "tag": "优化",
+    "tagText": "优化",
+    "date": "2026-11-03",
+    "title": "录入改轮盘 + 去示例数据：成绩只滚轮选、新用户空白起步",
+    "desc": "按你提的优化点落地：录入时间改成滚轮选择（手动输入移除），小时上限按项目区分（全马 6h / 半马 3h / 10K 2h）；示例数据机制彻底移除，新用户打开就是空白账本，老用户升级自动清掉旧示例。",
+    "points": [
+      "录入成绩的<b>手动数字输入移除<\/b>，滚轮（时/分/秒三列）成为唯一入口，时间大字本身就能点开滚轮，配速/时速仍实时算",
+      "滚轮小时上限<b>按项目区分<\/b>：全马 6 小时、半马 3 小时、10K 2 小时、超马·越野 24 小时、其他 6 小时；切项目时上限与已选小时自动收敛，不会卡在越界位置",
+      "<b>彻底去除示例数据<\/b>：删掉内置示例与首启横幅、主页和「我的」里的「清空示例」入口；新用户从空白开始，老用户升级时自动清除手机里遗留的示例记录",
+      "工程侧顺手整理版本控制：补全 .gitignore（忽略微信私有配置与备份文件），改动按功能拆成清晰的 git 提交"
+    ],
+    "files": [
+      "pages/record-edit/record-edit.js",
+      "pages/record-edit/record-edit.wxml",
+      "pages/record-edit/record-edit.wxss",
+      "utils/store.js",
+      "utils/account.js",
+      "utils/sync.js",
+      "pages/index/index.js",
+      "pages/index/index.wxml",
+      "pages/index/index.wxss",
+      "pages/me/me.js",
+      "pages/me/me.wxml",
+      "app.js",
+      ".gitignore"
+    ],
+    "howto": [
+      "添加赛事：完成时间直接点时间大字，滚轮选时/分/秒（按项目有上限）",
+      "新用户：打开即空白账本，没有示例，第一场成绩自己添加",
+      "老用户升级：原有示例记录会被自动清掉，不影响你自己录入的成绩"
+    ]
+  },
+  {
     "id": "42",
     "tag": "体验",
     "tagText": "体验",

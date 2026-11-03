@@ -106,10 +106,8 @@ Page({
     pbHintTone: '',
     // 保存成功后页顶那条浮条（替代原来的弹窗）
     savedBar: null,
-    // 页顶的登录提示：记成绩时才问一句，不登录照样能存
+    // 底部登录条：添加记录且未登录时才出现，不挡表单
     loginHint: false,
-    // 底部弹出的登录半屏层：进页面滑上来，像系统半屏弹窗
-    loginSheet: false,
     loggingIn: false
   },
 
@@ -153,7 +151,6 @@ Page({
     }
 
     this.refreshLoginHint();
-    this.maybeShowLoginSheet();
   },
 
   onShow() {
@@ -173,7 +170,6 @@ Page({
 
     // 从账号页/登录回来后，提示条该消失了
     this.refreshLoginHint();
-    this.maybeShowLoginSheet();
   },
 
   // ==================== 加载已有记录 ====================
@@ -659,35 +655,16 @@ Page({
     if (on !== this.data.loginHint) this.setData({ loginHint: on });
   },
 
-  // ==================== 登录弹层（底部滑上来） ====================
+  // ==================== 底部登录条（屏幕下方常驻，非模态） ====================
   /**
-   * 进页面时从屏幕底部滑上来的半屏登录层（像其他小程序那样）。
-   * 只在提示条该出现时出现；用户点「先不用」走 7 天静默，
-   * 点遮罩只收起弹层（提示条还在，下次进来还会再弹）。
+   * 添加记录且未登录时出现，停在屏幕下方，不挡表单。
+   * 编辑老记录、已登录、没配云、或点过「先不用」（7 天静默）都不出现。
+   * 用户点「微信登录」就地登录；点「先不用」走 7 天静默，下次温和再提。
    */
-  maybeShowLoginSheet() {
-    if (!this.data.loginHint || this.data.loginSheet) return;
-    setTimeout(() => {
-      // 等转场动画结束再弹，避免和页面进入动画抢戏
-      if (this.data.loginHint && !this.data.loginSheet) {
-        this.setData({ loginSheet: true });
-      }
-    }, 450);
-  },
-
-  onLoginSheetClose() {
-    this.setData({ loginSheet: false });
-  },
-
-  /** 弹层里的「先不用」：和提示条 ✕ 同一条 7 天静默链路 */
-  onLoginSheetLater() {
-    auth.skipBind();
-    this.setData({ loginSheet: false, loginHint: false });
-  },
 
   /**
-   * 登录动作（提示条按钮和弹层大按钮共用）
-   * @param {boolean} confirmed 弹层大按钮本身就是确认，不再弹二次确认框
+   * 登录动作（底部条「微信登录」按钮）
+   * @param {boolean} confirmed 底部条本身就是确认，不再弹二次确认框
    */
   doLogin(confirmed) {
     const that = this;
@@ -697,7 +674,7 @@ Page({
     signin.signIn(function (done, total) {
       wx.showLoading({ title: '照片 ' + done + '/' + total, mask: true });
     }, { confirmed: confirmed }).then(function (r) {
-      that.setData({ loggingIn: false, loginSheet: false });
+      that.setData({ loggingIn: false });
 
       // 用户在确认框点了「先不用」：不是出错，别弹失败提示
       if (r && r.code === 'CANCEL') return;
@@ -713,13 +690,8 @@ Page({
     });
   },
 
-  /** 就地登录：不跳页，不打断正在填的表单（提示条小按钮，保留确认框） */
-  onLoginTap() {
-    this.doLogin(false);
-  },
-
-  /** 弹层大按钮：弹层本身就是确认，直接登录 */
-  onLoginSheetGo() {
+  /** 底部条「微信登录」按钮 */
+  onLoginGo() {
     this.doLogin(true);
   },
 

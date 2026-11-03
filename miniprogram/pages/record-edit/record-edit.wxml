@@ -16,52 +16,15 @@
     <view class="sb-x" bindtap="dismissSaved">✕</view>
   </view>
 
-  <!-- ========== 0.6 登录弹层：进页面从底部滑上来（像系统半屏弹窗） ========== -->
-  <view class="ls-mask" wx:if="{{loginSheet}}" bindtap="onLoginSheetClose"></view>
-  <view class="login-sheet" wx:if="{{loginSheet}}">
-    <view class="ls-grip"></view>
-    <view class="ls-ico ico ico-cloud wht"></view>
-    <view class="ls-desc">成绩跟着微信号走，换手机自动回来。不收集手机号，不设密码。</view>
-    <view class="ls-btn {{loggingIn ? 'off' : ''}}" bindtap="onLoginSheetGo">{{loggingIn ? '登录中…' : '微信一键登录'}}</view>
-    <view class="ls-later" bindtap="onLoginSheetLater">先不用，只记在这台手机</view>
+  <!-- ========== 0.6 底部登录条：添加记录且未登录时停留在屏幕下方，不挡表单 ========== -->
+  <view class="login-bar" wx:if="{{loginHint}}">
+    <view class="lb-ico ico ico-cloud"></view>
+    <text class="lb-text">微信登录后，成绩自动备份，换手机也不丢</text>
+    <text class="lb-skip" catchtap="onLoginLater">先不用</text>
+    <view class="lb-btn {{loggingIn ? 'off' : ''}}" bindtap="onLoginGo">{{loggingIn ? '登录中…' : '微信登录'}}</view>
   </view>
 
-  <!-- ========== 1. 成绩三件事：日期 + 项目 + 完成时间 ========== -->
-  <view class="sheet">
-    <!-- 同上一场：连续补录时一键带出项目和时间 -->
-    <view class="same-last" wx:if="{{sameLast && !isEdit}}" bindtap="onSameLast">
-      <view class="ico ico-clock acc sl-ico"></view>
-      <text class="sl-tx">同上一场</text>
-      <text class="sl-sub">{{sameLast.raceName}} {{sameLast.timeText}}</text>
-      <text class="sl-go">带出 ›</text>
-    </view>
-
-    <!-- 日期不设年份下限：九十年代、二〇〇年代的比赛都能录 -->
-    <view class="field {{typeChips[typeIndex].customDistance ? '' : 'field-last'}} field-col">
-      <text class="field-label">项目</text>
-      <view class="type-chips">
-        <view
-          class="tchip {{typeIndex === index ? 'tchip-on' : ''}}"
-          wx:for="{{typeChips}}"
-          wx:key="key"
-          data-index="{{index}}"
-          bindtap="onTypeTap"
-        >{{item.label}}</view>
-      </view>
-    </view>
-
-    <view class="field field-last" wx:if="{{typeChips[typeIndex].customDistance}}">
-      <text class="field-label">距离 (km)</text>
-      <input
-        class="field-input num"
-        type="digit"
-        placeholder="{{typeChips[typeIndex].key === 'trail' ? '50（越野 50K 就填 50）' : '30'}}"
-        placeholder-class="ph"
-        value="{{customDistance}}"
-        bindinput="onDistanceInput"
-      />
-    </view>
-  </view>
+  <!-- ========== 1. （项目 / 比赛日期 / 赛事已合并到下方「赛事信息」卡片） ========== -->
 
   <!-- ========== 2. 完成时间 ========== -->
   <view class="time-card">
@@ -100,9 +63,44 @@
     </view>
   </view>
 
-  <!-- ========== 3. 比赛日期 + 赛事 / 路书 ========== -->
+  <!-- ========== 3. 赛事信息：项目 + 比赛日期 + 赛事 / 路书 ========== -->
   <view class="sheet">
-    <!-- 日期不设年份下限：九十年代、二〇〇年代的比赛都能录 -->
+    <!-- 同上一场：连续补录时一键带出项目和时间 -->
+    <view class="same-last" wx:if="{{sameLast && !isEdit}}" bindtap="onSameLast">
+      <view class="ico ico-clock acc sl-ico"></view>
+      <text class="sl-tx">同上一场</text>
+      <text class="sl-sub">{{sameLast.raceName}} {{sameLast.timeText}}</text>
+      <text class="sl-go">带出 ›</text>
+    </view>
+
+    <!-- 项目：和比赛日期、赛事放同一块，先选比什么再填日期和哪一场 -->
+    <view class="field {{typeChips[typeIndex].customDistance ? '' : 'field-last'}} field-col">
+      <text class="field-label">项目</text>
+      <view class="type-chips">
+        <view
+          class="tchip {{typeIndex === index ? 'tchip-on' : ''}}"
+          wx:for="{{typeChips}}"
+          wx:key="key"
+          data-index="{{index}}"
+          bindtap="onTypeTap"
+        >{{item.label}}</view>
+      </view>
+    </view>
+
+    <!-- 越野 / 超马需要填实际距离 -->
+    <view class="field field-last" wx:if="{{typeChips[typeIndex].customDistance}}">
+      <text class="field-label">距离 (km)</text>
+      <input
+        class="field-input num"
+        type="digit"
+        placeholder="{{typeChips[typeIndex].key === 'trail' ? '50（越野 50K 就填 50）' : '30'}}"
+        placeholder-class="ph"
+        value="{{customDistance}}"
+        bindinput="onDistanceInput"
+      />
+    </view>
+
+    <!-- 比赛日期不设年份下限：九十年代、二〇〇年代的比赛都能录 -->
     <picker mode="date" value="{{date}}" start="{{dateMin}}" end="{{dateMax}}" bindchange="onDateChange">
       <view class="field">
         <text class="field-label">比赛日期</text>

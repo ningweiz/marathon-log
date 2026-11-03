@@ -171,14 +171,9 @@ const auth = require(authPath);
   editQuietOver.onLoad({});
   check('静默期过后再进添加页会重新提示', editQuietOver.data.loginHint === true);
 
-  // 底部登录弹层：跟提示条同一条链路，点「先不用」两边一起收
-  check('弹层初始收起', editQuietOver.data.loginSheet === false);
-  editQuietOver.setData({ loginSheet: true });
-  editQuietOver.onLoginSheetClose();
-  check('点遮罩只收弹层，提示条还在', editQuietOver.data.loginSheet === false && editQuietOver.data.loginHint === true);
-  editQuietOver.setData({ loginSheet: true });
-  editQuietOver.onLoginSheetLater();
-  check('弹层「先不用」= 收弹层 + 收提示条 + 记静默', editQuietOver.data.loginSheet === false && editQuietOver.data.loginHint === false && auth3.needBind() === false);
+  // 底部登录条：跟提示条同一条链路，点「先不用」收条 + 记静默
+  editQuietOver.onLoginLater();
+  check('底部登录条「先不用」= 收提示条 + 记静默', editQuietOver.data.loginHint === false && auth3.needBind() === false);
 
   // 老数据只有 skip 没有时间戳 → 当作早就过期
   delete S['marathon_bind_skip_at_v1'];

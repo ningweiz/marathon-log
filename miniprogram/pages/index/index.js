@@ -42,8 +42,6 @@ Page({
     hasData: false,
     // 首启引导
     showOnboard: false,
-    // 示例数据提示
-    seedCount: 0,
     topKind: 'tg',
     cloudOn: false,
     // 我的下一场
@@ -137,11 +135,6 @@ Page({
 
     const yStat = a.yearStats.filter(function (y) { return y.year === yearNow; })[0];
 
-    // 示例数据条数（用来提醒「这不是你的成绩」）
-    const all = store.all();
-    let seedCount = 0;
-    all.forEach(function (r) { if (r.isSeed) seedCount++; });
-
     // 目标赛事如果也在赛事库里标过状态（已报名 / 已中签），卡片上直接挂出来
     const goalRace = tgt.get();
     const targetView = tgt.view(goalRace);
@@ -163,9 +156,8 @@ Page({
       yearNow: yearNow,
       yearCount: yStat ? yStat.count : 0,
       goal: buildGoal(yearNow, yStat ? yStat.count : 0),
-      seedCount: seedCount,
       // 谁排在 hero 下面，就由谁向上压 72rpx（负边距只给第一个块，避免压住下一张卡）
-      topKind: seedCount > 0 ? 'seed' : 'tg',
+      topKind: 'tg',
       // 底部那句「数据存在哪」要跟着真实状态走：已连云端就说云端，没连就说本机
       cloudOn: auth.isCloud(),
       target: targetView
@@ -293,27 +285,10 @@ Page({
 
   obSkip() {
     this.dismissOnboard();
-    wx.showToast({ title: '这是示例数据，随时可清空', icon: 'none' });
+    wx.showToast({ title: '随时可添加第一场成绩', icon: 'none' });
   },
 
-  /* ================= 示例数据 ================= */
-
-  onClearSeed() {
-    const that = this;
-    wx.showModal({
-      title: '清空示例数据',
-      content: '这 ' + this.data.seedCount + ' 条是演示用的示例，不是你的成绩。清掉后自己录入的会全部保留。',
-      confirmText: '清空示例',
-      confirmColor: '#7C6CF0',
-      success: function (r) {
-        if (!r.confirm) return;
-        store.removeSeed();
-        getApp().touch();
-        that.refresh();
-        wx.showToast({ title: '已清空示例', icon: 'success' });
-      }
-    });
-  },
+  /* ================= 首启引导结束 ================= */
 
   /* ================= 我的下一场 ================= */
 

@@ -22,7 +22,6 @@
 const sync = require('./sync');
 
 const KEY = 'marathon_records_v1';
-const SEED_FLAG = 'marathon_seed_v1';
 
 /** 原始列表，不排序（同步引擎用这个，避免顺序差异被误判成变更） */
 function rawList() {
@@ -111,53 +110,29 @@ function remove(id) {
   return list.length;
 }
 
-/** 是否已灌入示例数据 */
-function isSeeded() {
-  return !!wx.getStorageSync(SEED_FLAG);
-}
-
-function markSeeded() {
-  wx.setStorageSync(SEED_FLAG, 1);
-}
-
-/** 首次启动：空数据时灌入示例 */
-function init(seedRecords) {
-  const list = all();
-  if (list.length > 0) return { seeded: false, count: list.length };
-  if (isSeeded()) return { seeded: false, count: 0 };
-
-  if (seedRecords && seedRecords.length) {
-    const now = Date.now();
-    const prepared = seedRecords.map(function (r, i) {
-      return Object.assign({}, r, {
-        id: 'seed_' + i,
-        createdAt: now + i,
-        isSeed: true
-      });
-    });
-    wx.setStorageSync(KEY, prepared);
-    markSeeded();
-    return { seeded: true, count: prepared.length };
+/**
+ * 首次启动：准备本机数据。
+ * 不再灌入示例——所有新用户从空白账本开始。
+ * 兼容升级：旧版本留下的示例数据（isSeed=true）在本次启动自动清掉，
+ * 老用户升级后不会还顶着一堆「演示成绩」。
+ */
+function init() {
+  const list = rawList();
+  const legacy = list.filter(function (r) { return r && r.isSeed; });
+  if (legacy.length) {
+    rawWrite(list.filter(function (r) { return r && !r.isSeed; }));
   }
-  return { seeded: false, count: 0 };
+  return { seeded: false, count: rawList().length };
 }
 
 /** 清空所有数据（本机立刻空，云端随后的推送一起清） */
 function clearAll() {
   const list = rawList();
   list.forEach(function (r) {
-    if (r && r.id && !r.isSeed) sync.addDelete(r.id);
+    if (r && r.id) sync.addDelete(r.id);
   });
   try { wx.removeStorageSync(KEY); } catch (e) { /* 忽略 */ }
-  markSeeded(); // 避免清空后又自动灌入示例
   sync.markDirty();
-}
-
-/** 删除示例数据（保留自己录入的）。示例从没上过云，不需要同步删除 */
-function removeSeed() {
-  const list = rawList().filter(function (r) { return !r.isSeed; });
-  rawWrite(list);
-  return list.length;
 }
 
 /** 导出为纯 JSON 文本 */
@@ -191,7 +166,6 @@ function importAll(text) {
   });
   const merged = Object.keys(map).map(function (k) { return map[k]; });
   rawWrite(merged);
-  markSeeded();
   sync.markDirty();
   return { ok: true, added: added, updated: updated, total: merged.length };
 }
@@ -410,12 +384,12 @@ function clearCache() {
 
 module.exports = {
   all, allAsc, get, save, remove,
-  init, clearAll, removeSeed, exportAll, importAll,
+  init, clearAll, exportAll, importAll,
   addMany, dupKey,
   getRouteOverride, setRouteOverride, clearRouteOverride, countRouteOverrides,
   raceMarks, isRaceMarked, toggleRaceMark, countRaceMarks,
   RACE_STATUS, STATUS_MAP, raceStatus, raceStatusText, setRaceStatus, countRaceByStatus,
-  isSeeded, markSeeded, clearCache, rawList, rawWrite
+  clearCache, rawList, rawWrite
 };
 
 /**

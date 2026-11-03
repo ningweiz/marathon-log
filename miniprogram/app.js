@@ -1,5 +1,4 @@
 const store = require('./utils/store');
-const seed = require('./data/seed');
 const raceSync = require('./utils/race-sync');
 const routeSync = require('./utils/route-sync');
 const auth = require('./utils/auth');
@@ -24,8 +23,8 @@ App({
   onLaunch() {
     const that = this;
 
-    // 1. 先把本机缓存灌好（示例数据只在第一次且没数据时灌）
-    store.init(seed);
+    // 1. 准备本机数据（不再灌示例，新用户从空白账本开始；旧示例会在升级时清掉）
+    store.init();
 
     // 2. 赛事库：先读本地缓存，再静默检查云端
     raceSync.init();

@@ -146,11 +146,6 @@ function purgeAll() {
       const removed = wipeLocalKeys();
       wipeMemState();
 
-      // 清完还要把「示例数据已灌过」的标记补回去：
-      // 否则下次启动 store.init() 看到空数据，又会塞 16 条示例进来，
-      // 用户会以为「注销没生效」。
-      try { store.markSeeded(); } catch (e) { /* 忽略 */ }
-
       resolve({ ok: true, photos: cloudIds.length + localIds.length, keys: removed });
     }).catch(function (e) {
       reject(e instanceof Error ? e : new Error(String(e)));

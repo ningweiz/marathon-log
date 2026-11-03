@@ -354,7 +354,6 @@ function reconcile() {
 function clearLocalCache() {
   if (!io) return { ok: false, message: '数据层还没准备好' };
   io.write([]);
-  try { wx.setStorageSync('marathon_seed_v1', 1); } catch (e) { /* 别再自动灌示例 */ }
   return { ok: true };
 }
 

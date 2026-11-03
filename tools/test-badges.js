@@ -8,7 +8,6 @@
  * ------------------------------------------------------------------
  */
 const badges = require('../miniprogram/utils/badges');
-const seed = require('../miniprogram/data/seed');
 
 let pass = 0, fail = 0;
 function check(n, c, d) {
@@ -82,9 +81,11 @@ console.log('\n=== 3. 第 N 场对应哪一场 ===');
   check('横条 = 已亮两枚 + 下一枚', vm.groups[0].strip.length === 3 && vm.groups[0].strip[2].need === 30);
 }
 
-console.log('\n=== 4. 示例数据（全马 13 / 半马 3） ===');
+console.log('\n=== 4. 演示数据（全马 13 / 半马 3） ===');
 {
-  const vm = badges.compute(seed);
+  // 用 makeList 拼一份「全马 13 + 半马 3」的数据，替代已删除的示例数据
+  const demo = makeList(13, 'full').concat(makeList(3, 'half'));
+  const vm = badges.compute(demo);
   const full = vm.groups[0];
   const half = vm.groups[1];
   check('全马 13 场', full.count === 13, '实际 ' + full.count);
@@ -92,10 +93,9 @@ console.log('\n=== 4. 示例数据（全马 13 / 半马 3） ===');
   check('全马点亮 5、10 两枚', full.unlockedCount === 2);
   check('半马一枚没亮', half.unlockedCount === 0);
   check('总计点亮 2 枚', vm.summary.unlocked === 2);
-  check('下一枚是半马 5 场（差 2 场，最近）', vm.summary.nextBadge.group === 'half' && vm.summary.nextBadge.remain === 2,
+  check('下一枚是半马 5 场（差 2 场，最近）', vm.summary.nextBadge && vm.summary.nextBadge.group === 'half' && vm.summary.nextBadge.remain === 2,
     JSON.stringify(vm.summary.nextBadge));
   check('下一枚文案可读', vm.summary.nextText === '半马 5 场还差 2 场', vm.summary.nextText);
-  check('全马 5 场对应 2017 年的第 5 场', full.badges[0].date.slice(0, 4) === '2017', full.badges[0].date);
 }
 
 console.log('\n=== 5. 全满 ===');

@@ -120,7 +120,6 @@ function shareTextFile(text, fileName, ok, fail) {
 Page({
   data: {
     count: 0,
-    seedCount: 0,
     totals: null,
     showHelp: false,
     racesVersion: RACES_VERSION,
@@ -160,7 +159,6 @@ Page({
 
     this.setData({
       count: a.totals.count,
-      seedCount: list.filter(function (r) { return r.isSeed; }).length,
       totals: a.totals,
       badgeStrip: strip,
       badgeSummary: bv.summary,
@@ -408,28 +406,6 @@ Page({
             wx.showToast({ title: '已复制', icon: 'success' });
           });
         });
-      }
-    });
-  },
-
-  // ---------- 清空示例 ----------
-  onRemoveSeed() {
-    const that = this;
-    if (this.data.seedCount === 0) {
-      wx.showToast({ title: '没有示例数据了', icon: 'none' });
-      return;
-    }
-    wx.showModal({
-      title: '清空示例数据',
-      content: '将删除 ' + this.data.seedCount + ' 条示例记录，你自己添加的会保留。',
-      confirmText: '清空',
-      confirmColor: '#7C6CF0',
-      success: function (r) {
-        if (!r.confirm) return;
-        store.removeSeed();
-        getApp().touch();
-        that.refresh();
-        wx.showToast({ title: '已清空', icon: 'success' });
       }
     });
   },

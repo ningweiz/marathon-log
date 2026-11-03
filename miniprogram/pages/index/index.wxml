@@ -89,16 +89,6 @@
   <!-- ================= 统计条 ================= -->
   <view class="wrap">
 
-    <!-- 示例数据提示：不是你的成绩，一键清空 -->
-    <view class="seedbar" wx:if="{{seedCount > 0}}">
-      <view class="ico ico-info seedbar-ico"></view>
-      <view class="seedbar-main">
-        <text class="seedbar-strong">示例数据</text>
-        <text class="seedbar-text">这 {{seedCount}} 条是演示用的，不是你的成绩</text>
-      </view>
-      <view class="seedbar-act" bindtap="onClearSeed">清空</view>
-    </view>
-
     <!-- 我的下一场 -->
     <view class="tg {{target.tone === 'past' ? 'tg-past' : ''}}" wx:if="{{target}}" bindtap="goTarget">
       <view class="tg-left">

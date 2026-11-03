@@ -8,7 +8,7 @@
  * 所以这里钉的是行为，不是结构：
  *  1. 顺序：云端失败就整体中止，本机一个字节都不动
  *  2. 彻底：本机 marathon_* 全清，只留公共缓存与微信绑定标记
- *  3. 不诈尸：注销后要补 markSeeded，否则示例数据会重新灌进来
+ *  3. 彻底：本机 marathon_* 全清，只留公共缓存与微信绑定标记
  *  4. 海报：所有绘制坐标必须有限、该有的文案都在
  * 运行：node tools/test-purge.js
  * ------------------------------------------------------------------
@@ -199,9 +199,8 @@ function seedStorage() {
   check('微信绑定标记保留（身份删不掉，别再弹绑定页）', box['marathon_bound_v1'] === '1');
   check('首启引导标记保留', box['marathon_onboard_v1'] === 1);
 
-  check('补了「示例已灌过」标记（否则示例会重新出现）', box['marathon_seed_v1'] === 1, box['marathon_seed_v1']);
   check('残留键只有白名单里的', left.every(function (k) {
-    return account.KEEP[k] === 1 || k === 'marathon_seed_v1';
+    return account.KEEP[k] === 1;
   }), left);
 
   console.log('\n【注销：本机模式下也能用】');

@@ -189,7 +189,6 @@
 }
 
 /* 只有 hero 下面的第一张卡才向上压（以前写死在 stats-bar 上，中间插了「下一场」卡就会把它压住） */
-.top-seed .seedbar,
 .top-tg .tg {
   margin-top: -72rpx;
   position: relative;
@@ -734,56 +733,6 @@
   text-align: center;
   font-size: 21rpx;
   color: #A5A5B4;
-}
-
-/* ================= 示例数据提示 ================= */
-.seedbar {
-  display: flex;
-  align-items: center;
-  margin-top: 24rpx;
-  padding: 20rpx 22rpx;
-  background: #FFF7EA;
-  border: 2rpx solid #F6E2C2;
-  border-radius: 18rpx;
-}
-
-.seedbar-ico {
-  width: 30rpx;
-  height: 30rpx;
-  margin-right: 12rpx;
-  flex-shrink: 0;
-  background-size: contain;
-  background-repeat: no-repeat;
-  background-position: center;
-}
-
-.seedbar-main {
-  flex: 1;
-  min-width: 0;
-  font-size: 20rpx;
-  line-height: 1.5;
-}
-
-.seedbar-strong {
-  font-weight: 700;
-  color: #8A5A15;
-  margin-right: 8rpx;
-}
-
-.seedbar-text {
-  color: #A08447;
-}
-
-.seedbar-act {
-  flex-shrink: 0;
-  margin-left: 16rpx;
-  padding: 8rpx 20rpx;
-  border-radius: 999rpx;
-  background: rgba(255, 255, 255, 0.8);
-  border: 2rpx solid #F1D6AC;
-  font-size: 21rpx;
-  font-weight: 700;
-  color: #8A5A15;
 }
 
 /* ================= 我的下一场 ================= */

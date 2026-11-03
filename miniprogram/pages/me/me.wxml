@@ -103,15 +103,6 @@
         <view class="menu-arrow">›</view>
       </view>
 
-      <view class="menu" bindtap="onRemoveSeed" wx:if="{{seedCount > 0}}">
-        <view class="ico ico-trash menu-ico"></view>
-        <view class="menu-main">
-          <view class="menu-title">清空示例数据</view>
-          <view class="menu-sub">删除 {{seedCount}} 条示例，保留自己录的</view>
-        </view>
-        <view class="menu-arrow">›</view>
-      </view>
-
       <view class="menu" bindtap="onClearAll">
         <view class="ico ico-trash menu-ico acc"></view>
         <view class="menu-main">

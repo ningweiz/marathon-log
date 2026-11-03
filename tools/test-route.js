@@ -80,7 +80,7 @@ check('我改过的起点保留', mine.course.start === '我的起点', mine.cou
 check('我改过的终点保留', mine.course.finish === '我的终点', mine.course.finish);
 
 const seed = store.get('r_seed');
-check('示例数据不动', seed.course.start === '示例起点', seed.course.start);
+check('老记录（含旧 isSeed 标记）未被改动', seed.course.start === '示例起点', seed.course.start);
 
 const manual = store.get('r_manual');
 check('手填赛事不动', !manual.course, manual.course);

@@ -70,20 +70,9 @@
       <text>完成时间 · 净成绩</text>
     </view>
 
-    <input
-      class="time-input num {{timeOver ? 'time-value-over' : ''}}"
-      value="{{timeInput}}"
-      type="digit"
-      maxlength="12"
-      placeholder="2:58:44"
-      placeholder-class="time-ph"
-      bindinput="onTimeInput"
-      bindblur="onTimeBlur"
-      bindconfirm="onTimeBlur"
-    />
-
     <picker mode="multiSelector" range="{{timeCols}}" value="{{timeValue}}" bindchange="onTimeChange">
-      <view class="time-tap">不想打字？<text class="tt-strong">点这里滚动选择 ›</text></view>
+      <view class="time-value num {{timeOver ? 'time-value-over' : ''}}">{{timeInput}}</view>
+      <view class="time-tap">滚动选择完成时间<text class="tt-strong"> · 点这里调整 ›</text></view>
     </picker>
 
     <view class="time-metrics">

@@ -374,24 +374,7 @@
   margin-left: -4rpx;
 }
 
-/* 时间直输框：和原大数字同规格，点进去直接打字 */
-.time-input {
-  font-size: 96rpx;
-  font-weight: 700;
-  color: #FFFFFF;
-  letter-spacing: -4rpx;
-  line-height: 1.25;
-  margin-top: 14rpx;
-  margin-left: -4rpx;
-  height: 120rpx;
-}
-
-.time-ph {
-  color: rgba(255, 255, 255, 0.22);
-  font-weight: 700;
-}
-
-/* 滚动选择入口：以前是一行几乎看不见的灰字，现在做成柠檬绿胶囊按钮 */
+/* 滚动选择入口：柠檬绿胶囊按钮，提示「点这里调整」 */
 .time-tap {
   align-self: flex-start;
   background: #D9F26B;

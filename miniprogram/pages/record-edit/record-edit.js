@@ -9,9 +9,14 @@ const { TYPES, TYPE_MAP, RACES, RACE_MAP, resolveRoute } = require('../../data/r
 
 const TYPE_TEXT = { full: '全马', half: '半马', '10k': '10K', ultra: '超马', trail: '越野', other: '其他' };
 
-// 0-23 时：越野 100K / 168K 跑十几、二十小时都选得到
-const HOURS = [];
-for (let i = 0; i < 24; i++) HOURS.push(i + ' 时');
+// 各项目的时间上限（小时）：轮盘的小时档只列到这个上限，不用再翻一长串
+// 全马 6h / 半马 3h / 10K 2h / 超马·越野 24h / 其他 6h
+const MAX_HOURS = { full: 6, half: 3, '10k': 2, ultra: 24, trail: 24, other: 6 };
+function buildHours(n) {
+  const arr = [];
+  for (let i = 0; i <= n; i++) arr.push(i + ' 时');
+  return arr;
+}
 const MINS = [];
 for (let i = 0; i < 60; i++) MINS.push(fmt.pad(i) + ' 分');
 const SECS = [];
@@ -34,65 +39,21 @@ const FEELINGS = [
   { v: 5, label: '超水平' }
 ];
 
-/**
- * 宽松解析成绩输入，认这些写法：
- *   2:58:44 / 2：58：44 / 25844（5 位以上按 h mm ss）/ 5830（3-4 位按 mm:ss）
- *   2小时58分 / 2h58m / 58分30秒 / 45s
- */
-function parseTimeInput(str) {
-  if (!str) return 0;
-  const s = String(str).trim().toLowerCase();
-  if (!s) return 0;
-
-  if (/[:：]/.test(s)) {
-    const parts = s.split(/[:：]/).map(function (x) { return parseInt(x, 10) || 0; });
-    if (parts.length >= 3) return parts[0] * 3600 + parts[1] * 60 + parts[2];
-    if (parts.length === 2) return parts[0] * 60 + parts[1];
-    return parts[0] || 0;
-  }
-
-  if (/[a-z\u4e00-\u9fa5]/.test(s)) {
-    const nums = (s.match(/\d+/g) || []).map(Number);
-    if (!nums.length) return 0;
-    if (/时|小时|h/.test(s)) {
-      return (nums[0] || 0) * 3600 + (nums[1] || 0) * 60 + (nums[2] || 0);
-    }
-    if (/分|m(?!s)/.test(s)) {
-      return (nums[0] || 0) * 60 + (nums[1] || 0);
-    }
-    return nums[0] || 0; // 45s / 45秒
-  }
-
-  const d = s.replace(/\D/g, '');
-  if (!d) return 0;
-  if (d.length >= 5) {
-    const h = parseInt(d.slice(0, d.length - 4), 10) || 0;
-    const m = parseInt(d.slice(d.length - 4, d.length - 2), 10) || 0;
-    const sec = parseInt(d.slice(d.length - 2), 10) || 0;
-    return h * 3600 + m * 60 + sec;
-  }
-  if (d.length >= 3) {
-    const m = parseInt(d.slice(0, d.length - 2), 10) || 0;
-    const sec = parseInt(d.slice(d.length - 2), 10) || 0;
-    return m * 60 + sec;
-  }
-  return (parseInt(d, 10) || 0) * 60; // 1-2 位当分钟
-}
-
 Page({
   data: {
     mode: 'create',
     recordId: '',
     race: null,
     manualMode: false,
-    hours: HOURS,
+    hours: buildHours(MAX_HOURS.full),
     mins: MINS,
     secs: SECS,
-    timeCols: [HOURS, MINS, SECS],
+    timeCols: [buildHours(MAX_HOURS.full), MINS, SECS],
     timeValue: [4, 0, 0],
     timeText: '4:00:00',
     timeInput: '4:00:00',
     timeTouched: false,
+    maxHours: MAX_HOURS.full,
     chipTime: 4 * 3600,
     paceText: '--',
     speedText: '--',
@@ -255,7 +216,9 @@ Page({
       cityInput: rec.city || '',
       date: rec.date,
       typeIndex: typeIdx,
-      timeValue: [h, m, s],
+      maxHours: MAX_HOURS[rec.type] || 6,
+      timeCols: [buildHours(MAX_HOURS[rec.type] || 6), MINS, SECS],
+      timeValue: [Math.min(h, MAX_HOURS[rec.type] || 6), m, s],
       timeText: fmt.hms(t),
       timeInput: fmt.hms(t),
       timeTouched: true,
@@ -513,28 +476,43 @@ Page({
       }
     }
 
+    const maxH = MAX_HOURS[typeKey] || 6;
+    const hours = buildHours(maxH);
+
     // 越野要填距离和爬升，直接把「更多信息」展开
     if (typeKey === 'trail' && !this.data.showMore) {
       this.setData({ showMore: true });
     }
 
-    // 只有用户没动过时间，才跟随类型刷新默认值
+    // 滚轮的小时上限跟着项目变：全马 6h / 半马 3h / 10K 2h，超马·越野 24h
     if (!this.data.timeTouched) {
       const dft = DEFAULT_TIME[typeKey] || [1, 0, 0];
       this.setData({
         typeIndex: index < 0 ? 0 : index,
-        distance: t.distance
+        distance: t.distance,
+        maxHours: maxH,
+        timeCols: [hours, MINS, SECS]
       });
       this.setTime(dft[0] * 3600 + dft[1] * 60 + dft[2], false);
     } else {
-      this.setData({ typeIndex: index < 0 ? 0 : index, distance: t.customDistance ? (Number(this.data.customDistance) || t.distance) : t.distance });
+      // 用户改过时间：切项目时上限跟着变，超出部分收回上限
+      const cur = this.data.timeValue || [0, 0, 0];
+      const clampedH = Math.min(cur[0], maxH);
+      this.setData({
+        typeIndex: index < 0 ? 0 : index,
+        distance: t.customDistance ? (Number(this.data.customDistance) || t.distance) : t.distance,
+        maxHours: maxH,
+        timeCols: [hours, MINS, SECS],
+        timeValue: [clampedH, cur[1], cur[2]]
+      });
+      this.recalc();
     }
-    this.recalc();
   },
 
-  /** 统一设置完成时间：大输入框 / 滚轮 / 程序赋值都走这里 */
+  /** 统一设置完成时间：滚轮 / 程序赋值都走这里（手动输入已移除） */
   setTime(t, touched) {
-    const h = Math.min(23, Math.floor(t / 3600));
+    const maxH = this.data.maxHours || 6;
+    const h = Math.min(maxH, Math.floor(t / 3600));
     this.setData({
       chipTime: t,
       timeText: fmt.hms(t),
@@ -546,32 +524,7 @@ Page({
   },
 
   // ==================== 成绩 ====================
-  /** 键盘直输：边打边认，配速即时跟着变 */
-  onTimeInput(e) {
-    const raw = e.detail.value;
-    this.setData({ timeInput: raw, timeTouched: true });
-
-    const t = parseTimeInput(raw);
-    if (t > 0) {
-      this.setData({ chipTime: t, timeText: fmt.hms(t) });
-      this.recalc();
-    }
-  },
-
-  /** 收起键盘时把写法归一成 2:58:44 */
-  onTimeBlur() {
-    const raw = this.data.timeInput || '';
-    const t = parseTimeInput(raw);
-    if (t > 0) {
-      this.setTime(t);
-      return;
-    }
-    if (raw.replace(/\D/g, '')) {
-      wx.showToast({ title: '没认出这个写法，已还原', icon: 'none' });
-    }
-    this.setData({ timeInput: fmt.hms(this.data.chipTime) });
-  },
-
+  /** 滚轮选时间：三列（时/分/秒）变化即生效，配速即时跟着变 */
   onTimeChange(e) {
     const v = e.detail.value;
     const t = v[0] * 3600 + v[1] * 60 + v[2];

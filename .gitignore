@@ -1,3 +1,4 @@
+# ===== 系统 / 编辑器 =====
 # Windows
 [Dd]esktop.ini
 Thumbs.db
@@ -10,5 +11,26 @@ $RECYCLE.BIN/
 .TemporaryItems
 .Trashes
 
-# Node.js
+# 编辑器
+.idea/
+.vscode/
+*.swp
+*~
+
+# ===== 依赖 =====
 node_modules/
+
+# ===== 微信开发者工具（本机私有配置，含 appid/本地设置，切勿提交） =====
+project.private.config.json
+private.*.config.json
+project.config.json.bak
+
+# ===== 备份 / 临时文件 =====
+*.bak
+*.bak.*
+.bak-vivid/
+*.tmp
+
+# ===== 构建产物（启用 npm 构建时会出现） =====
+miniprogram_npm/
+dist/

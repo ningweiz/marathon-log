@@ -1,22 +1,24 @@
 #!/usr/bin/env node
 /**
- * 徽章生成器（扁平奖牌风 v3）
+ * 徽章生成器（彩色奖杯风 v4）
  * ------------------------------------------------------------------
- * 跟界面同一套语言，不再画实体奖牌那种厚重金属：
- *   冷银细环 → 渐变盘面 → 弧形英文（在盘面顶部，不压环上）
- *   → 中央大数字 → 柠檬绿月桂（和 PB 花环同源）→ 缎带写等级名
+ * 仿照彩色扁平奖牌：金色外环 → 渐变盘面 → 放射光纹 → 金杯 + 金色月桂
+ *   → 顶部星芒（等级越高星越多）→ 中央大数字 → 缎带横幅写等级名。
+ *
+ * 系列靠颜色区分：全马紫蓝系、半马青绿系；百马盘面汇金、金绶最尊。
+ * 配色全部来自 utils/medal-palette.js（分享图 canvas 同款数据）。
  *
  * 产出：
  *   1. miniprogram/styles/badges.wxss   10 枚徽章的 base64 背景（整份覆盖）
  *   2. shots/.tmp/badge-inline.html     人工目检页（全部徽章 · 亮/灰两态）
  *   3. preview.html                     同步替换 ⑧⑨ 屏里的徽章
  *
- * 改配色 / 文案只动这份脚本，跑一遍即全量更新。
+ * 改配色 / 文案只动这份脚本 + medal-palette.js，跑一遍即全量更新。
  * ------------------------------------------------------------------
  */
 const fs = require('fs');
 const path = require('path');
-const { TIERS, PALETTE, RING, RING_STROKE } = require('../miniprogram/utils/medal-palette');
+const { TIERS, PALETTE, RING, RING_STROKE, GOLD, GOLD_D } = require('../miniprogram/utils/medal-palette');
 
 const ROOT = path.join(__dirname, '..');
 const WXML_CSS = path.join(ROOT, 'miniprogram', 'styles', 'badges.wxss');
@@ -25,7 +27,6 @@ const EYEBALL = path.join(ROOT, 'shots', '.tmp', 'badge-inline.html');
 
 /* ---------------- 配色 ---------------- */
 
-// 金属外环与「类型 → 项目名」映射：配色表在 utils/medal-palette.js（分享图共用）
 const TYPES = [
   { key: 'full', arc: 'FULL MARATHON', sub: '全马' },
   { key: 'half', arc: 'HALF MARATHON', sub: '半马' }
@@ -42,34 +43,78 @@ function polar(cx, cy, r, deg) {
   return [cx + r * Math.sin(rad), cy + r * Math.cos(rad)];
 }
 
-/** 月桂：细枝 + 5 片叶，44°~100°（避开正下方，给中央小字让位） */
+/** 放射光纹：N 个扇形交替两色，铺满盘面（参考图那种「光芒」感） */
+function sunburst(cx, cy, r, c1, c2) {
+  const N = 24;
+  let out = '<g clip-path="url(#discClip)">';
+  for (let i = 0; i < N; i++) {
+    const a0 = i * 360 / N;
+    const a1 = (i + 1) * 360 / N;
+    const p1 = polar(cx, cy, r, a0);
+    const p2 = polar(cx, cy, r, a1);
+    out += '<path d="M' + cx + ',' + cy + ' L' + p1[0].toFixed(1) + ',' + p1[1].toFixed(1) +
+      ' A' + r + ',' + r + ' 0 0 1 ' + p2[0].toFixed(1) + ',' + p2[1].toFixed(1) +
+      ' Z" fill="' + (i % 2 ? c2 : c1) + '"/>';
+  }
+  return out + '</g>';
+}
+
+/** 金色奖杯：碗 + 柱 + 底座 + 双耳 */
+function trophy(cx, ty, fill, stroke) {
+  const w = 15;
+  let s = '';
+  // 碗
+  s += '<path d="M' + (cx - w) + ',' + ty +
+    ' C' + (cx - w) + ',' + (ty + 18) + ' ' + (cx + w) + ',' + (ty + 18) + ' ' + (cx + w) + ',' + ty +
+    ' Z" fill="' + fill + '" stroke="' + stroke + '" stroke-width="1.4" stroke-linejoin="round"/>';
+  // 柱
+  s += '<rect x="' + (cx - 3) + '" y="' + (ty + 17) + '" width="6" height="9" fill="' + fill + '" stroke="' + stroke + '" stroke-width="1"/>';
+  // 底座
+  s += '<rect x="' + (cx - 11) + '" y="' + (ty + 26) + '" width="22" height="5" rx="1.5" fill="' + fill + '" stroke="' + stroke + '" stroke-width="1"/>';
+  // 双耳
+  s += '<path d="M' + (cx - w) + ',' + (ty + 2) + ' q-9,4 -7,13" fill="none" stroke="' + stroke + '" stroke-width="2.2" stroke-linecap="round"/>';
+  s += '<path d="M' + (cx + w) + ',' + (ty + 2) + ' q9,4 7,13" fill="none" stroke="' + stroke + '" stroke-width="2.2" stroke-linecap="round"/>';
+  return s;
+}
+
+/** 四角星芒 */
+function star(x, y, s, fill) {
+  return '<path d="M' + x + ',' + (y - s) +
+    ' L' + (x + s * 0.35) + ',' + (y - s * 0.35) +
+    ' L' + (x + s) + ',' + y +
+    ' L' + (x + s * 0.35) + ',' + (y + s * 0.35) +
+    ' L' + x + ',' + (y + s) +
+    ' L' + (x - s * 0.35) + ',' + (y + s * 0.35) +
+    ' L' + (x - s) + ',' + y +
+    ' L' + (x - s * 0.35) + ',' + (y - s * 0.35) + ' Z" fill="' + fill + '"/>';
+}
+
+/** 顶部星芒：等级越高越多（idx = 0..4） */
+function stars(cx, topY, n, fill) {
+  if (n <= 0) return '';
+  const gap = 20;
+  const startX = cx - (n - 1) * gap / 2;
+  let out = '';
+  for (let i = 0; i < n; i++) out += star(startX + i * gap, topY, 5.6, fill);
+  return out;
+}
+
+/** 月桂：细枝 + 5 片叶，44°~100°（左右各一枝，金色，框住数字两侧） */
 function laurel(cx, cy, leaf) {
   let out = '';
   const a1 = polar(cx, cy, 62, 42);
   const a2 = polar(cx, cy, 62, 100);
   out += '<path d="M' + a1[0].toFixed(1) + ',' + a1[1].toFixed(1) +
     ' A62,62 0 0 1 ' + a2[0].toFixed(1) + ',' + a2[1].toFixed(1) +
-    '" fill="none" stroke="' + leaf + '" stroke-width="1.7" stroke-linecap="round" opacity=".8"/>';
+    '" fill="none" stroke="' + leaf + '" stroke-width="1.8" stroke-linecap="round" opacity=".9"/>';
   for (let i = 0; i < 5; i++) {
     const deg = 44 + i * 13;
     const p = polar(cx, cy, 52, deg);
     out += '<ellipse cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) +
-      '" rx="3.2" ry="7.6" fill="' + leaf + '" opacity=".9" transform="rotate(' +
+      '" rx="3.2" ry="7.8" fill="' + leaf + '" opacity=".95" transform="rotate(' +
       (deg * 0.92).toFixed(1) + ' ' + p[0].toFixed(1) + ' ' + p[1].toFixed(1) + ')"/>';
   }
   return out;
-}
-
-/** 四角星芒（深色盘才用，点缀一下） */
-function sparkle(x, y, s, fill, op) {
-  return '<path d="M' + x + ',' + (y - s * 2.4) +
-    ' L' + (x + s * 0.75) + ',' + (y - s * 0.75) +
-    ' L' + (x + s * 2.4) + ',' + y +
-    ' L' + (x + s * 0.75) + ',' + (y + s * 0.75) +
-    ' L' + x + ',' + (y + s * 2.4) +
-    ' L' + (x - s * 0.75) + ',' + (y + s * 0.75) +
-    ' L' + (x - s * 2.4) + ',' + y +
-    ' L' + (x - s * 0.75) + ',' + (y - s * 0.75) + ' Z" fill="' + fill + '" opacity="' + op + '"/>';
 }
 
 /** 缎带尾：全马是直切燕尾，半马是圆角短尾 —— 光看剪影就能分出系列 */
@@ -89,15 +134,16 @@ function ribbonShape(typeKey) {
     : 'M56,186 H184 V221 L120,211 L56,221 Z';
 }
 
-function badgeSvg(typeKey, tier, pal) {
+function badgeSvg(typeKey, tier, pal, idx) {
   const cx = 120, cy = 104;
   const dark = !!pal.dark;
   const ribbonTextY = typeKey === 'half' ? 205 : 208;
 
   return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 250">\n' +
     '<defs>\n' +
+    '<clipPath id="discClip"><circle cx="' + cx + '" cy="' + cy + '" r="83"/></clipPath>\n' +
     '<linearGradient id="ring" x1="0" y1="0" x2="1" y2="1">' + ringStops + '</linearGradient>\n' +
-    '<radialGradient id="disc" cx="0.5" cy="0.34" r="0.86">' +
+    '<radialGradient id="disc" cx="0.5" cy="0.32" r="0.9">' +
     '<stop offset="0" stop-color="' + pal.c1 + '"/><stop offset="1" stop-color="' + pal.c2 + '"/></radialGradient>\n' +
     '<linearGradient id="ban" x1="0" y1="0" x2="0" y2="1">' +
     '<stop offset="0" stop-color="' + pal.b1 + '"/><stop offset="1" stop-color="' + pal.b2 + '"/></linearGradient>\n' +
@@ -109,28 +155,33 @@ function badgeSvg(typeKey, tier, pal) {
     // 缎带尾（压在最下面）
     tails(typeKey, pal.tail) + '\n' +
 
-    // 冷银外环 + 盘面
-    '<circle cx="' + cx + '" cy="' + cy + '" r="96" fill="url(#ring)" stroke="' + RING_STROKE + '" stroke-width="1.6"/>\n' +
-    '<circle cx="' + cx + '" cy="' + cy + '" r="88" fill="url(#disc)" stroke="#FFFFFF" stroke-opacity="0.8" stroke-width="2"/>\n' +
+    // 金色外环 + 盘面
+    '<circle cx="' + cx + '" cy="' + cy + '" r="92" fill="url(#ring)" stroke="' + RING_STROKE + '" stroke-width="2"/>\n' +
+    '<circle cx="' + cx + '" cy="' + cy + '" r="84" fill="url(#disc)" stroke="#FFFFFF" stroke-opacity="0.85" stroke-width="2"/>\n' +
 
-    // 盘面顶部的弧形英文（写在盘内，不压在环上，看着更干净）
-    '<path id="at" d="M46,' + cy + ' A74,74 0 0 1 194,' + cy + '" fill="none"/>\n' +
-    '<text font-family="Arial, sans-serif" font-size="8.6" font-weight="700" letter-spacing="2.6" fill="' + pal.arc + '">' +
-    '<textPath href="#at" startOffset="50%" text-anchor="middle">' + typeArc(typeKey) + '</textPath></text>\n' +
+    // 放射光纹（铺满盘面）
+    sunburst(cx, cy, 83, pal.ray1, pal.ray2) + '\n' +
 
-    // 月桂（左右各一枝）
-    laurel(cx, cy, pal.leaf) + '\n' +
-    '<g transform="translate(' + (cx * 2) + ',0) scale(-1,1)">' + laurel(cx, cy, pal.leaf) + '</g>\n' +
+    // 盘内细白环
+    '<circle cx="' + cx + '" cy="' + cy + '" r="77" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="1.4"/>\n' +
 
-    (dark ? sparkle(84, 86, 3.6, '#FFFFFF', 0.5) + '\n' + sparkle(158, 80, 2.6, '#FFFFFF', 0.4) + '\n' : '') +
+    // 顶部星芒（等级越高越多）
+    stars(cx, 36, idx, GOLD) + '\n' +
+
+    // 月桂（左右各一枝，金）
+    laurel(cx, cy, GOLD) + '\n' +
+    '<g transform="translate(' + (cx * 2) + ',0) scale(-1,1)">' + laurel(cx, cy, GOLD) + '</g>\n' +
+
+    // 金色奖杯（顶部居中）
+    trophy(cx, 52, GOLD, GOLD_D) + '\n' +
 
     // 中央大数字
-    '<text x="120" y="124" text-anchor="middle" font-family="\'DIN Alternate\',\'Arial Black\',Arial,sans-serif" font-size="52" font-weight="800" letter-spacing="-1" fill="' + pal.num + '" stroke="' + pal.numStroke + '" stroke-width="3" paint-order="stroke">' + tier.n + '</text>\n' +
+    '<text x="120" y="138" text-anchor="middle" font-family="\'DIN Alternate\',\'Arial Black\',Arial,sans-serif" font-size="52" font-weight="800" letter-spacing="-1" fill="' + pal.num + '" stroke="' + pal.numStroke + '" stroke-width="3" paint-order="stroke">' + tier.n + '</text>\n' +
 
     // 数字下的项目小字与两侧短线
-    '<line x1="88" y1="160" x2="104" y2="160" stroke="' + pal.deep + '" stroke-width="1.4" stroke-linecap="round" opacity="0.55"/>\n' +
-    '<line x1="136" y1="160" x2="152" y2="160" stroke="' + pal.deep + '" stroke-width="1.4" stroke-linecap="round" opacity="0.55"/>\n' +
-    '<text x="120" y="164" text-anchor="middle" font-family="-apple-system,\'PingFang SC\',sans-serif" font-size="12" font-weight="600" letter-spacing="2.5" fill="' + pal.deep + '">' + typeSub(typeKey) + '</text>\n' +
+    '<line x1="86" y1="163" x2="102" y2="163" stroke="' + pal.deep + '" stroke-width="1.4" stroke-linecap="round" opacity="0.6"/>\n' +
+    '<line x1="138" y1="163" x2="154" y2="163" stroke="' + pal.deep + '" stroke-width="1.4" stroke-linecap="round" opacity="0.6"/>\n' +
+    '<text x="120" y="167" text-anchor="middle" font-family="-apple-system,\'PingFang SC\',sans-serif" font-size="12" font-weight="700" letter-spacing="2.5" fill="' + pal.deep + '">' + typeSub(typeKey) + '</text>\n' +
 
     // 缎带 + 等级名
     '<path d="' + ribbonShape(typeKey) + '" fill="url(#ban)" stroke="rgba(20,20,15,0.10)" stroke-width="1"/>\n' +
@@ -158,14 +209,16 @@ function build() {
     const ti = k.split('-');
     const type = TYPES.filter(function (t) { return t.key === ti[0]; })[0];
     const tier = TIERS.filter(function (t) { return t.n === Number(ti[1]); })[0];
-    svgs[k] = badgeSvg(type.key, tier, PALETTE[k]);
+    const idx = TIERS.indexOf(tier);
+    svgs[k] = badgeSvg(type.key, tier, PALETTE[k], idx);
   });
 
   // 1. miniprogram/styles/badges.wxss
   let css = '/* ==========================================================\n' +
-    '   徽章图形（奖牌风）—— tools/build-badges.js 生成，别手改\n' +
+    '   徽章图形（彩色奖杯风）—— tools/build-badges.js 生成，别手改\n' +
     '   ----------------------------------------------------------\n' +
-    '   一枚徽章 = 金属外环 + 弧形英文环带 + 渐变内盘 + 月桂 + 缎带绶。\n' +
+    '   一枚徽章 = 金色外环 + 放射光纹 + 金杯 + 金色月桂 + 顶部星芒 + 缎带绶。\n' +
+    '   系列靠颜色分（全马紫蓝 / 半马青绿），等级靠星芒数 + 盘面深浅。\n' +
     '   类名：.bdg-{full|half}-{5|10|30|50|100}\n' +
     '   未点亮加 .dim（灰阶淡化），小号加 .bdg-sm（我的页横条用）。\n' +
     '   ========================================================== */\n\n' +
@@ -231,7 +284,7 @@ function patchPreview(svgs) {
   // 3a. 旧标记：mmedal → mbdg（带底图）
   src = src.replace(/<div class="mmedal ([^"]*)">(\d+)<span>(全马|半马)<\/span><\/div>/g,
     function (all, cls, num, sub) {
-      const parts = cls.trim().split(/\s+/); // e.g. ["t5","lit"] / ["bmedal-lg","t30","dim"]
+      const parts = cls.trim().split(/\s+/);
       const size = parts.indexOf('bmedal-lg') >= 0 ? 'mbdg-lg' : '';
       const tier = parts.filter(function (p) { return /^t\d+$/.test(p); })[0];
       const state = parts.indexOf('dim') >= 0 ? 'dim' : '';
@@ -255,7 +308,7 @@ function patchPreview(svgs) {
       return pre + b64(svg) + post;
     });
 
-  // 3b. 样式：旧 .mmedal 段整体换成 .mbdg
+  // 3c. 样式：旧 .mmedal 段整体换成 .mbdg
   const cssStart = src.indexOf('/* 徽章本体：纯 CSS 画的奖牌圆 */');
   const cssEnd = src.indexOf('.mmsum {');
   if (cssStart >= 0 && cssEnd > cssStart) {

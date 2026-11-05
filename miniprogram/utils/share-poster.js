@@ -20,8 +20,8 @@ const SCALE = 2;
 
 /** 未点亮用这套灰阶，和小程序里 .dim 的观感一致 */
 const GRAY = {
-  c1: '#F1F1F6', c2: '#CFCFC4', deep: '#A8A89E',
-  b1: '#C9C9D6', b2: '#B2B2A8', tail: '#9E9E94', leaf: '#DEDED4', dark: false
+  c1: '#F1F1F6', c2: '#CFCFC4', ray1: '#E6E6EC', ray2: '#D6D6CE', deep: '#9A9A90',
+  num: '#8A8A80', numStroke: '#FFFFFF', b1: '#C9C9D6', b2: '#B2B2A8', tail: '#9E9E94', dark: false
 };
 
 const INK = '#14140F';
@@ -46,10 +46,13 @@ function roundRect(ctx, x, y, w, h, r) {
   ctx.closePath();
 }
 
-/** 一枚奖牌：绶带尾 → 金属环 → 内盘 → 虚线环 → 数字 → 缎带 */
-function drawMedal(ctx, cx, cy, r, badge) {
+/** 一枚奖牌：绶带尾 → 金环 → 盘面 + 放射光纹 → 月桂 → 金杯 → 星芒 → 数字 → 缎带 */
+function drawMedal(ctx, cx, cy, r, badge, idx) {
   const pal = badge.unlocked ? palette.PALETTE[badge.img] : GRAY;
   const ringStops = palette.RING;
+  const gold = badge.unlocked ? palette.GOLD : '#CFCFC4';
+  const goldD = badge.unlocked ? palette.GOLD_D : '#B7B7AD';
+  const rd = r * 0.83; // 内盘半径
 
   ctx.save();
   if (!badge.unlocked) ctx.globalAlpha = 0.55;
@@ -73,7 +76,7 @@ function drawMedal(ctx, cx, cy, r, badge) {
   ctx.closePath();
   ctx.fill();
 
-  // 金属外环
+  // 金色外环
   const rg = ctx.createLinearGradient(cx - r, cy - r, cx + r, cy + r);
   ringStops.forEach(function (s) {
     rg.addColorStop(s.off, badge.unlocked ? s.c : '#E4E4DA');
@@ -82,8 +85,8 @@ function drawMedal(ctx, cx, cy, r, badge) {
   ctx.arc(cx, cy, r, 0, Math.PI * 2);
   ctx.fillStyle = rg;
   ctx.fill();
-  ctx.lineWidth = r * 0.028;
-  ctx.strokeStyle = badge.unlocked ? (palette.RING_STROKE || '#D9DDEE') : '#B7B7AD';
+  ctx.lineWidth = r * 0.03;
+  ctx.strokeStyle = badge.unlocked ? (palette.RING_STROKE || '#B9871F') : '#B7B7AD';
   ctx.stroke();
 
   // 内盘
@@ -91,19 +94,50 @@ function drawMedal(ctx, cx, cy, r, badge) {
   dg.addColorStop(0, pal.c1);
   dg.addColorStop(1, pal.c2);
   ctx.beginPath();
-  ctx.arc(cx, cy, r * 0.83, 0, Math.PI * 2);
+  ctx.arc(cx, cy, rd, 0, Math.PI * 2);
   ctx.fillStyle = dg;
   ctx.fill();
   ctx.lineWidth = r * 0.03;
   ctx.strokeStyle = 'rgba(255,255,255,0.7)';
   ctx.stroke();
 
-  // 盘内细白环（和 SVG 版一个调子）
+  // 放射光纹（铺满盘面）
+  ctx.save();
   ctx.beginPath();
-  ctx.arc(cx, cy, r * 0.9, 0, Math.PI * 2);
+  ctx.arc(cx, cy, rd - r * 0.02, 0, Math.PI * 2);
+  ctx.clip();
+  const N = 24;
+  for (let i = 0; i < N; i++) {
+    const a0 = i * 2 * Math.PI / N;
+    const a1 = (i + 1) * 2 * Math.PI / N;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.arc(cx, cy, rd, a0, a1);
+    ctx.closePath();
+    ctx.fillStyle = (i % 2) ? pal.ray2 : pal.ray1;
+    ctx.fill();
+  }
+  ctx.restore();
+
+  // 盘内细白环
+  ctx.beginPath();
+  ctx.arc(cx, cy, rd - r * 0.06, 0, Math.PI * 2);
   ctx.lineWidth = r * 0.018;
-  ctx.strokeStyle = 'rgba(255,255,255,0.65)';
+  ctx.strokeStyle = 'rgba(255,255,255,0.55)';
   ctx.stroke();
+
+  // 顶部星芒（等级越高越多）
+  if (idx > 0) {
+    const gap = r * 0.22;
+    const startX = cx - (idx - 1) * gap / 2;
+    for (let i = 0; i < idx; i++) star(ctx, startX + i * gap, cy - rd * 0.62, r * 0.06, gold);
+  }
+
+  // 金色月桂（左右各一枝）
+  drawLaurel(ctx, cx, cy, rd, gold);
+
+  // 金色奖杯（顶部居中）
+  drawTrophy(ctx, cx, cy - rd * 0.62, rd / 84, gold, goldD);
 
   // 中央数字
   ctx.textAlign = 'center';
@@ -112,14 +146,14 @@ function drawMedal(ctx, cx, cy, r, badge) {
   ctx.lineWidth = r * 0.07;
   ctx.strokeStyle = pal.numStroke || pal.deep;
   ctx.lineJoin = 'round';
-  ctx.strokeText(String(badge.need), cx, cy - r * 0.06);
+  ctx.strokeText(String(badge.need), cx, cy + r * 0.02);
   ctx.fillStyle = pal.num || '#FFFFFF';
-  ctx.fillText(String(badge.need), cx, cy - r * 0.06);
+  ctx.fillText(String(badge.need), cx, cy + r * 0.02);
 
   // 项目小字
-  font(ctx, r * 0.24, 600);
+  font(ctx, r * 0.24, 700);
   ctx.fillStyle = pal.deep;
-  ctx.fillText(badge.groupShort + '完赛', cx, cy + r * 0.5);
+  ctx.fillText(badge.groupShort + '完赛', cx, cy + r * 0.52);
 
   // 缎带绶
   const bw = r * 1.34;
@@ -144,6 +178,89 @@ function drawMedal(ctx, cx, cy, r, badge) {
   ctx.fillStyle = pal.ribbonText || '#FFF6DE';
   ctx.fillText(badge.name, cx, by + bh * 0.55);
 
+  ctx.restore();
+}
+
+/** 四角星芒 */
+function star(ctx, x, y, s, fill) {
+  ctx.beginPath();
+  ctx.moveTo(x, y - s);
+  ctx.lineTo(x + s * 0.35, y - s * 0.35);
+  ctx.lineTo(x + s, y);
+  ctx.lineTo(x + s * 0.35, y + s * 0.35);
+  ctx.lineTo(x, y + s);
+  ctx.lineTo(x - s * 0.35, y + s * 0.35);
+  ctx.lineTo(x - s, y);
+  ctx.lineTo(x - s * 0.35, y - s * 0.35);
+  ctx.closePath();
+  ctx.fillStyle = fill;
+  ctx.fill();
+}
+
+/** 金色月桂：左右各一枝，框住数字两侧（比例同 SVG 版） */
+function drawLaurel(ctx, cx, cy, rd, color) {
+  const lr = rd * 0.738; // 枝半径（相对内盘）
+  const lR = rd * 0.619; // 叶半径
+  ctx.save();
+  ctx.strokeStyle = color;
+  ctx.lineWidth = rd * 0.02;
+  ctx.lineCap = 'round';
+  [1, -1].forEach(function (side) {
+    const a1 = side > 0 ? -0.733 : Math.PI + 0.733; // 42° / 138°（相对右/左）
+    const a2 = side > 0 ? 1.745 : Math.PI - 1.745;  // 100° / 80°
+    ctx.beginPath();
+    ctx.arc(cx, cy, lr, a1, a2, side < 0);
+    ctx.stroke();
+    for (let i = 0; i < 5; i++) {
+      const deg = 0.733 + i * 0.227; // 42°..100°
+      const ang = side > 0 ? -deg : Math.PI + deg;
+      const px = cx + lr * Math.sin(ang);
+      const py = cy - lr * Math.cos(ang);
+      ctx.save();
+      ctx.translate(px, py);
+      ctx.rotate(ang * 0.92 * 180 / Math.PI + (side < 0 ? 180 : 0));
+      ctx.beginPath();
+      ctx.ellipse(0, 0, lR * 0.06, lR * 0.15, 0, 0, Math.PI * 2);
+      ctx.fillStyle = color;
+      ctx.fill();
+      ctx.restore();
+    }
+  });
+  ctx.restore();
+}
+
+/** 金色奖杯：碗 + 柱 + 底座 + 双耳（f = 相对 SVG 内盘的缩放因子） */
+function drawTrophy(ctx, cx, ty, f, fill, stroke) {
+  const w = 15 * f;
+  ctx.save();
+  ctx.lineJoin = 'round';
+  // 碗
+  ctx.beginPath();
+  ctx.moveTo(cx - w, ty);
+  ctx.bezierCurveTo(cx - w, ty + 18 * f, cx + w, ty + 18 * f, cx + w, ty);
+  ctx.closePath();
+  ctx.fillStyle = fill;
+  ctx.fill();
+  ctx.lineWidth = 1.4 * f;
+  ctx.strokeStyle = stroke;
+  ctx.stroke();
+  // 柱
+  ctx.fillRect(cx - 3 * f, ty + 17 * f, 6 * f, 9 * f);
+  ctx.strokeRect(cx - 3 * f, ty + 17 * f, 6 * f, 9 * f);
+  // 底座
+  ctx.beginPath();
+  ctx.rect(cx - 11 * f, ty + 26 * f, 22 * f, 5 * f);
+  ctx.fill();
+  ctx.stroke();
+  // 双耳
+  ctx.beginPath();
+  ctx.moveTo(cx - w, ty + 2 * f);
+  ctx.quadraticCurveTo(cx - w - 9 * f, ty + 6 * f, cx - w + 4 * f, ty + 15 * f);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(cx + w, ty + 2 * f);
+  ctx.quadraticCurveTo(cx + w + 9 * f, ty + 6 * f, cx + w - 4 * f, ty + 15 * f);
+  ctx.stroke();
   ctx.restore();
 }
 
@@ -206,7 +323,7 @@ function draw(ctx, model) {
     g.badges.forEach(function (b, i) {
       const cx = 64 + cell * (i + 0.5);
       const r = 46;
-      drawMedal(ctx, cx, row.cy, r, b);
+      drawMedal(ctx, cx, row.cy, r, b, i);
 
       font(ctx, 17, 400);
       ctx.textAlign = 'center';

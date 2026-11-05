@@ -727,14 +727,6 @@
   opacity: 0.82;
 }
 
-.ob-skip {
-  margin-top: 26rpx;
-  padding: 14rpx;
-  text-align: center;
-  font-size: 21rpx;
-  color: #A5A5B4;
-}
-
 /* ================= 我的下一场 ================= */
 .tg {
   display: flex;

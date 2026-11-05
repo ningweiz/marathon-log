@@ -33,7 +33,6 @@
         <view class="ob-primary" bindtap="obImport">导入历史成绩</view>
         <view class="ob-ghost" bindtap="obAdd">先记一场</view>
       </view>
-      <view class="ob-skip" bindtap="obSkip">先看看示例数据 ›</view>
     </view>
   </view>
 

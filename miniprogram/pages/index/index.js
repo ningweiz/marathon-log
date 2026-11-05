@@ -283,11 +283,6 @@ Page({
     wx.navigateTo({ url: '/pages/record-edit/record-edit' });
   },
 
-  obSkip() {
-    this.dismissOnboard();
-    wx.showToast({ title: '随时可添加第一场成绩', icon: 'none' });
-  },
-
   /* ================= 首启引导结束 ================= */
 
   /* ================= 我的下一场 ================= */

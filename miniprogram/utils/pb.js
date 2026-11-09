@@ -71,6 +71,9 @@ function analyze(records) {
     r._dateInfo = fmt.parseDate(r.date);
     r._weekday = fmt.weekday(r.date);
     r._valid = isValid(r);
+    // 城市归一化：去掉首尾空格，避免「北京」和「 北京 」被算成两个城市
+    // （手动输入已 trim，但从赛事库选 / 导入的文本可能带空格）
+    r._city = (r.city || '').trim();
     r._pbLabel = '';
     r._improve = 0;
     r._gainText = (r.course && r.course.gain) ? (r.course.gain + 'm 爬升')
@@ -203,7 +206,7 @@ function analyze(records) {
   // 城市 / 赛事去重
   const citySet = {}, raceSet = {};
   valid.forEach(function (r) {
-    if (r.city) citySet[r.city] = 1;
+    if (r._city) citySet[r._city] = 1;
     if (r.raceName) raceSet[r.raceName] = 1;
   });
   totals.cities = Object.keys(citySet).length;
@@ -270,7 +273,7 @@ function analyze(records) {
   // ---------- 城市分布 ----------
   const cityMap = {};
   valid.forEach(function (r) {
-    const c = r.city || '未知';
+    const c = r._city || '未知';
     if (!cityMap[c]) cityMap[c] = { city: c, count: 0, distance: 0 };
     cityMap[c].count++;
     cityMap[c].distance += r.distance;

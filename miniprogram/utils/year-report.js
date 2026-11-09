@@ -40,7 +40,8 @@ function buildYearReport(records, year) {
   valid.forEach(function (r) {
     totalDistance += r.distance;
     totalTime += r.chipTime;
-    if (r.city) citySet[r.city] = 1;
+    const c = (r.city || '').trim();
+    if (c) citySet[c] = 1;
     if (r.raceName) raceSet[r.raceName] = 1;
   });
 

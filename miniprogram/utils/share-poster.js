@@ -343,7 +343,7 @@ function draw(ctx, model) {
   font(ctx, 22, 700);
   ctx.fillStyle = INK;
   ctx.textAlign = 'left';
-  ctx.fillText('超能跑', 64, 918);
+  ctx.fillText('破风册', 64, 918);
 
   font(ctx, 19, 400);
   ctx.fillStyle = MUTED;

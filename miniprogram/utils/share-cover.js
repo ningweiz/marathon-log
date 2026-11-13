@@ -105,7 +105,7 @@ function draw(ctx, m) {
   // ---------- 主标题 ----------
   font(ctx, 76, 800);
   ctx.fillStyle = WHITE;
-  ctx.fillText('超能跑', PAD, 236);
+  ctx.fillText('破风册', PAD, 236);
 
   // ---------- 副标题（有数据就晒数据） ----------
   let sub = '记录每一场马拉松';

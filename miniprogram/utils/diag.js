@@ -111,7 +111,7 @@ function text(extra) {
   const x = extra || {};
   const lines = [];
 
-  lines.push('—— 超能跑 诊断信息 ——');
+  lines.push('—— 破风册 诊断信息 ——');
   lines.push('时间：' + new Date().toLocaleString('zh-CN'));
   lines.push('版本：' + (e.version || '未知') + '  基础库：' + (e.sdk || '未知'));
   lines.push('设备：' + [e.brand, e.model].filter(Boolean).join(' ') + ' / ' + (e.system || '未知') + ' / ' + (e.platform || ''));

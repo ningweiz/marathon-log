@@ -275,7 +275,7 @@ Page({
 
   onShareAppMessage() {
     const r = this.data.rec;
-    if (!r) return { title: '超能跑' };
+    if (!r) return { title: '破风册' };
     return shareCover.withCover({
       title: r.raceName + ' ' + r._timeText + ' · ' + r.date,
       path: '/pages/index/index'
@@ -284,7 +284,7 @@ Page({
 
   onShareTimeline() {
     const r = this.data.rec;
-    if (!r) return { title: '超能跑 · 记录每一场马拉松' };
+    if (!r) return { title: '破风册 · 记录每一场马拉松' };
     return { title: r.raceName + ' ' + r._timeText + ' · ' + r.date };
   }
 });

@@ -61,8 +61,12 @@ App({
         // 云端有变化，通知页面重算
         that.globalData.dataVersion++;
       }
+      // 云端把记录拉回本机后，让当前页面重新取数。
+      // 首页据此在「换机 / 首次登录」场景下收起首启引导（本机初始为空时曾误弹）。
+      that.broadcastData();
     }).catch(function () {
       that.globalData.booting = false;
+      that.broadcastData();
     });
 
     // 4. 兜底：本机照片补传云端
@@ -109,6 +113,25 @@ App({
     // 切后台/即将退出：把还没推的改动赶紧推一把。
     // 就算这次没推成功也不丢，dirty 标记还在，下次启动会对账。
     if (auth.isCloud()) sync.flush();
+  },
+
+  /**
+   * 数据变更后广播给当前页面栈
+   * ------------------------------------------------------------------
+   * 微信没有跨页响应式，app 层数据变化（云端 reconcile 拉回、登录态变化、
+   * 写操作 touch）默认不会驱动已显示的页面重算。
+   * 这里统一遍历页面栈，对实现了 onAppData 钩子的页面调用它。
+   * 首页（index）用它来在「本机初始为空、云端拉回记录」后收起首启引导；
+   * 其它页不实现该钩子则完全不受影响。
+   */
+  broadcastData() {
+    try {
+      const pages = getCurrentPages() || [];
+      for (let i = 0; i < pages.length; i++) {
+        const p = pages[i];
+        if (p && typeof p.onAppData === 'function') p.onAppData();
+      }
+    } catch (e) { /* 忽略 */ }
   },
 
   /** 数据被写操作后调用，通知各页面刷新 */
@@ -185,5 +208,8 @@ App({
   onAuthChange() {
     this.globalData.auth = auth.snapshot();
     this.globalData.dataVersion++;
+    // 登录成功往往伴随一次 reconcile 把云端历史拉回本机，
+    // 这里一并广播，首页据此收起「换机 / 首次登录」误弹的引导。
+    this.broadcastData();
   }
 });

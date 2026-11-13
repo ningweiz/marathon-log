@@ -145,8 +145,8 @@ Page({
     const rep = this.data.rep;
     return {
       title: (rep && rep.headline)
-        ? '超能跑 · ' + this.data.activeYear + '，我' + rep.headline
-        : '超能跑 · 年度总结'
+        ? '破风册 · ' + this.data.activeYear + '，我' + rep.headline
+        : '破风册 · 年度总结'
     };
   }
 });

@@ -46,7 +46,7 @@
     </view>
 
     <view class="hero-head">
-      <view class="hero-brand">超能跑</view>
+      <view class="hero-brand">破风册</view>
       <view class="hero-span" wx:if="{{spanText}}">{{spanText}}</view>
     </view>
 

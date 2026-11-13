@@ -1,7 +1,7 @@
 {
   "name": "user",
   "version": "1.0.0",
-  "description": "超能跑 · 身份与数据同步云函数",
+  "description": "破风册 · 身份与数据同步云函数",
   "main": "index.js",
   "dependencies": {
     "wx-server-sdk": "~2.6.3"

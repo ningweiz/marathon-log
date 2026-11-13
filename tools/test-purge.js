@@ -258,7 +258,7 @@ function seedStorage() {
     return drawTexts.indexOf(String(m)) >= 0;
   }));
   check('全马/半马成绩都在', all.indexOf('3:12:08') >= 0 && all.indexOf('1:28:40') >= 0);
-  check('页脚品牌在', all.indexOf('超能跑') >= 0);
+  check('页脚品牌在', all.indexOf('破风册') >= 0);
   check('没有 NaN / Infinity 坐标', badNumbers.length === 0, badNumbers.slice(0, 5));
 
   console.log('\n【年度海报：空年份不崩】');

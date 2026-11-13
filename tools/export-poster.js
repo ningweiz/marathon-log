@@ -103,7 +103,7 @@ function build() {
     '</div>\n' +
     row2('full', '全程马拉松', 'FULL MARATHON') + '\n' +
     row2('half', '半程马拉松', 'HALF MARATHON') + '\n' +
-    '<div class="foot"><div class="brand"><span class="dot"></span><b>超能跑</b>' +
+    '<div class="foot"><div class="brand"><span class="dot"></span><b>破风册</b>' +
     '<span>记录你的每一场，哪一年开始都行</span></div><div>徽章图鉴 · 全亮态</div></div>\n' +
     '</body></html>\n';
 

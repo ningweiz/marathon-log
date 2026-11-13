@@ -1,5 +1,5 @@
 /**
- * 超能跑 H5 参赛版 —— 主逻辑
+ * 破风册 H5 参赛版 —— 主逻辑
  * ------------------------------------------------------------------
  * 数据层（PB 识别 / 徽章 / 赛事库 / 示例数据）原样复用小程序同款模块，
  * 界面按 preview.html 版式实现。数据只存浏览器 localStorage。
@@ -77,20 +77,61 @@
     return c === null ? a * 60 + b : a * 3600 + b * 60 + c;
   }
 
-  /* ==================== 徽章 SVG（配色来自 medal-palette） ==================== */
+  /* ==================== 徽章 SVG（金杯风，配色来自 medal-palette） ==================== */
 
   let medalSeq = 0;
+
+  /** 四角星芒（金色） */
+  function starSVG(x, y, s, fill) {
+    return '<path d="M' + x + ' ' + (y - s) + ' L' + (x + s * 0.35) + ' ' + (y - s * 0.35)
+      + ' L' + (x + s) + ' ' + y + ' L' + (x + s * 0.35) + ' ' + (y + s * 0.35)
+      + ' L' + x + ' ' + (y + s) + ' L' + (x - s * 0.35) + ' ' + (y + s * 0.35)
+      + ' L' + (x - s) + ' ' + y + ' L' + (x - s * 0.35) + ' ' + (y - s * 0.35) + ' Z" fill="' + fill + '"/>';
+  }
+
+  /** 金色奖杯（碗 + 柱 + 底座 + 双耳），f = 相对内盘缩放 */
+  function trophySVG(cx, ty, f, fill, stroke) {
+    const w = 15 * f;
+    const sw = (1.4 * f).toFixed(2);
+    const bowl = 'M' + (cx - w) + ' ' + ty + ' C' + (cx - w) + ' ' + (ty + 18 * f) + ' ' + (cx + w) + ' ' + (ty + 18 * f) + ' ' + (cx + w) + ' ' + ty + ' Z';
+    const earL = 'M' + (cx - w) + ' ' + (ty + 2 * f) + ' Q' + (cx - w - 9 * f) + ' ' + (ty + 6 * f) + ' ' + (cx - w + 4 * f) + ' ' + (ty + 15 * f);
+    const earR = 'M' + (cx + w) + ' ' + (ty + 2 * f) + ' Q' + (cx + w + 9 * f) + ' ' + (ty + 6 * f) + ' ' + (cx + w - 4 * f) + ' ' + (ty + 15 * f);
+    return '<g fill="' + fill + '" stroke="' + stroke + '" stroke-width="' + sw + '" stroke-linejoin="round">'
+      + '<path d="' + bowl + '"/>'
+      + '<rect x="' + (cx - 3 * f) + '" y="' + (ty + 17 * f) + '" width="' + (6 * f) + '" height="' + (9 * f) + '"/>'
+      + '<rect x="' + (cx - 11 * f) + '" y="' + (ty + 26 * f) + '" width="' + (22 * f) + '" height="' + (5 * f) + '"/>'
+      + '</g>'
+      + '<path d="' + earL + '" fill="none" stroke="' + stroke + '" stroke-width="' + sw + '" stroke-linecap="round"/>'
+      + '<path d="' + earR + '" fill="none" stroke="' + stroke + '" stroke-width="' + sw + '" stroke-linecap="round"/>';
+  }
+
   function medalSVG(badge) {
     const p = palette.PALETTE[badge.img] || palette.PALETTE['full-5'];
     const uid = 'm' + (++medalSeq);
     const ring = palette.RING;
-    const leaf = p.leaf;
+    const gold = palette.GOLD;
+    const goldD = palette.GOLD_D;
+    const idx = { 5: 0, 10: 1, 30: 2, 50: 3, 100: 4 }[badge.need] || 0;
+    const cx = 50, cy = 76, r = 44, rd = 35;
+    // 顶部星芒（等级越高越多）
+    let stars = '';
+    if (idx > 0) {
+      const gap = 9, sx = cx - (idx - 1) * gap / 2;
+      for (let i = 0; i < idx; i++) stars += starSVG(sx + i * gap, 13, 4, gold);
+    }
+    // 放射光纹（16 扇形，ray1/ray2 交替）
+    let rays = '';
+    const N = 16;
+    for (let i = 0; i < N; i++) {
+      const a0 = i * 2 * Math.PI / N, a1 = (i + 1) * 2 * Math.PI / N;
+      const x0 = (cx + rd * Math.cos(a0)).toFixed(2), y0 = (cy + rd * Math.sin(a0)).toFixed(2);
+      const x1 = (cx + rd * Math.cos(a1)).toFixed(2), y1 = (cy + rd * Math.sin(a1)).toFixed(2);
+      rays += '<path d="M' + cx + ' ' + cy + ' L' + x0 + ' ' + y0
+        + ' A' + rd + ' ' + rd + ' 0 0 1 ' + x1 + ' ' + y1 + ' Z" fill="'
+        + (i % 2 ? p.ray2 : p.ray1) + '"/>';
+    }
+    const trophyTy = cy - rd * 0.42;
     return '<svg class="medal" viewBox="0 0 100 124" xmlns="http://www.w3.org/2000/svg">'
-      // 缎带
-      + '<path d="M35 8 L48 34 L26 44 L16 20 Z" fill="' + p.b1 + '"/>'
-      + '<path d="M65 8 L52 34 L74 44 L84 20 Z" fill="' + p.b2 + '"/>'
-      + '<path d="M48 34 L52 34 L58 52 L42 52 Z" fill="' + p.tail + '"/>'
-      // 外环（冷银金属）
       + '<defs>'
       + '<radialGradient id="' + uid + '-ring" cx=".5" cy=".38" r=".75">'
       + ring.map(function (s) { return '<stop offset="' + s.off + '" stop-color="' + s.c + '"/>'; }).join('')
@@ -98,21 +139,26 @@
       + '<radialGradient id="' + uid + '-disc" cx=".38" cy=".3" r=".8">'
       + '<stop offset="0" stop-color="' + p.c1 + '"/><stop offset="1" stop-color="' + p.c2 + '"/>'
       + '</radialGradient>'
+      + '<clipPath id="' + uid + '-clip"><circle cx="' + cx + '" cy="' + cy + '" r="' + (rd - 1) + '"/></clipPath>'
       + '</defs>'
-      + '<circle cx="50" cy="76" r="46" fill="url(#' + uid + '-ring)" stroke="' + palette.RING_STROKE + '" stroke-width="1.4"/>'
+      // 缎带
+      + '<path d="M35 8 L48 34 L26 44 L16 20 Z" fill="' + p.b1 + '"/>'
+      + '<path d="M65 8 L52 34 L74 44 L84 20 Z" fill="' + p.b2 + '"/>'
+      + '<path d="M48 34 L52 34 L58 52 L42 52 Z" fill="' + p.tail + '"/>'
+      // 外环（金色金属）
+      + '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="url(#' + uid + '-ring)" stroke="' + palette.RING_STROKE + '" stroke-width="1.4"/>'
       // 内盘
-      + '<circle cx="50" cy="76" r="36" fill="url(#' + uid + '-disc)"/>'
-      // 月桂（左右各三片叶）
-      + '<g fill="' + leaf + '">'
-      + '<ellipse cx="24" cy="86" rx="5" ry="2.4" transform="rotate(-38 24 86)"/>'
-      + '<ellipse cx="22" cy="78" rx="5" ry="2.4" transform="rotate(-16 22 78)"/>'
-      + '<ellipse cx="23" cy="70" rx="5" ry="2.4" transform="rotate(8 23 70)"/>'
-      + '<ellipse cx="76" cy="86" rx="5" ry="2.4" transform="rotate(38 76 86)"/>'
-      + '<ellipse cx="78" cy="78" rx="5" ry="2.4" transform="rotate(16 78 78)"/>'
-      + '<ellipse cx="77" cy="70" rx="5" ry="2.4" transform="rotate(-8 77 70)"/>'
-      + '</g>'
+      + '<circle cx="' + cx + '" cy="' + cy + '" r="' + rd + '" fill="url(#' + uid + '-disc)"/>'
+      // 放射光纹（裁剪）
+      + '<g clip-path="url(#' + uid + '-clip)">' + rays + '</g>'
+      // 细白环
+      + '<circle cx="' + cx + '" cy="' + cy + '" r="' + (rd - 4) + '" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="1"/>'
+      // 金杯
+      + trophySVG(cx, trophyTy, rd / 84, gold, goldD)
+      // 星芒
+      + stars
       // 中央数字
-      + '<text x="50" y="84" text-anchor="middle" font-size="21" font-weight="800" fill="' + p.num
+      + '<text x="' + cx + '" y="' + (cy + rd * 0.62).toFixed(1) + '" text-anchor="middle" font-size="20" font-weight="800" fill="' + p.num
       + '" stroke="' + p.numStroke + '" stroke-width=".8" font-family="inherit">' + badge.need + '</text>'
       + '</svg>';
   }
@@ -431,7 +477,7 @@
     // 品牌与年份
     ctx.fillStyle = 'rgba(255,255,255,.4)';
     ctx.font = '600 34px sans-serif';
-    ctx.fillText('超 能 跑 · 年 度 总 结', 90, 130);
+    ctx.fillText('破 风 册 · 年 度 总 结', 90, 130);
 
     ctx.fillStyle = '#D9F26B';
     ctx.font = '800 170px sans-serif';

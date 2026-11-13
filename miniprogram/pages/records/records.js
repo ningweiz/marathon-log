@@ -195,6 +195,6 @@ Page({
   },
 
   onShareTimeline() {
-    return { title: "超能跑 · " + store.all().length + " 场马拉松的成绩账本" };
+    return { title: "破风册 · " + store.all().length + " 场马拉松的成绩账本" };
   }
 });

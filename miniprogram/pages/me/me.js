@@ -366,7 +366,7 @@ Page({
       success: function (r) {
         if (r.tapIndex === 0) {
           const d = new Date();
-          const name = '超能跑备份-' + d.getFullYear() + fmt.pad(d.getMonth() + 1) + fmt.pad(d.getDate()) +
+          const name = '破风册备份-' + d.getFullYear() + fmt.pad(d.getMonth() + 1) + fmt.pad(d.getDate()) +
             '-' + fmt.pad(d.getHours()) + fmt.pad(d.getMinutes()) + '.json';
           shareTextFile(text, name, function () {
             wx.showToast({ title: '已发出', icon: 'success' });
@@ -376,7 +376,7 @@ Page({
           });
         } else if (r.tapIndex === 1) {
           const d = new Date();
-          const name = '超能跑成绩-' + d.getFullYear() + fmt.pad(d.getMonth() + 1) + fmt.pad(d.getDate()) + '.csv';
+          const name = '破风册成绩-' + d.getFullYear() + fmt.pad(d.getMonth() + 1) + fmt.pad(d.getDate()) + '.csv';
           shareTextFile(buildCsv(list), name, function () {
             wx.showToast({ title: '已发出', icon: 'success' });
           }, function () {
@@ -538,10 +538,10 @@ Page({
   /* ================= 分享 ================= */
 
   onShareAppMessage() {
-    return shareCover.withCover({ title: "超能跑 · 记录每一场马拉松", path: "/pages/index/index" });
+    return shareCover.withCover({ title: "破风册 · 记录每一场马拉松", path: "/pages/index/index" });
   },
 
   onShareTimeline() {
-    return { title: "超能跑 · 记录每一场马拉松" };
+    return { title: "破风册 · 记录每一场马拉松" };
   }
 });

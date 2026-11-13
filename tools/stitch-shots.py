@@ -57,7 +57,7 @@ def main():
     draw = ImageDraw.Draw(canvas)
 
     # 顶部标题
-    draw.text((PAD, PAD - 6), '超能跑 · 界面总览', font=font(44, True), fill=INK)
+    draw.text((PAD, PAD - 6), '破风册 · 界面总览', font=font(44, True), fill=INK)
     draw.text((PAD, PAD + 52),
               '微信小程序 · 马拉松成绩记录 · 9 个核心界面',
               font=font(20), fill=SUB)

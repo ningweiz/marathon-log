@@ -244,7 +244,7 @@ function drawFoot(ctx, model) {
   ctx.textBaseline = 'alphabetic';
   font(ctx, 22, 700);
   ctx.fillStyle = INK;
-  ctx.fillText('超能跑', 64, 930);
+  ctx.fillText('破风册', 64, 930);
 
   font(ctx, 18, 400);
   ctx.fillStyle = MUTED;

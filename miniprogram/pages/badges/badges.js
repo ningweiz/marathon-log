@@ -157,7 +157,7 @@ Page({
   onShareTimeline() {
     const s = this.data.summary;
     return {
-      title: '超能跑 · 全马半马各五级，我的徽章点亮了 ' + s.unlocked + '/' + s.total + ' 枚'
+      title: '破风册 · 全马半马各五级，我的徽章点亮了 ' + s.unlocked + '/' + s.total + ' 枚'
     };
   }
 });

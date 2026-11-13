@@ -4,7 +4,7 @@
        首启不再跳这里 —— 打开就是账本，登录提示只出现在添加赛事页顶部。 -->
   <block>
     <view class="hero">
-      <view class="hero-brand">超能跑</view>
+      <view class="hero-brand">破风册</view>
       <view class="hero-title">{{cloudOn ? '账号已就绪' : '先当本地账本用'}}</view>
       <view class="hero-sub">{{cloudOn ? '记录会存在云端。换手机、清缓存、重装微信，数据都还在。' : '现在没连云端，记录只在这台手机上。功能一样，换手机要手动导出。'}}</view>
     </view>

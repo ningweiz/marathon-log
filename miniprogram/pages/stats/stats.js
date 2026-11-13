@@ -315,6 +315,6 @@ Page({
   onShareTimeline() {
     const a = analyze(store.all());
     const pb = a.pbs.full || a.pbs.half;
-    return { title: pb ? "超能跑 · " + pb.typeLabel + " PB " + pb.timeText : "超能跑 · 数据账本" };
+    return { title: pb ? "破风册 · " + pb.typeLabel + " PB " + pb.timeText : "破风册 · 数据账本" };
   }
 });

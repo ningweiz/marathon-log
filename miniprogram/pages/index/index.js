@@ -76,16 +76,32 @@ Page({
     }
     this.setData({ navPad: navPad });
 
-    // 首启引导：第一次打开才出现，看完任意出口就不再打扰
+    // 首启引导：只在「没看过 且 本机一条记录都没有」时弹出。
+    // 已有记录的回归用户（换机云端拉回、早期版本升级、本机已有成绩）直接进主页，不再被「补录历史」引导挡住。
     let onboardDone = false;
     try { onboardDone = !!wx.getStorageSync(ONBOARD_KEY); } catch (e) { onboardDone = true; }
-    if (!onboardDone) this.setData({ showOnboard: true });
+    const localHasRecords = (store.all() || []).some(function (r) { return r && (r.chipTime > 0 || r.distance > 0); });
+    if (localHasRecords && !onboardDone) {
+      try { wx.setStorageSync(ONBOARD_KEY, 1); } catch (e) { /* 忽略 */ }
+    }
+    if (!onboardDone && !localHasRecords) this.setData({ showOnboard: true });
   },
 
   onShow() {
     if (typeof this.getTabBar === 'function' && this.getTabBar()) {
       this.getTabBar().setData({ selected: 0 });
     }
+    this.refresh();
+  },
+
+  /**
+   * 数据变更广播钩子（由 app.broadcastData 在云端 reconcile 拉回 / 登录态变化时调用）
+   * ------------------------------------------------------------------
+   * 首页首次显示时本机可能还是空的（换机、首次登录、清缓存后），
+   * 那时会按「无记录」误弹首启引导；云端把记录拉回本机后，app 通过
+   * 这个钩子通知首页重新取数，refresh() 里的补查会立即收起引导。
+   */
+  onAppData() {
     this.refresh();
   },
 
@@ -97,6 +113,15 @@ Page({
   refresh() {
     const raw = store.all();
     const a = analyze(raw);
+
+    // 首启引导补查：换机后云端把记录拉回来了，若引导还开着且现在已有记录，直接收起（不挡主页）
+    if (this.data.showOnboard) {
+      const nowHas = raw.some(function (r) { return r && (r.chipTime > 0 || r.distance > 0); });
+      if (nowHas) {
+        try { wx.setStorageSync(ONBOARD_KEY, 1); } catch (e) { /* 忽略 */ }
+        this.setData({ showOnboard: false });
+      }
+    }
     const yearNow = new Date().getFullYear();
 
     // ---- 主 PB：优先全马，没有全马则用半马 ----
@@ -307,7 +332,7 @@ Page({
     const n = this.data.totals ? this.data.totals.count : 0;
     const title = h
       ? '我跑了 ' + n + ' 场马拉松，全马 PB ' + h.timeText
-      : '超能跑 · 记录每一场马拉松';
+      : '破风册 · 记录每一场马拉松';
     return shareCover.withCover({ title: title, path: '/pages/index/index' });
   },
 
@@ -316,8 +341,8 @@ Page({
     const n = this.data.totals ? this.data.totals.count : 0;
     return {
       title: h
-        ? '超能跑 · ' + n + ' 场马拉松，PB ' + h.timeText
-        : '超能跑 · 记录每一场马拉松'
+        ? '破风册 · ' + n + ' 场马拉松，PB ' + h.timeText
+        : '破风册 · 记录每一场马拉松'
     };
   }
 });

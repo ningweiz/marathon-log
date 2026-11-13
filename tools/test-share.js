@@ -167,7 +167,7 @@ function check(n, c, d) {
   let p = await cover.refresh({ count: 12, fullPb: '3:42:18', halfPb: '1:38:02' });
   check('生成成功拿到路径', !!p, p);
   check('确实导出过一次', exportCount === 1, exportCount);
-  check('画面里写了主标题「超能跑」', drawTexts.indexOf('超能跑') >= 0, drawTexts);
+  check('画面里写了主标题「破风册」', drawTexts.indexOf('破风册') >= 0, drawTexts);
   check('画面里写了场次（已跑 12 场…）', drawTexts.some(function (t) { return t.indexOf('已跑 12 场') >= 0; }), drawTexts);
   check('画面里带上了全马 PB', drawTexts.some(function (t) { return t.indexOf('3:42:18') >= 0; }), drawTexts);
 
@@ -190,7 +190,7 @@ function check(n, c, d) {
   box = {};
   await cover.refresh({ count: 0, fullPb: '', halfPb: '' });
   check('零记录时说「记录每一场马拉松」', drawTexts.indexOf('记录每一场马拉松') >= 0, drawTexts);
-  check('零记录时标题照样在', drawTexts.indexOf('超能跑') >= 0, drawTexts);
+  check('零记录时标题照样在', drawTexts.indexOf('破风册') >= 0, drawTexts);
 
   // 降级：没有离屏 canvas 的基础库
   const canvasApi = wx.createOffscreenCanvas;

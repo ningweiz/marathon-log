@@ -727,6 +727,19 @@
   opacity: 0.82;
 }
 
+/* 「以前记过？登录找回」：轻入口，别抢主按钮的注意力 */
+.ob-restore {
+  margin-top: 34rpx;
+  text-align: center;
+  font-size: 24rpx;
+  color: #7C6CF0;
+  padding: 10rpx 0;
+}
+
+.ob-restore:active {
+  opacity: 0.7;
+}
+
 /* ================= 我的下一场 ================= */
 .tg {
   display: flex;

@@ -117,11 +117,38 @@ function shareTextFile(text, fileName, ok, fail) {
   });
 }
 
+/**
+ * 版本探针：正式版看得到版本号，开发 / 体验版直接标环境
+ * ------------------------------------------------------------------
+ * 排「改了没生效」最快的一招：让用户看一眼这行字，
+ * 就知道手机上跑的是线上正式版，还是他本地刚改的开发版。
+ * getAccountInfoSync 需基础库 ≥2.2.2（本项目 3.5.5，够用；以官方文档核实）。
+ */
+function buildVerText() {
+  let env = '';
+  let ver = '';
+  try {
+    const info = wx.getAccountInfoSync ? wx.getAccountInfoSync() : null;
+    const mp = info && info.miniProgram;
+    if (mp) {
+      ver = mp.version || '';
+      if (mp.envVersion === 'release') env = '正式版';
+      else if (mp.envVersion === 'trial') env = '体验版';
+      else if (mp.envVersion === 'develop') env = '开发版';
+    }
+  } catch (e) { /* 拿不到就不显示，不影响功能 */ }
+  const parts = [];
+  if (ver) parts.push('v' + ver);
+  if (env) parts.push(env);
+  return parts.join(' · ');
+}
+
 Page({
   data: {
     count: 0,
     totals: null,
     showHelp: false,
+    verText: buildVerText(),
     racesVersion: RACES_VERSION,
     raceCount: RACES.length,
     raceLib: { version: RACES_VERSION, count: RACES.length, sourceText: SOURCE_TEXT.builtin, autoText: '' },

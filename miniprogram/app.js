@@ -20,6 +20,9 @@ App({
     booting: true
   },
 
+  /** 启动对账结束后要执行的回调（页面用来「等数据就位再下结论」） */
+  _bootCbs: [],
+
   onLaunch() {
     const that = this;
 
@@ -61,11 +64,13 @@ App({
         // 云端有变化，通知页面重算
         that.globalData.dataVersion++;
       }
+      that.flushBootCbs();
       // 云端把记录拉回本机后，让当前页面重新取数。
       // 首页据此在「换机 / 首次登录」场景下收起首启引导（本机初始为空时曾误弹）。
       that.broadcastData();
     }).catch(function () {
       that.globalData.booting = false;
+      that.flushBootCbs();
       that.broadcastData();
     });
 
@@ -113,6 +118,31 @@ App({
     // 切后台/即将退出：把还没推的改动赶紧推一把。
     // 就算这次没推成功也不丢，dirty 标记还在，下次启动会对账。
     if (auth.isCloud()) sync.flush();
+  },
+
+  /**
+   * 等启动对账结束再执行
+   * ------------------------------------------------------------------
+   * 换机 / 清缓存 / 首次登录时，本机一开始是空的，云端历史要等
+   * auth.init → sync.reconcile 跑完才落地本机。
+   * 页面若在那一瞬间就按「本机空」下结论（比如弹首启引导），
+   * 用户看到的就是「明明有数据、却让我重新导入」。
+   * 所以：已结束立即执行；还在跑就排队，结束时统一回调。
+   */
+  whenReady(cb) {
+    if (typeof cb !== 'function') return;
+    if (!this.globalData.booting) { cb(); return; }
+    this._bootCbs = this._bootCbs || [];
+    this._bootCbs.push(cb);
+  },
+
+  /** 启动结束：把排队的回调一次性执行完（单个出错不影响其它页面） */
+  flushBootCbs() {
+    const cbs = this._bootCbs || [];
+    this._bootCbs = [];
+    for (let i = 0; i < cbs.length; i++) {
+      try { cbs[i](); } catch (e) { /* 忽略单个回调的错误 */ }
+    }
   },
 
   /**

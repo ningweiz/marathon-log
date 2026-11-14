@@ -1,7 +1,10 @@
 <view class="page top-{{topKind}}">
 
-  <!-- ================= 首启引导 ================= -->
-  <view class="ob" wx:if="{{showOnboard}}">
+  <!-- ================= 首启引导 =================
+       最后一道闸：只要首页已经有数据（hasData），引导就绝不显示。
+       这样即便云端拉回记录的时机和页面渲染错开，也不会出现
+       「明明有成绩，还让我导入历史成绩」。 -->
+  <view class="ob" wx:if="{{showOnboard && !hasData}}">
     <view class="ob-inner" style="padding-top:{{navPad + 40}}px">
       <view class="ob-eyebrow">MARATHON LOG</view>
       <view class="ob-title">先把过去的自己<text class="ob-em">记下来</text></view>
@@ -33,6 +36,10 @@
         <view class="ob-primary" bindtap="obImport">导入历史成绩</view>
         <view class="ob-ghost" bindtap="obAdd">先记一场</view>
       </view>
+
+      <!-- 云端已有档案但没拉回来时（换机 / 清了缓存 / 登录态丢了），
+           别让用户以为要重新录 —— 一键登录自动找回 -->
+      <view class="ob-restore" bindtap="obRestore">以前记过？登录微信自动找回 ›</view>
     </view>
   </view>
 

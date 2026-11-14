@@ -14,24 +14,6 @@ const SAMPLE = [
   '2026-04-19  武汉马拉松  3:02:31'
 ].join('\n');
 
-// 田协 / 中国马拉松平台成绩列表复制出来长这样（枪声、净成绩两列，取净成绩）
-const SAMPLE_TJ = [
-  '2024-11-03\t2024北京马拉松\t男子马拉松\t枪声成绩 03:30:12\t净成绩 03:28:45',
-  '2024-03-24\t2024无锡马拉松\t男子半程马拉松\t枪声成绩 01:35:20\t净成绩 01:34:58'
-].join('\n');
-
-// 成绩证书长这样（竖排标签），用来演示「截图 / 证书」这条路
-const SAMPLE_CERT = [
-  '2024北京马拉松',
-  '成绩证书',
-  '参赛号码：A12345',
-  '姓名：张三',
-  '比赛日期：2024-11-03',
-  '项目：马拉松',
-  '枪声成绩：03:30:12',
-  '净计时成绩：03:28:45'
-].join('\n');
-
 /** 宽松解析成绩：3:28:45 / 32845 / 3时28分 → 秒 */
 function parseTimeLoose(str) {
   if (!str) return 0;
@@ -69,7 +51,6 @@ Page({
     parsed: false,
     importing: false,
     fileName: '',
-    helpOpen: false,
     editingKey: '',
     // ---- 截图识别 ----
     ocrReady: false,
@@ -90,18 +71,6 @@ Page({
     }
   },
 
-  toggleHelp() {
-    this.setData({ helpOpen: !this.data.helpOpen });
-  },
-
-  onFillTjSample() {
-    this.setData({ raw: SAMPLE_TJ, parsed: false, items: [], stats: null }, this.onParse.bind(this, true));
-  },
-
-  onFillCertSample() {
-    this.setData({ raw: SAMPLE_CERT, parsed: false, items: [], stats: null }, this.onParse.bind(this, true));
-  },
-
   // ---------- 截图 / 证书 ----------
   onPickImages() {
     const that = this;
@@ -109,7 +78,7 @@ Page({
     if (!ocr.ready()) {
       wx.showModal({
         title: '一键识别还没开通',
-        content: '可以先用微信自带的「提取文字」，效果一样：长按图片 → 提取文字 → 复制 → 回到这里点「从剪贴板粘贴」。\n\n想开一键识别，看「格式帮助」里的说明。',
+        content: '可以先用微信自带的「提取文字」，效果一样：长按图片 → 提取文字 → 复制 → 回到这里点「从剪贴板粘贴」。',
         confirmText: '知道了',
         showCancel: false
       });

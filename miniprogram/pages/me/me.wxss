@@ -324,6 +324,14 @@
   letter-spacing: 0.5rpx;
 }
 
+/* 版本探针：一眼看出手机上跑的是哪个版本，排「改了没生效」用 */
+.foot-ver {
+  margin-top: 8rpx;
+  font-size: 18rpx;
+  color: #D2D2DE;
+  letter-spacing: 0.5rpx;
+}
+
 /* ================= 数据管理 · 同步状态小字 ================= */
 /* 同步是全自动的，这里只留一行状态字：点了进账号页看详情 */
 .sync-state.sync-ok { color: #2F6E56; }

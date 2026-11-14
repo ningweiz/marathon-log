@@ -175,6 +175,7 @@
     <view class="foot">
       <view class="foot-line"></view>
       <view class="foot-beian" wx:if="{{beianNo}}">{{beianNo}}</view>
+      <view class="foot-ver" wx:if="{{verText}}">{{verText}}</view>
     </view>
 
   </view>

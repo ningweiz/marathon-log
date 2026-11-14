@@ -4,6 +4,7 @@ const { analyze } = require('../../utils/pb');
 const fmt = require('../../utils/format');
 const tgt = require('../../utils/target');
 const shareCover = require('../../utils/share-cover');
+const signin = require('../../utils/signin');
 
 const ONBOARD_KEY = 'marathon_onboard_v1';
 const GOAL_KEY = 'marathon_year_goal_v1';
@@ -76,15 +77,75 @@ Page({
     }
     this.setData({ navPad: navPad });
 
-    // 首启引导：只在「没看过 且 本机一条记录都没有」时弹出。
-    // 已有记录的回归用户（换机云端拉回、早期版本升级、本机已有成绩）直接进主页，不再被「补录历史」引导挡住。
+    // 首启引导：不在这一瞬间下结论，等启动把云端数据拉完再判。
+    // 换机 / 清缓存 / 首次登录时，本机此刻还是空的，云端历史要等
+    // auth.init → sync.reconcile 跑完才落地。以前在这里按「本机空」直接弹，
+    // 就成了「数据明明有，还让我去导入」。现在交给 decideOnboard 统一判定。
+    this.decideOnboard();
+
+    // 兜底：弱网 / 云函数超时导致启动迟迟不结束时，1.5 秒后按当时本机状态判一次，
+    // 不让用户对着空页面干等（之后云端拉回仍会通过 onAppData 收起）。
+    const that = this;
+    this._obTimer = setTimeout(function () { that.decideOnboard(true); }, 1500);
+  },
+
+  onUnload() {
+    if (this._obTimer) {
+      clearTimeout(this._obTimer);
+      this._obTimer = null;
+    }
+  },
+
+  /**
+   * 决定要不要显示首启引导
+   * ------------------------------------------------------------------
+   * 判定顺序（任一命中即收口）：
+   *   1. 本机已有记录 → 认为早有账本，补写标记、绝不弹
+   *   2. 用户看过 / 关过引导（本地标记）→ 不弹
+   *   3. 本机空且启动对账还没结束 → 先不下结论，排队等 whenReady
+   *   4. 本机空且启动已结束（云端确实没数据）→ 弹
+   * @param {boolean} force 兜底强制判定：启动没按时结束也按当前状态判
+   */
+  decideOnboard(force) {
+    if (this._obDecided && !force) return;
+
     let onboardDone = false;
     try { onboardDone = !!wx.getStorageSync(ONBOARD_KEY); } catch (e) { onboardDone = true; }
-    const localHasRecords = (store.all() || []).some(function (r) { return r && (r.chipTime > 0 || r.distance > 0); });
-    if (localHasRecords && !onboardDone) {
-      try { wx.setStorageSync(ONBOARD_KEY, 1); } catch (e) { /* 忽略 */ }
+
+    const hasRecords = (store.all() || []).some(function (r) {
+      return r && (r.chipTime > 0 || r.distance > 0);
+    });
+
+    // 1. 有记录：把标记补上，以后永远不再判
+    if (hasRecords) {
+      if (!onboardDone) {
+        try { wx.setStorageSync(ONBOARD_KEY, 1); } catch (e) { /* 忽略 */ }
+      }
+      this._obDecided = true;
+      if (this.data.showOnboard) this.setData({ showOnboard: false });
+      return;
     }
-    if (!onboardDone && !localHasRecords) this.setData({ showOnboard: true });
+
+    // 2. 看过就不再打扰
+    if (onboardDone) {
+      this._obDecided = true;
+      return;
+    }
+
+    // 3. 本机空，但启动还没结束 —— 云端记录可能正在回来的路上，等它
+    const app = getApp();
+    const stillBooting = !!(app && app.globalData && app.globalData.booting);
+    if (stillBooting && !force) {
+      const that = this;
+      if (app.whenReady) {
+        app.whenReady(function () { that.decideOnboard(); });
+      }
+      return;
+    }
+
+    // 4. 确认是空账本，才弹引导
+    this._obDecided = true;
+    if (!this.data.showOnboard) this.setData({ showOnboard: true });
   },
 
   onShow() {
@@ -306,6 +367,43 @@ Page({
   obAdd() {
     this.dismissOnboard();
     wx.navigateTo({ url: '/pages/record-edit/record-edit' });
+  },
+
+  /**
+   * 引导页上的「以前记过？登录微信自动找回」
+   * ------------------------------------------------------------------
+   * 覆盖这种情况：账号本来有云端档案，但这台手机是新的 / 清了缓存 /
+   * 登录态丢了，启动时「登录」没成功 → 本机空 → 引导页弹出来。
+   * 用户看到「导入历史成绩」会以为数据没了，其实是没拉回来。
+   * 这里登录后立刻对账，有数据就收起引导并刷新首页。
+   */
+  obRestore() {
+    const that = this;
+    if (this._restoring) return;
+    this._restoring = true;
+
+    signin.signIn().then(function (r) {
+      that._restoring = false;
+      if (!r || !r.ok) {
+        // 点「先不用」是正常选择，不当失败提示
+        if (r && r.code === 'CANCEL') return;
+        wx.showToast({ title: (r && r.message) || '没登录成功，检查网络再试', icon: 'none', duration: 2600 });
+        return;
+      }
+
+      const has = (store.all() || []).some(function (x) {
+        return x && (x.chipTime > 0 || x.distance > 0);
+      });
+
+      if (has) {
+        try { wx.setStorageSync(ONBOARD_KEY, 1); } catch (e) { /* 忽略 */ }
+        that.setData({ showOnboard: false });
+        that.refresh();
+        wx.showToast({ title: r.syncNote || '已找回云端记录', icon: 'none', duration: 2400 });
+      } else {
+        wx.showToast({ title: '这个微信名下还没有记录，先记一场吧', icon: 'none', duration: 2600 });
+      }
+    });
   },
 
   /* ================= 首启引导结束 ================= */

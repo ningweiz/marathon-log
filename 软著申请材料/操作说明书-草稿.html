@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>破风册马拉松成绩管理软件 V1.0.0 操作说明书（草稿）</title>
+<style>
+  @page {
+    size: A4;
+    margin: 24mm 20mm 20mm;
+    @top-left {
+      content: "破风册马拉松成绩管理软件 V1.0.0";
+      font-family: "Microsoft YaHei", sans-serif;
+      font-size: 9pt;
+      color: #444;
+      vertical-align: middle;
+    }
+    @top-right {
+      content: "第 " counter(page) " 页 共 " counter(pages) " 页";
+      font-family: "Microsoft YaHei", sans-serif;
+      font-size: 9pt;
+      color: #444;
+      vertical-align: middle;
+    }
+  }
+  body { font-family: "Microsoft YaHei", "PingFang SC", sans-serif; color: #14140F; font-size: 12pt; line-height: 1.7; max-width: 800px; margin: 0 auto; padding: 24px; }
+  h1 { text-align: center; font-size: 20pt; margin: 12px 0 4px; }
+  .sub { text-align: center; color: #555; margin-bottom: 28px; }
+  h2 { font-size: 15pt; border-left: 5px solid #7C6CF0; padding-left: 10px; margin: 32px 0 10px; page-break-after: avoid; }
+  p, li { margin: 6px 0; }
+  table { border-collapse: collapse; width: 100%; margin: 10px 0; }
+  th, td { border: 1px solid #ccc; padding: 6px 10px; font-size: 11pt; text-align: left; }
+  th { background: #EFECFE; }
+  .shot { text-align: center; margin: 14px 0; page-break-inside: avoid; }
+  .shot img { max-width: 300px; border: 1px solid #ddd; border-radius: 8px; }
+  .cap { font-size: 10pt; color: #777; margin-top: 6px; }
+  .note { background: #FFF7E6; border-left: 4px solid #E8B93C; padding: 8px 12px; font-size: 11pt; margin: 12px 0; }
+  .cover-meta { margin: 40px auto 0; width: 70%; }
+  .cover-meta td { border: none; border-bottom: 1px solid #999; padding: 8px 4px; }
+</style>
+</head>
+<body>
+
+<h1>破风册马拉松成绩管理软件<br>操作说明书</h1>
+<div class="sub">版本号：V1.0.0　　文档密级：普通</div>
+
+<h2>1　软件概述</h2>
+<p>破风册马拉松成绩管理软件（以下简称"本软件"）是一款运行于微信客户端内的跑步成绩记录工具，用于记录马拉松及越野比赛成绩、自动识别个人最好成绩（PB）、管理赛事信息与徽章成就。</p>
+<table>
+  <tr><th>项目</th><th>内容</th></tr>
+  <tr><td>软件名称</td><td>破风册马拉松成绩管理软件（简称：破风册）</td></tr>
+  <tr><td>版本号</td><td>V1.0.0</td></tr>
+  <tr><td>运行环境</td><td>微信客户端 8.x 及以上；iOS 13+ / Android 8+ / HarmonyOS</td></tr>
+  <tr><td>开发语言</td><td>JavaScript / WXML / WXSS（前端），Node.js（云端函数）</td></tr>
+  <tr><td>开发方式</td><td>合作开发</td></tr>
+  <tr><td>程序规模</td><td>源程序 20954 行</td></tr>
+</table>
+
+<h2>2　启动软件</h2>
+<p>在微信中搜索小程序"破风册"，点击进入。首次打开显示首页账本界面；已有历史成绩的用户可登录微信账号自动找回云端数据。</p>
+<div class="shot"><img src="../shots/01-home.png" alt="首页"><div class="cap">图 1　软件首页（账本）</div></div>
+
+<h2>3　记录一场成绩</h2>
+<p>点击首页右下角"记一场成绩"按钮进入录入页：</p>
+<ol>
+  <li>选择赛事：从赛事库搜索选择，或选择手填模式自行填写赛事名称与城市；</li>
+  <li>填写比赛日期：默认为所选赛事今年的举办月份，可自行调整；</li>
+  <li>选择项目：全程、半程或自定义距离（越野按距离档位计）；</li>
+  <li>录入完赛时间、名次、号码布等可选信息，上传完赛证书照片（最多 9 张）；</li>
+  <li>点击保存：软件自动识别该成绩是否为当前项目的个人最好成绩并标记 PB。</li>
+</ol>
+<div class="shot"><img src="../shots/07-login.png" alt="录入"><div class="cap">图 2　录入页（含登录提示条）</div></div>
+
+<h2>4　查看战绩与统计</h2>
+<p>战绩页按时间/速度排序展示全部记录，当前 PB 行带花环徽记；顶部搜索框可按赛事名、城市、年份筛选。统计页展示总里程、总场次、城市覆盖、年度分布等汇总数据。</p>
+<div class="shot"><img src="../shots/02-records.png" alt="战绩"><div class="cap">图 3　战绩列表</div></div>
+<div class="shot"><img src="../shots/03-stats.png" alt="统计"><div class="cap">图 4　数据统计</div></div>
+
+<h2>5　成绩详情与证书照片</h2>
+<p>在战绩页点击任一记录进入详情页，可查看该场比赛的路线信息、成绩明细与证书照片；照片支持放大查看与删除，删除时同步清理云端副本。</p>
+<div class="shot"><img src="../shots/04-detail.png" alt="详情"><div class="cap">图 5　成绩详情</div></div>
+
+<h2>6　赛事库</h2>
+<p>赛事库内置全国 76 场马拉松赛事数据，支持按地区（华北/华东/华南/华中/西南/西北/东北/海外）与等级（A/B/C 类）筛选，可查看每场赛事的起终点、路线爬升、海拔与难度评分。点击小旗可标记"想跑 / 已报名 / 已中签 / 已完成 / 未完赛"五种状态。</p>
+<div class="shot"><img src="../shots/05-races.png" alt="赛事库"><div class="cap">图 6　赛事库</div></div>
+
+<h2>7　批量导入历史成绩</h2>
+<p>导入页支持两种方式：粘贴证书文本自动识别，或上传证书图片由云端识别（OCR）提取日期、赛事、项目与成绩，确认后批量写入账本。</p>
+<div class="shot"><img src="../shots/06-import.png" alt="导入"><div class="cap">图 7　批量导入</div></div>
+
+<h2>8　账号登录与数据同步</h2>
+<p>软件不收集手机号，仅使用微信身份（openid）标识账号。登录后成绩自动同步至云端；更换手机后登录同一微信账号即可自动找回全部数据。同步失败时"我的"页会显示错误提示与重试入口。</p>
+
+<h2>9　我的</h2>
+<p>"我的"页提供账号登录/退出、数据管理（立即同步一次、清除本机缓存）、注销账号（删除云端与本机全部数据，不可恢复）等功能，页脚显示当前版本号。</p>
+<div class="shot"><img src="../shots/08-me.png" alt="我的"><div class="cap">图 8　我的</div></div>
+
+<h2>10　徽章成就</h2>
+<p>徽章页展示按完赛等级与系列生成的奖牌徽章：5 场银灰起步、10/30 场渐绿、50 场墨绿深盘、100 场深紫盘；全马银缎带、半马墨缎带。徽章可生成分享图片。</p>
+<div class="shot"><img src="../shots/09-badges.png" alt="徽章"><div class="cap">图 9　徽章成就</div></div>
+
+<h2>11　年度总结与海报</h2>
+<p>年度总结页汇总指定年份的场次、里程、最快成绩与月度分布；可将年度总结生成海报并保存到手机相册或分享。</p>
+<div class="shot"><img src="../shots/10-year.png" alt="年度总结"><div class="cap">图 10　年度总结</div></div>
+
+<h2>12　分享</h2>
+<p>战绩、徽章、年度总结页均支持分享：可将内容生成 5:4 自定义封面图片转发给微信好友，或保存为海报图片。</p>
+<div class="shot"><img src="../shots/11-share.png" alt="转发卡片"><div class="cap">图 11　转发卡片</div></div>
+<div class="shot"><img src="../shots/12-yposter.png" alt="年度海报"><div class="cap">图 12　年度海报</div></div>
+
+<h2>13　技术支持</h2>
+<p>如在使用中遇到问题，可在小程序内"我的"页底部复制诊断信息，并通过微信小程序的反馈入口提交。</p>
+
+<div class="note"><b>提交前需人工完成的事：</b>①本说明书 PDF 已逐页加好页眉（软件名称 + 版本号 + 页码），无需再加；②截图建议换成本版本最新截图（当前 shots 为 10-28 导出）；③确认日期信息后导出 PDF 提交。</div>
+
+</body>
+</html>

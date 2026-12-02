@@ -1,0 +1,3001 @@
+破风册马拉松成绩管理软件 V1.0.0　　　　第 1 页　共 60 页
+// ===== 文件：miniprogram/app.js =====
+const store = require('./utils/store');
+const raceSync = require('./utils/race-sync');
+const routeSync = require('./utils/route-sync');
+const auth = require('./utils/auth');
+const sync = require('./utils/sync');
+const diag = require('./utils/diag');
+const pb = require('./utils/pb');
+const media = require('./utils/media');
+const shareCover = require('./utils/share-cover');
+
+App({
+  globalData: {
+    // 赛事库选中后暂存，供 record-edit 读取
+    pendingRace: null,
+    // 数据变更计数，页面 onShow 时对比决定是否重算
+    dataVersion: 0,
+    // 登录态快照，方便页面不做额外请求就能读
+    auth: null,
+    // 启动同步是否还在进行，登录页会等它
+    booting: true
+  },
+
+  /** 启动对账结束后要执行的回调（页面用来「等数据就位再下结论」） */
+  _bootCbs: [],
+
+  onLaunch() {
+    const that = this;
+
+    // 1. 准备本机数据（不再灌示例，新用户从空白账本开始；旧示例会在升级时清掉）
+    store.init();
+
+    // 2. 赛事库：先读本地缓存，再静默检查云端
+    raceSync.init();
+
+    // 2.1 路书自动对齐：赛事库换版本后，老记录的起终点跟着更新
+    //     （你自己改过的路线永远优先，示例数据不动）
+    raceSync.setOnChange(function () { routeSync.refresh(); });
+    routeSync.refresh();
+
+    // 2.5 登录：不在启动时拦人
+    //     首屏就是账本本身，谁都能直接记。登录提示只出现在
+    //     「添加赛事」页顶部（utils/signin.js + record-edit），点不点都不影响保存。
+    //     微信身份本身是静默换的（wx.login 不弹窗），所以不等用户点头也能拿到 openid；
+    //     只是没登录就不往云端推，也不会有换手机找回的保障。
+
+    // 2.6 网络恢复时补推一次：地铁里记的那几场，出站就自动上去
+    if (wx.onNetworkStatusChange) {
+      wx.onNetworkStatusChange(function (res) {
+        if (res && res.isConnected && auth.isCloud()) sync.flush();破风册马拉松成绩管理软件 V1.0.0　　　　第 2 页　共 60 页
+      });
+    }
+
+    // 3. 身份 + 数据对齐
+    //    没有配云开发时 auth.init 立即返回 null 态，下面整段自动跳过，
+    //    小程序照常以「纯本地账本」运行，不会卡在启动页。
+    auth.init().then(function (st) {
+      that.globalData.auth = st;
+      if (!st || !st.loggedIn) return null;
+      // 首次对齐：拉云端合并 → 再推本地独有的
+      return sync.reconcile();
+    }).then(function (r) {
+      that.globalData.booting = false;
+      if (r && r.pull && (r.pull.added || r.pull.updated || r.pull.removed)) {
+        // 云端有变化，通知页面重算
+        that.globalData.dataVersion++;
+      }
+      that.flushBootCbs();
+      // 云端把记录拉回本机后，让当前页面重新取数。
+      // 首页据此在「换机 / 首次登录」场景下收起首启引导（本机初始为空时曾误弹）。
+      that.broadcastData();
+    }).catch(function () {
+      that.globalData.booting = false;
+      that.flushBootCbs();
+      that.broadcastData();
+    });
+
+    // 4. 兜底：本机照片补传云端
+    //    用户可能在上次绑定后断网、或中途退出，那批照片就还留在本机。
+    //    这里延迟一点跑，不抢启动；没有待传的图会立刻返回。
+    setTimeout(function () { that.migrateLocalPhotos(true); }, 3000);
+  },
+
+  /**
+   * 兜底：线上出错时把现场记在本机
+   * ------------------------------------------------------------------
+   * 小程序没有服务端日志，用户说「打不开」时你手上什么都没有。
+   * 这三行把「哪一页、什么错」留在本机，
+   * 「我的 → 复制诊断信息」能捞出来发给开发者。
+   */
+  onError(err) {
+    diag.record('error', err);
+  },
+
+  onUnhandledRejection(res) {
+    diag.record('rejection', (res && res.reason) || res);
+  },
+
+  onPageNotFound(res) {
+    diag.record('404', (res && res.path) || '');破风册马拉松成绩管理软件 V1.0.0　　　　第 3 页　共 60 页
+    wx.reLaunch({ url: '/pages/index/index' });
+  },
+
+  onShow() {
+    // 从后台回来时刷新版本号，保证数据一致
+    this.globalData.dataVersion++;
+
+    // 顺手把离线期间攒下的改动推上去（没网就静默失败，不打扰用户）
+    if (auth.isCloud()) {
+      sync.flush();
+    }
+
+    // 分享封面：提前在后台画好，onShareAppMessage 才有东西可交
+    const that = this;
+    setTimeout(function () { that.refreshShareCover(); }, 800);
+  },
+
+  onHide() {
+    // 切后台/即将退出：把还没推的改动赶紧推一把。
+    // 就算这次没推成功也不丢，dirty 标记还在，下次启动会对账。
+    if (auth.isCloud()) sync.flush();
+  },
+
+  /**
+   * 等启动对账结束再执行
+   * ------------------------------------------------------------------
+   * 换机 / 清缓存 / 首次登录时，本机一开始是空的，云端历史要等
+   * auth.init → sync.reconcile 跑完才落地本机。
+   * 页面若在那一瞬间就按「本机空」下结论（比如弹首启引导），
+   * 用户看到的就是「明明有数据、却让我重新导入」。
+   * 所以：已结束立即执行；还在跑就排队，结束时统一回调。
+   */
+  whenReady(cb) {
+    if (typeof cb !== 'function') return;
+    if (!this.globalData.booting) { cb(); return; }
+    this._bootCbs = this._bootCbs || [];
+    this._bootCbs.push(cb);
+  },
+
+  /** 启动结束：把排队的回调一次性执行完（单个出错不影响其它页面） */
+  flushBootCbs() {
+    const cbs = this._bootCbs || [];
+    this._bootCbs = [];
+    for (let i = 0; i < cbs.length; i++) {
+      try { cbs[i](); } catch (e) { /* 忽略单个回调的错误 */ }
+    }
+  },
+
+  /**
+   * 数据变更后广播给当前页面栈破风册马拉松成绩管理软件 V1.0.0　　　　第 4 页　共 60 页
+   * ------------------------------------------------------------------
+   * 微信没有跨页响应式，app 层数据变化（云端 reconcile 拉回、登录态变化、
+   * 写操作 touch）默认不会驱动已显示的页面重算。
+   * 这里统一遍历页面栈，对实现了 onAppData 钩子的页面调用它。
+   * 首页（index）用它来在「本机初始为空、云端拉回记录」后收起首启引导；
+   * 其它页不实现该钩子则完全不受影响。
+   */
+  broadcastData() {
+    try {
+      const pages = getCurrentPages() || [];
+      for (let i = 0; i < pages.length; i++) {
+        const p = pages[i];
+        if (p && typeof p.onAppData === 'function') p.onAppData();
+      }
+    } catch (e) { /* 忽略 */ }
+  },
+
+  /** 数据被写操作后调用，通知各页面刷新 */
+  touch() {
+    this.globalData.dataVersion++;
+
+    // 记录变了，封面上的场次/PB 也可能变了。合并一段延迟，避免连录时反复重画
+    const that = this;
+    clearTimeout(this._coverTimer);
+    this._coverTimer = setTimeout(function () { that.refreshShareCover(); }, 1500);
+  },
+
+  /**
+   * 分享封面：内容签名没变就直接复用，变了才重画
+   * 放在启动后和写操作后调，不要在 onShareAppMessage 里调（那里必须同步）
+   */
+  refreshShareCover() {
+    try {
+      const list = store.all();
+      const a = pb.analyze(list);
+      const full = a && a.pbs && a.pbs.full;
+      const half = a && a.pbs && a.pbs.half;
+      shareCover.refresh({
+        count: list.length,
+        fullPb: full ? full.timeText : '',
+        halfPb: half ? half.timeText : ''
+      });
+    } catch (e) {
+      // 封面画不出来不影响任何功能，微信会自动截首屏顶上
+      diag.record('cover', e);
+    }
+  },
+
+  /**
+   * 把本机照片补传到云（幂等，已上云的会跳过）破风册马拉松成绩管理软件 V1.0.0　　　　第 5 页　共 60 页
+   * @param {boolean} silent 启动兜底时静默跑；绑定成功时由登录页自己带 loading 调
+   * @returns {Promise<number>} 本次成功上传的张数
+   */
+  migrateLocalPhotos(silent) {
+    const that = this;
+
+    if (!auth.isCloud()) return Promise.resolve(0);
+
+    const list = store.all();
+    const has = list.some(function (r) {
+      return Array.isArray(r.photos) && r.photos.some(function (p) { return media.isLocalFile(p); });
+    });
+    if (!has) return Promise.resolve(0);
+
+    return media.migratePhotos(list).then(function (res) {
+      if (!res || !res.ok || !res.changed.length) {
+        // 有图但一张都没成，多半是文件已经不在本机了
+        if (!silent && res && res.missing) {
+          wx.showToast({ title: '有 ' + res.missing + ' 张在本机已找不到', icon: 'none', duration: 2600 });
+        }
+        return 0;
+      }
+
+      let n = 0;
+      res.changed.forEach(function (c) {
+        const rec = store.get(c.id);
+        if (!rec) return;
+        rec.photos = c.photos;
+        store.save(rec);       // 走正常保存链路：标 dirty → 自动同步上云
+        n++;
+      });
+
+      if (n) that.globalData.dataVersion++;
+      return res.uploaded;
+    }).catch(function () { return 0; });
+  },
+
+  /** 登录状态变化后调用，让所有页面重新取数 */
+  onAuthChange() {
+    this.globalData.auth = auth.snapshot();
+    this.globalData.dataVersion++;
+    // 登录成功往往伴随一次 reconcile 把云端历史拉回本机，
+    // 这里一并广播，首页据此收起「换机 / 首次登录」误弹的引导。
+    this.broadcastData();
+  }
+});
+
+// ===== 文件：miniprogram/app.json =====
+{
+  "pages": [破风册马拉松成绩管理软件 V1.0.0　　　　第 6 页　共 60 页
+    "pages/index/index",
+    "pages/records/records",
+    "pages/stats/stats",
+    "pages/year/year",
+    "pages/record-detail/record-detail",
+    "pages/record-edit/record-edit",
+    "pages/race-picker/race-picker",
+    "pages/import/import",
+    "pages/badges/badges",
+    "pages/target/target",
+    "pages/login/login",
+    "pages/me/me"
+  ],
+  "window": {
+    "backgroundTextStyle": "dark",
+    "navigationBarBackgroundColor": "#F6F6FA",
+    "navigationBarTitleText": "破风册",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#F6F6FA",
+    "backgroundColorTop": "#F6F6FA",
+    "backgroundColorBottom": "#F6F6FA"
+  },
+  "tabBar": {
+    "custom": true,
+    "color": "#8B8B9C",
+    "selectedColor": "#7C6CF0",
+    "backgroundColor": "#FFFFFF",
+    "borderStyle": "white",
+    "list": [
+      { "pagePath": "pages/index/index", "text": "主页" },
+      { "pagePath": "pages/records/records", "text": "战绩" },
+      { "pagePath": "pages/stats/stats", "text": "数据" },
+      { "pagePath": "pages/me/me", "text": "我的" }
+    ]
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json",
+  "lazyCodeLoading": "requiredComponents",
+  "__usePrivacyCheck__": true
+}
+
+// ===== 文件：miniprogram/app.wxss =====
+/* ==========================================================
+   破风册 · 全局样式
+   设计基调：清爽的运动数据面板
+   冷灰纸底 / 纯白大圆角卡片 / 墨黑大字 / 紫罗兰主色 / 柠檬绿点睛
+   ========================================================== */
+
+@import "./styles/icons.wxss";
+@import "./styles/badges.wxss";破风册马拉松成绩管理软件 V1.0.0　　　　第 7 页　共 60 页
+
+page {
+  --ink: #14140F;
+  --ink-2: #4A4A55;
+  --sub: #8B8B9C;
+  --line: #EDEDF2;
+  --paper: #F6F6FA;
+  --card: #FFFFFF;
+
+  /* 主色 */
+  --accent: #7C6CF0;        /* 紫罗兰 */
+  --accent-2: #C9A227;      /* 金：里程碑 */
+  --accent-3: #14140F;      /* 墨黑：辅助 */
+  --accent-4: #0E8F5F;      /* 墨绿：正向 */
+  --accent-soft: #EFECFE;
+  --lime: #D9F26B;          /* 柠檬绿：行动点睛 */
+  --green: #0E8F5F;
+  --gold: #C9A227;
+
+  /* 主色 / 深底 */
+  --grad: #7C6CF0;
+  --grad-3: #7C6CF0;
+  --shadow-card: 0 8rpx 28rpx rgba(52, 44, 122, 0.06);
+  --grad-deep: #14140F;
+
+  background-color: var(--paper);
+  color: var(--ink);
+  font-family: -apple-system, "PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif;
+  font-size: 28rpx;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+view, text, scroll-view, button, input, textarea, picker {
+  box-sizing: border-box;
+}
+
+/* ---------- 数字：等宽，运动数据感 ---------- */
+.num {
+  font-family: "DIN Alternate", "SF Pro Display", "Helvetica Neue", Arial, sans-serif;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum";
+  letter-spacing: -0.5rpx;
+}
+
+/* ---------- 布局 ---------- */
+.page {
+  min-height: 100vh;
+  padding-bottom: calc(140rpx + env(safe-area-inset-bottom));
+}破风册马拉松成绩管理软件 V1.0.0　　　　第 8 页　共 60 页
+
+.wrap {
+  padding: 0 32rpx;
+}
+
+.card {
+  background: var(--card);
+  border-radius: 28rpx;
+  padding: 32rpx;
+  box-shadow: var(--shadow-card);
+}
+
+.card + .card {
+  margin-top: 20rpx;
+}
+
+/* ---------- 文字层级 ---------- */
+.eyebrow {
+  font-size: 20rpx;
+  letter-spacing: 3rpx;
+  text-transform: uppercase;
+  color: var(--sub);
+  font-weight: 600;
+}
+
+.h1 {
+  font-size: 52rpx;
+  font-weight: 700;
+  letter-spacing: -1rpx;
+  line-height: 1.15;
+}
+
+.h2 {
+  font-size: 34rpx;
+  font-weight: 700;
+  letter-spacing: -0.5rpx;
+}
+
+.sub {
+  font-size: 24rpx;
+  color: var(--sub);
+}
+
+/* ---------- 章节标题：左侧竖条 ---------- */
+.section {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 40rpx 0 20rpx;
+}破风册马拉松成绩管理软件 V1.0.0　　　　第 9 页　共 60 页
+
+.section-title {
+  font-size: 26rpx;
+  font-weight: 700;
+  letter-spacing: 1rpx;
+  position: relative;
+  padding-left: 18rpx;
+}
+
+.section-title::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 6rpx;
+  height: 26rpx;
+  background: var(--grad);
+  border-radius: 3rpx;
+}
+
+.section-more {
+  font-size: 22rpx;
+  color: var(--sub);
+}
+
+/* ---------- 标签 ---------- */
+.tag {
+  display: inline-block;
+  font-size: 20rpx;
+  line-height: 1;
+  padding: 8rpx 12rpx;
+  border-radius: 8rpx;
+  background: #F0F0F6;
+  color: var(--ink-2);
+  margin-right: 8rpx;
+}
+
+.tag-accent {
+  background: #F6FBDD;
+  color: #2A3306;
+  font-weight: 700;
+}
+
+.tag-ink {
+  background: #14140F;
+  color: #fff;
+  font-weight: 700;
+}
+破风册马拉松成绩管理软件 V1.0.0　　　　第 10 页　共 60 页
+.tag-green {
+  background: #E7F6EF;
+  color: #0E8F5F;
+  font-weight: 700;
+}
+
+/* ---------- 按钮 ---------- */
+.btn {
+  height: 92rpx;
+  line-height: 92rpx;
+  border-radius: 46rpx;
+  text-align: center;
+  font-size: 30rpx;
+  font-weight: 600;
+  border: none;
+}
+
+.btn::after {
+  border: none;
+}
+
+.btn-primary {
+  background: #14140F;
+  color: #fff;
+}
+
+.btn-accent {
+  background: #7C6CF0;
+  color: #fff;
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--ink);
+  border: 2rpx solid var(--line);
+}
+
+.btn:active {
+  opacity: 0.8;
+}
+
+/* ---------- 空状态 ---------- */
+.empty {
+  padding: 100rpx 40rpx;
+  text-align: center;
+}
+
+.empty-icon {
+  font-size: 72rpx;
+  opacity: 0.25;破风册马拉松成绩管理软件 V1.0.0　　　　第 11 页　共 60 页
+  margin-bottom: 24rpx;
+}
+
+.empty-title {
+  font-size: 30rpx;
+  font-weight: 600;
+  margin-bottom: 12rpx;
+}
+
+.empty-desc {
+  font-size: 24rpx;
+  color: var(--sub);
+  line-height: 1.7;
+}
+
+/* ---------- 分隔线 ---------- */
+.hr {
+  height: 2rpx;
+  background: var(--line);
+  margin: 24rpx 0;
+}
+
+/* ---------- 弹性工具类 ---------- */
+.flex {
+  display: flex;
+  align-items: center;
+}
+
+.flex-between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.flex-1 {
+  flex: 1;
+  min-width: 0;
+}
+
+.ellipsis {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* ---------- 悬浮添加按钮（多个页面共用） ---------- */
+.fab {
+  position: fixed;
+  right: 36rpx;
+  bottom: calc(150rpx + env(safe-area-inset-bottom));破风册马拉松成绩管理软件 V1.0.0　　　　第 12 页　共 60 页
+  width: 108rpx;
+  height: 108rpx;
+  border-radius: 54rpx;
+  background: var(--lime);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 10rpx 30rpx rgba(52, 44, 122, 0.18);
+  z-index: 90;
+}
+
+.fab:active {
+  transform: scale(0.92);
+}
+
+.fab-plus {
+  color: #14140F;
+  font-size: 56rpx;
+  font-weight: 300;
+  line-height: 1;
+  margin-top: -4rpx;
+}
+
+// ===== 文件：miniprogram/pages/index/index.js =====
+const store = require('../../utils/store');
+const auth = require('../../utils/auth');
+const { analyze } = require('../../utils/pb');
+const fmt = require('../../utils/format');
+const tgt = require('../../utils/target');
+const shareCover = require('../../utils/share-cover');
+const signin = require('../../utils/signin');
+
+const ONBOARD_KEY = 'marathon_onboard_v1';
+const GOAL_KEY = 'marathon_year_goal_v1';
+
+/** 读取今年目标（跨年自动作废，不打扰用户） */
+function readGoal(year) {
+  try {
+    const v = wx.getStorageSync(GOAL_KEY);
+    if (v && Number(v.year) === year) return Number(v.goal) || 0;
+  } catch (e) { /* 忽略 */ }
+  return 0;
+}
+
+/** 目标视图模型：进度百分比 + 一句人话 */
+function buildGoal(year, done) {
+  const goal = readGoal(year);
+  if (!goal) return { goal: 0, done: done, pct: 0, tip: '', achieved: false };
+
+  const pct = Math.min(100, Math.round((done / goal) * 100));破风册马拉松成绩管理软件 V1.0.0　　　　第 13 页　共 60 页
+  const achieved = done >= goal;
+  return {
+    goal: goal,
+    done: done,
+    pct: pct,
+    achieved: achieved,
+    tip: achieved
+      ? (done > goal ? '已达成 · 超额 ' + (done - goal) + ' 场' : '目标达成 · 正好跑满')
+      : '还差 ' + (goal - done) + ' 场'
+  };
+}
+
+Page({
+  data: {
+    navPad: 88,
+    ready: false,
+    hasData: false,
+    // 首启引导
+    showOnboard: false,
+    topKind: 'tg',
+    cloudOn: false,
+    // 我的下一场
+    target: null,
+    // 主页背景标语（竖排两列：右列先读）
+    sloganCols: [
+      { id: 'a', chars: '为自己跑的每一步'.split('') },
+      { id: 'b', chars: '都值得记下来'.split('') }
+    ],
+    hero: null,
+    subPB: null,
+    totals: null,
+    spanText: '',
+    recent: [],
+    yearBars: [],
+    yearNow: 2026,
+    yearCount: 0,
+    goal: { goal: 0, done: 0, pct: 0, tip: '', achieved: false }
+  },
+
+  onLoad() {
+    // 计算状态栏 + 胶囊按钮高度，避免内容被挡住
+    let navPad = 88;
+    try {
+      const win = wx.getWindowInfo ? wx.getWindowInfo() : wx.getSystemInfoSync();
+      const menu = wx.getMenuButtonBoundingClientRect();
+      const statusBar = win.statusBarHeight || 20;
+      const navH = (menu.top - statusBar) * 2 + menu.height;
+      navPad = statusBar + (isNaN(navH) ? 44 : navH) + 10;
+    } catch (e) {
+      navPad = 88;破风册马拉松成绩管理软件 V1.0.0　　　　第 14 页　共 60 页
+    }
+    this.setData({ navPad: navPad });
+
+    // 首启引导：不在这一瞬间下结论，等启动把云端数据拉完再判。
+    // 换机 / 清缓存 / 首次登录时，本机此刻还是空的，云端历史要等
+    // auth.init → sync.reconcile 跑完才落地。以前在这里按「本机空」直接弹，
+    // 就成了「数据明明有，还让我去导入」。现在交给 decideOnboard 统一判定。
+    this.decideOnboard();
+
+    // 兜底：弱网 / 云函数超时导致启动迟迟不结束时，1.5 秒后按当时本机状态判一次，
+    // 不让用户对着空页面干等（之后云端拉回仍会通过 onAppData 收起）。
+    const that = this;
+    this._obTimer = setTimeout(function () { that.decideOnboard(true); }, 1500);
+  },
+
+  onUnload() {
+    if (this._obTimer) {
+      clearTimeout(this._obTimer);
+      this._obTimer = null;
+    }
+  },
+
+  /**
+   * 决定要不要显示首启引导
+   * ------------------------------------------------------------------
+   * 判定顺序（任一命中即收口）：
+   *   1. 本机已有记录 → 认为早有账本，补写标记、绝不弹
+   *   2. 用户看过 / 关过引导（本地标记）→ 不弹
+   *   3. 本机空且启动对账还没结束 → 先不下结论，排队等 whenReady
+   *   4. 本机空且启动已结束（云端确实没数据）→ 弹
+   * @param {boolean} force 兜底强制判定：启动没按时结束也按当前状态判
+   */
+  decideOnboard(force) {
+    if (this._obDecided && !force) return;
+
+    let onboardDone = false;
+    try { onboardDone = !!wx.getStorageSync(ONBOARD_KEY); } catch (e) { onboardDone = true; }
+
+    const hasRecords = (store.all() || []).some(function (r) {
+      return r && (r.chipTime > 0 || r.distance > 0);
+    });
+
+    // 1. 有记录：把标记补上，以后永远不再判
+    if (hasRecords) {
+      if (!onboardDone) {
+        try { wx.setStorageSync(ONBOARD_KEY, 1); } catch (e) { /* 忽略 */ }
+      }
+      this._obDecided = true;
+      if (this.data.showOnboard) this.setData({ showOnboard: false });
+      return;破风册马拉松成绩管理软件 V1.0.0　　　　第 15 页　共 60 页
+    }
+
+    // 2. 看过就不再打扰
+    if (onboardDone) {
+      this._obDecided = true;
+      return;
+    }
+
+    // 3. 本机空，但启动还没结束 —— 云端记录可能正在回来的路上，等它
+    const app = getApp();
+    const stillBooting = !!(app && app.globalData && app.globalData.booting);
+    if (stillBooting && !force) {
+      const that = this;
+      if (app.whenReady) {
+        app.whenReady(function () { that.decideOnboard(); });
+      }
+      return;
+    }
+
+    // 4. 确认是空账本，才弹引导
+    this._obDecided = true;
+    if (!this.data.showOnboard) this.setData({ showOnboard: true });
+  },
+
+  onShow() {
+    if (typeof this.getTabBar === 'function' && this.getTabBar()) {
+      this.getTabBar().setData({ selected: 0 });
+    }
+    this.refresh();
+  },
+
+  /**
+   * 数据变更广播钩子（由 app.broadcastData 在云端 reconcile 拉回 / 登录态变化时调用）
+   * ------------------------------------------------------------------
+   * 首页首次显示时本机可能还是空的（换机、首次登录、清缓存后），
+   * 那时会按「无记录」误弹首启引导；云端把记录拉回本机后，app 通过
+   * 这个钩子通知首页重新取数，refresh() 里的补查会立即收起引导。
+   */
+  onAppData() {
+    this.refresh();
+  },
+
+  onPullDownRefresh() {
+    this.refresh();
+    wx.stopPullDownRefresh();
+  },
+
+  refresh() {
+    const raw = store.all();
+    const a = analyze(raw);破风册马拉松成绩管理软件 V1.0.0　　　　第 16 页　共 60 页
+
+    // 首启引导补查：换机后云端把记录拉回来了，若引导还开着且现在已有记录，直接收起（不挡主页）
+    if (this.data.showOnboard) {
+      const nowHas = raw.some(function (r) { return r && (r.chipTime > 0 || r.distance > 0); });
+      if (nowHas) {
+        try { wx.setStorageSync(ONBOARD_KEY, 1); } catch (e) { /* 忽略 */ }
+        this.setData({ showOnboard: false });
+      }
+    }
+    const yearNow = new Date().getFullYear();
+
+    // ---- 主 PB：优先全马，没有全马则用半马 ----
+    let hero = null;
+    let subPB = null;
+
+    if (a.pbs.full) {
+      hero = this.buildHero(a.pbs.full, '全程马拉松');
+      if (a.pbs.half) subPB = this.buildPB(a.pbs.half);
+    } else if (a.pbs.half) {
+      hero = this.buildHero(a.pbs.half, '半程马拉松');
+    } else {
+      const keys = Object.keys(a.pbs);
+      if (keys.length) hero = this.buildHero(a.pbs[keys[0]], a.pbs[keys[0]].typeFull);
+    }
+
+    // ---- 统计条 ----
+    const totals = a.totals;
+    const spanText = totals.minYear
+      ? totals.minYear + ' — ' + totals.maxYear + ' · ' + totals.span + ' 年'
+      : '';
+
+    // ---- 最近 3 场 ----
+    const recent = a.list.filter(function (r) { return r._valid; }).slice(0, 3);
+
+    // ---- 年度柱状（最近 8 年） ----
+    const yearBars = a.yearStats.slice(-8).map(function (y) {
+      return {
+        year: String(y.year).slice(2),
+        fullYear: y.year,
+        count: y.count,
+        barPct: y.barPct,
+        active: y.year === yearNow
+      };
+    });
+
+    const yStat = a.yearStats.filter(function (y) { return y.year === yearNow; })[0];
+
+    // 目标赛事如果也在赛事库里标过状态（已报名 / 已中签），卡片上直接挂出来
+    const goalRace = tgt.get();
+    const targetView = tgt.view(goalRace);破风册马拉松成绩管理软件 V1.0.0　　　　第 17 页　共 60 页
+    if (targetView && goalRace && goalRace.raceId) {
+      const st = store.raceStatus(goalRace.raceId);
+      targetView.statusText = store.STATUS_MAP[st] || '';
+      targetView.statusClass = st ? 'tg-st-' + st : '';
+    }
+
+    this.setData({
+      ready: true,
+      hasData: totals.count > 0,
+      hero: hero,
+      subPB: subPB,
+      totals: totals,
+      spanText: spanText,
+      recent: recent,
+      yearBars: yearBars,
+      yearNow: yearNow,
+      yearCount: yStat ? yStat.count : 0,
+      goal: buildGoal(yearNow, yStat ? yStat.count : 0),
+      // 谁排在 hero 下面，就由谁向上压 72rpx（负边距只给第一个块，避免压住下一张卡）
+      topKind: 'tg',
+      // 底部那句「数据存在哪」要跟着真实状态走：已连云端就说云端，没连就说本机
+      cloudOn: auth.isCloud(),
+      target: targetView
+    });
+  },
+
+  buildHero(pb, label) {
+    return {
+      label: label,
+      timeText: pb.timeText,
+      paceText: pb.paceText,
+      raceName: pb.raceName,
+      dateText: pb.record._dateInfo.y + '.' + pb.record._dateInfo.md,
+      count: this.countByType(pb.type)
+    };
+  },
+
+  buildPB(pb) {
+    return {
+      label: pb.typeLabel,
+      timeText: pb.timeText,
+      paceText: pb.paceText,
+      raceName: pb.raceName,
+      dateText: pb.record._dateInfo.y + '.' + pb.record._dateInfo.md
+    };
+  },
+
+  countByType(type) {
+    const raw = store.all();
+    let n = 0;破风册马拉松成绩管理软件 V1.0.0　　　　第 18 页　共 60 页
+    for (let i = 0; i < raw.length; i++) {
+      if (raw[i].type === type && raw[i].chipTime > 0) n++;
+    }
+    return n;
+  },
+
+  goDetail(e) {
+    wx.navigateTo({ url: '/pages/record-detail/record-detail?id=' + e.currentTarget.dataset.id });
+  },
+
+  goAdd() {
+    wx.navigateTo({ url: '/pages/record-edit/record-edit' });
+  },
+
+  goRecords() {
+    wx.switchTab({ url: '/pages/records/records' });
+  },
+
+  goStats() {
+    wx.switchTab({ url: '/pages/stats/stats' });
+  },
+
+  /* ================= 今年目标 ================= */
+
+  /** 面板：常用档位一键选，不够再自定义 */
+  onEditGoal() {
+    const that = this;
+    const cur = (this.data.goal && this.data.goal.goal) || 0;
+    const items = ['3 场', '5 场', '10 场', '12 场', '自定义…'];
+    if (cur) items.push('清除目标');
+
+    wx.showActionSheet({
+      itemList: items,
+      success: function (r) {
+        if (r.tapIndex < 4) { that.setGoal([3, 5, 10, 12][r.tapIndex]); return; }
+        if (r.tapIndex === 4) { that.askGoalNumber(); return; }
+        that.clearGoal();
+      }
+    });
+  },
+
+  /** 自定义场次（可编辑弹窗需基础库 ≥2.17.1，低版本仅提示，以官方文档核实） */
+  askGoalNumber() {
+    const that = this;
+    const cur = (this.data.goal && this.data.goal.goal) || 0;
+    wx.showModal({
+      title: '今年打算跑几场？',
+      editable: true,
+      placeholderText: '填个数字，比如 6',
+      content: cur ? String(cur) : '',破风册马拉松成绩管理软件 V1.0.0　　　　第 19 页　共 60 页
+      confirmText: '保存',
+      confirmColor: '#7C6CF0',
+      success: function (r) {
+        if (!r.confirm) return;
+        const n = parseInt(String(r.content || '').replace(/\D/g, ''), 10);
+        if (!n || n < 1) {
+          wx.showToast({ title: '请输入 1 以上的数字', icon: 'none' });
+          return;
+        }
+        that.setGoal(n);
+      }
+    });
+  },
+
+  setGoal(n) {
+    const year = new Date().getFullYear();
+    const goal = Math.min(99, Math.max(1, Math.round(n)));
+    try { wx.setStorageSync(GOAL_KEY, { year: year, goal: goal }); } catch (e) { /* 忽略 */ }
+    this.refresh();
+    wx.showToast({ title: '今年目标：' + goal + ' 场', icon: 'none' });
+  },
+
+  clearGoal() {
+    try { wx.removeStorageSync(GOAL_KEY); } catch (e) { /* 忽略 */ }
+    this.refresh();
+    wx.showToast({ title: '已清除今年目标', icon: 'none' });
+  },
+
+  /* ================= 首启引导 ================= */
+
+  dismissOnboard() {
+    try { wx.setStorageSync(ONBOARD_KEY, 1); } catch (e) { /* 忽略 */ }
+    this.setData({ showOnboard: false });
+  },
+
+  obImport() {
+    this.dismissOnboard();
+    wx.navigateTo({ url: '/pages/import/import' });
+  },
+
+  obAdd() {
+    this.dismissOnboard();
+    wx.navigateTo({ url: '/pages/record-edit/record-edit' });
+  },
+
+  /**
+   * 引导页上的「以前记过？登录微信自动找回」
+   * ------------------------------------------------------------------
+   * 覆盖这种情况：账号本来有云端档案，但这台手机是新的 / 清了缓存 /
+   * 登录态丢了，启动时「登录」没成功 → 本机空 → 引导页弹出来。破风册马拉松成绩管理软件 V1.0.0　　　　第 20 页　共 60 页
+   * 用户看到「导入历史成绩」会以为数据没了，其实是没拉回来。
+   * 这里登录后立刻对账，有数据就收起引导并刷新首页。
+   */
+  obRestore() {
+    const that = this;
+    if (this._restoring) return;
+    this._restoring = true;
+
+    signin.signIn().then(function (r) {
+      that._restoring = false;
+      if (!r || !r.ok) {
+        // 点「先不用」是正常选择，不当失败提示
+        if (r && r.code === 'CANCEL') return;
+        wx.showToast({ title: (r && r.message) || '没登录成功，检查网络再试', icon: 'none', duration: 2600 });
+        return;
+      }
+
+      const has = (store.all() || []).some(function (x) {
+        return x && (x.chipTime > 0 || x.distance > 0);
+      });
+
+      if (has) {
+        try { wx.setStorageSync(ONBOARD_KEY, 1); } catch (e) { /* 忽略 */ }
+        that.setData({ showOnboard: false });
+        that.refresh();
+        wx.showToast({ title: r.syncNote || '已找回云端记录', icon: 'none', duration: 2400 });
+      } else {
+        wx.showToast({ title: '这个微信名下还没有记录，先记一场吧', icon: 'none', duration: 2600 });
+      }
+    });
+  },
+
+  /* ================= 首启引导结束 ================= */
+
+  /* ================= 我的下一场 ================= */
+
+  goTarget() {
+    wx.navigateTo({ url: '/pages/target/target' });
+  },
+
+  /** 赛事已过：把这场的名字、日期、项目带进录入页 */
+  goRecordTarget() {
+    const t = this.data.target;
+    if (!t) return;
+    const url = '/pages/record-edit/record-edit?raceName=' + encodeURIComponent(t.name) +
+      '&date=' + t.date + '&type=' + t.type;
+    wx.navigateTo({ url: url });
+  },
+
+  /* ================= 分享 ================= */破风册马拉松成绩管理软件 V1.0.0　　　　第 21 页　共 60 页
+
+  onShareAppMessage() {
+    const h = this.data.hero;
+    const n = this.data.totals ? this.data.totals.count : 0;
+    const title = h
+      ? '我跑了 ' + n + ' 场马拉松，全马 PB ' + h.timeText
+      : '破风册 · 记录每一场马拉松';
+    return shareCover.withCover({ title: title, path: '/pages/index/index' });
+  },
+
+  onShareTimeline() {
+    const h = this.data.hero;
+    const n = this.data.totals ? this.data.totals.count : 0;
+    return {
+      title: h
+        ? '破风册 · ' + n + ' 场马拉松，PB ' + h.timeText
+        : '破风册 · 记录每一场马拉松'
+    };
+  }
+});
+
+// ===== 文件：miniprogram/pages/index/index.wxml =====
+<view class="page top-{{topKind}}">
+
+  <!-- ================= 首启引导 =================
+       最后一道闸：只要首页已经有数据（hasData），引导就绝不显示。
+       这样即便云端拉回记录的时机和页面渲染错开，也不会出现
+       「明明有成绩，还让我导入历史成绩」。 -->
+  <view class="ob" wx:if="{{showOnboard && !hasData}}">
+    <view class="ob-inner" style="padding-top:{{navPad + 40}}px">
+      <view class="ob-eyebrow">MARATHON LOG</view>
+      <view class="ob-title">先把过去的自己<text class="ob-em">记下来</text></view>
+      <view class="ob-desc">从第一场到现在，每一场都能补录，哪一年开始跑都行。PB、徽章、年度数据，都从这一条条记录里长出来。</view>
+
+      <view class="ob-step">
+        <view class="ob-num num">01</view>
+        <view class="ob-body">
+          <view class="ob-t">补录历史成绩</view>
+          <view class="ob-d">证书截图、田协成绩单、一行一场，三种都能进</view>
+        </view>
+      </view>
+      <view class="ob-step">
+        <view class="ob-num num">02</view>
+        <view class="ob-body">
+          <view class="ob-t">算得准，不是估的</view>
+          <view class="ob-d">每场都算「当时的 PB」，哪一场破的、破了多少都看得见</view>
+        </view>
+      </view>
+      <view class="ob-step">
+        <view class="ob-num num">03</view>破风册马拉松成绩管理软件 V1.0.0　　　　第 22 页　共 60 页
+        <view class="ob-body">
+          <view class="ob-t">攒够场次点亮徽章</view>
+          <view class="ob-d">全马半马各五级，5 场点亮第一枚「起跑」</view>
+        </view>
+      </view>
+
+      <view class="ob-actions">
+        <view class="ob-primary" bindtap="obImport">导入历史成绩</view>
+        <view class="ob-ghost" bindtap="obAdd">先记一场</view>
+      </view>
+
+      <!-- 云端已有档案但没拉回来时（换机 / 清了缓存 / 登录态丢了），
+           别让用户以为要重新录 —— 一键登录自动找回 -->
+      <view class="ob-restore" bindtap="obRestore">以前记过？登录微信自动找回 ›</view>
+    </view>
+  </view>
+
+  <!-- ================= HERO ================= -->
+  <view class="hero" style="padding-top:{{navPad}}px">
+    <!-- 背景标语：竖排水印，压在内容下层 -->
+    <view class="hero-slogan" style="top:{{navPad + 4}}px">
+      <view class="hs-col" wx:for="{{sloganCols}}" wx:key="id" wx:for-item="col">
+        <text class="hs-ch" wx:for="{{col.chars}}" wx:key="*this" wx:for-item="ch">{{ch}}</text>
+      </view>
+    </view>
+
+    <view class="hero-head">
+      <view class="hero-brand">破风册</view>
+      <view class="hero-span" wx:if="{{spanText}}">{{spanText}}</view>
+    </view>
+
+    <block wx:if="{{hero}}">
+      <view class="pb-label">
+        <text class="pb-cat">{{hero.label}}</text>
+        <view class="pb-tag ico ico-pbmark limeb"></view>
+      </view>
+      <view class="pb-time num">{{hero.timeText}}</view>
+      <view class="pb-meta">
+        <text class="pb-date num">{{hero.dateText}}</text>
+        <text class="pb-sep">/</text>
+        <text class="pb-race">{{hero.raceName}}</text>
+        <text class="pb-sep">/</text>
+        <text class="pb-pace num">{{hero.paceText}}/km</text>
+      </view>
+
+      <view class="sub-pb" wx:if="{{subPB}}">
+        <view class="sub-pb-left">
+          <view class="sub-pb-label">
+            <text>{{subPB.label}}</text>
+            <view class="pb-tag pb-tag-sm ico ico-pbmark limeb"></view>破风册马拉松成绩管理软件 V1.0.0　　　　第 23 页　共 60 页
+          </view>
+          <view class="sub-pb-race">{{subPB.raceName}}</view>
+        </view>
+        <view class="sub-pb-right">
+          <view class="sub-pb-time num">{{subPB.timeText}}</view>
+          <view class="sub-pb-pace num">{{subPB.paceText}}/km</view>
+        </view>
+      </view>
+    </block>
+
+    <view class="hero-empty" wx:else>
+      <view class="hero-empty-title">还没有记录</view>
+      <view class="hero-empty-desc">添加第一场比赛，<br/>这里会自动算出你的个人最好成绩</view>
+    </view>
+  </view>
+
+  <!-- ================= 统计条 ================= -->
+  <view class="wrap">
+
+    <!-- 我的下一场 -->
+    <view class="tg {{target.tone === 'past' ? 'tg-past' : ''}}" wx:if="{{target}}" bindtap="goTarget">
+      <view class="tg-left">
+          <view class="tg-eyebrow">我的下一场<text class="tg-status {{target.statusClass}}" wx:if="{{target.statusText}}">{{target.statusText}}</text></view>
+          <view class="tg-name tg-clamp">{{target.name}}</view>
+        <view class="tg-meta num">{{target.dateText}}{{target.typeLabel ? ' · ' + target.typeLabel : ''}}{{target.remind ? ' · 已设提醒' : ''}}</view>
+      </view>
+      <view class="tg-right" wx:if="{{target.tone === 'future'}}">
+        <view class="tg-num num">{{target.numText}}</view>
+        <view class="tg-unit">{{target.unitText}}</view>
+      </view>
+      <view class="tg-today" wx:elif="{{target.tone === 'today'}}">今天开跑</view>
+      <view class="tg-done" wx:else catchtap="goRecordTarget">记这场成绩</view>
+    </view>
+
+    <view class="tg tg-empty" wx:else bindtap="goTarget">
+      <view class="tg-left">
+        <view class="tg-eyebrow">我的下一场</view>
+        <view class="tg-name">设一场目标赛事</view>
+        <view class="tg-meta">开赛前提醒你，赛后一键记成绩</view>
+      </view>
+      <view class="tg-plus">＋</view>
+    </view>
+
+    <view class="stats-bar">
+      <view class="stat">
+        <view class="stat-num num">{{totals.count}}</view>
+        <view class="stat-label">完赛</view>
+      </view>
+      <view class="stat-line"></view>
+      <view class="stat">破风册马拉松成绩管理软件 V1.0.0　　　　第 24 页　共 60 页
+        <view class="stat-num num">{{totals.totalDistance}}</view>
+        <view class="stat-label">总公里</view>
+      </view>
+      <view class="stat-line"></view>
+      <view class="stat">
+        <view class="stat-num num">{{totals.cities}}</view>
+        <view class="stat-label">座城市</view>
+      </view>
+    </view>
+
+    <!-- ================= 年度分布 ================= -->
+    <block wx:if="{{yearBars.length}}">
+      <view class="section">
+        <view class="section-title">年度场次</view>
+        <view class="section-more" bindtap="goStats">全部数据 ›</view>
+      </view>
+      <view class="card yearcard">
+        <view class="bars">
+          <view class="bar-col" wx:for="{{yearBars}}" wx:key="fullYear">
+            <view class="bar-num num {{item.active ? 'bar-num-on' : ''}}">{{item.count}}</view>
+            <view class="bar-track">
+              <view class="bar-fill {{item.active ? 'bar-on' : ''}}" style="height:{{item.barPct}}%"></view>
+            </view>
+            <view class="bar-year num {{item.active ? 'bar-year-on' : ''}}">{{item.year}}</view>
+          </view>
+        </view>
+
+        <!-- 今年目标：点了可设 / 可改 -->
+        <view class="goal" bindtap="onEditGoal">
+          <view class="goal-row">
+            <text class="goal-title">{{yearNow}} 年目标</text>
+            <view class="goal-val" wx:if="{{goal.goal > 0}}">
+              <text class="goal-cur num">{{goal.done}}</text>
+              <text class="goal-slash">/</text>
+              <text class="goal-total num">{{goal.goal}} 场</text>
+            </view>
+            <text class="goal-set" wx:else>设一个目标 ›</text>
+          </view>
+
+          <view class="goal-bar" wx:if="{{goal.goal > 0}}">
+            <view class="goal-fill {{goal.achieved ? 'goal-fill-done' : ''}}" style="width:{{goal.pct}}%"></view>
+          </view>
+
+          <view class="goal-foot" wx:if="{{goal.goal > 0}}">
+            <text class="goal-tip {{goal.achieved ? 'goal-tip-done' : ''}}">{{goal.tip}}</text>
+            <text class="goal-edit">改目标</text>
+          </view>
+        </view>
+      </view>
+    </block>破风册马拉松成绩管理软件 V1.0.0　　　　第 25 页　共 60 页
+
+    <!-- ================= 最近战绩 ================= -->
+    <view class="section">
+      <view class="section-title">最近战绩</view>
+      <view class="section-more" bindtap="goRecords">全部 {{totals.count}} 场 ›</view>
+    </view>
+
+    <view class="card listcard" wx:if="{{recent.length}}">
+      <view
+        class="rec {{index === recent.length - 1 ? 'rec-last' : ''}}"
+        wx:for="{{recent}}"
+        wx:key="id"
+        data-id="{{item.id}}"
+        bindtap="goDetail"
+      >
+        <view class="rec-date">
+          <view class="rec-md num">{{item._dateInfo.md}}</view>
+          <view class="rec-year num">{{item._dateInfo.y}}</view>
+        </view>
+        <view class="rec-main">
+          <view class="rec-name-row">
+            <text class="rec-name ellipsis">{{item.raceName}}</text>
+            <view class="pbm ico ico-pbmark lime" wx:if="{{item._isCurrentPB}}"></view>
+            <view class="pbm pbm-old ico ico-pbmark" wx:elif="{{item._pbLabel === 'PB'}}"></view>
+          </view>
+          <view class="rec-sub ellipsis">{{item.city}} · {{item._typeLabel}} · {{item._gainText}}</view>
+        </view>
+        <view class="rec-right">
+          <view class="rec-time num">{{item._timeText}}</view>
+          <view class="rec-pace num">{{item._paceText}}/km</view>
+        </view>
+      </view>
+    </view>
+
+    <view class="empty" wx:else>
+      <view class="empty-icon">🏃</view>
+      <view class="empty-title">先记下第一场</view>
+      <view class="empty-desc">哪一年的都行，选一场比赛，路书自动填好</view>
+    </view>
+
+    <!-- ================= PB 时刻（已收进「数据」页成绩曲线） ================= -->
+
+    <view class="bottom-tip" wx:if="{{!cloudOn}}">本机账本 · 登录一下换手机不丢，也能在「我的」里导出备份</view>
+  </view>
+
+  <!-- 悬浮添加按钮 -->
+  <view class="fab" bindtap="goAdd">
+    <view class="fab-plus">+</view>
+  </view>
+破风册马拉松成绩管理软件 V1.0.0　　　　第 26 页　共 60 页
+</view>
+
+// ===== 文件：miniprogram/pages/index/index.wxss =====
+/* ================= HERO ================= */
+.hero {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(160deg, #2E2870 0%, #1D1850 55%, #141230 100%);
+  padding-left: 40rpx;
+  padding-right: 40rpx;
+  padding-bottom: 110rpx;
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+/* 右上：荧光青气团 */
+
+/* 左下：亮黄气团 */
+
+.hero > view {
+  position: relative;
+  z-index: 2;
+}
+
+/* ---- 背景标语：竖排水印，右侧一列 ---- */
+.hero > .hero-slogan {
+  position: absolute;
+  right: 26rpx;
+  display: flex;
+  flex-direction: row-reverse;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.hs-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-left: 18rpx;
+}
+
+.hs-ch {
+  font-size: 28rpx;
+  line-height: 42rpx;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.18);
+}
+
+.hero-head {
+  padding-bottom: 48rpx;破风册马拉松成绩管理软件 V1.0.0　　　　第 27 页　共 60 页
+}
+
+.hero-brand {
+  font-size: 30rpx;
+  font-weight: 700;
+  letter-spacing: 6rpx;
+  color: #FFFFFF;
+}
+
+.hero-span {
+  font-size: 22rpx;
+  color: rgba(255, 255, 255, 0.4);
+  letter-spacing: 2rpx;
+  margin-top: 8rpx;
+}
+
+.pb-label {
+  font-size: 22rpx;
+  color: rgba(255, 255, 255, 0.5);
+  letter-spacing: 2rpx;
+  display: flex;
+  align-items: center;
+}
+
+/* PB 徽记：花环里包着 PB（深色头部用亮柠檬绿） */
+.pb-tag {
+  width: 42rpx;
+  height: 42rpx;
+  margin-left: 14rpx;
+}
+
+.pb-tag-sm {
+  width: 36rpx;
+  height: 36rpx;
+  margin-left: 10rpx;
+}
+
+.pb-time {
+  font-size: 112rpx;
+  line-height: 1.1;
+  font-weight: 700;
+  color: #FFFFFF;
+  letter-spacing: -4rpx;
+  margin-top: 12rpx;
+  margin-left: -6rpx;
+}
+
+.pb-meta {
+  margin-top: 14rpx;
+  font-size: 22rpx;破风册马拉松成绩管理软件 V1.0.0　　　　第 28 页　共 60 页
+  color: rgba(255, 255, 255, 0.55);
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.pb-sep {
+  margin: 0 12rpx;
+  color: rgba(255, 255, 255, 0.22);
+}
+
+.pb-race {
+  max-width: 260rpx;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* ---- 半马副卡 ---- */
+.sub-pb {
+  margin-top: 40rpx;
+  background: rgba(255, 255, 255, 0.14);
+  border: 2rpx solid rgba(255, 255, 255, 0.22);
+  border-radius: 18rpx;
+  padding: 26rpx 30rpx;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.sub-pb-label {
+  font-size: 24rpx;
+  color: rgba(255, 255, 255, 0.98);
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+}
+
+.sub-pb-race {
+  font-size: 20rpx;
+  color: rgba(255, 255, 255, 0.52);
+  margin-top: 6rpx;
+}
+
+.sub-pb-right {
+  text-align: right;
+}
+
+.sub-pb-time {
+  font-size: 42rpx;破风册马拉松成绩管理软件 V1.0.0　　　　第 29 页　共 60 页
+  font-weight: 700;
+  color: #FFFFFF;
+  letter-spacing: -1rpx;
+}
+
+.sub-pb-pace {
+  font-size: 20rpx;
+  color: rgba(255, 255, 255, 0.35);
+  margin-top: 4rpx;
+}
+
+/* ---- 无数据 ---- */
+.hero-empty {
+  padding: 60rpx 0 20rpx;
+}
+
+.hero-empty-title {
+  font-size: 44rpx;
+  font-weight: 700;
+  color: #FFFFFF;
+}
+
+.hero-empty-desc {
+  font-size: 24rpx;
+  color: rgba(255, 255, 255, 0.45);
+  line-height: 1.7;
+  margin-top: 16rpx;
+}
+
+/* ================= 统计条 ================= */
+.stats-bar {
+  margin-top: 24rpx;
+  background: #FFFFFF;
+  border-radius: 24rpx;
+  padding: 34rpx 0;
+  display: flex;
+  align-items: center;
+  box-shadow: 0 10rpx 38rpx rgba(20, 20, 15, 0.10);
+  position: relative;
+  z-index: 2;
+  overflow: hidden;
+}
+
+/* 只有 hero 下面的第一张卡才向上压（以前写死在 stats-bar 上，中间插了「下一场」卡就会把它压住） */
+.top-tg .tg {
+  margin-top: -72rpx;
+  position: relative;
+  z-index: 3;
+}
+破风册马拉松成绩管理软件 V1.0.0　　　　第 30 页　共 60 页
+.stats-bar::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 8rpx;
+  background: var(--grad-3);
+}
+
+.stat {
+  flex: 1;
+  text-align: center;
+}
+
+.stat-num {
+  font-size: 46rpx;
+  font-weight: 700;
+  letter-spacing: -1rpx;
+  line-height: 1.1;
+  color: #14140F;
+}
+
+.stat:first-child .stat-num {
+  color: #7C6CF0;
+}
+
+.stat-label {
+  font-size: 20rpx;
+  color: #8B8B9C;
+  margin-top: 8rpx;
+  letter-spacing: 1rpx;
+}
+
+.stat-line {
+  width: 2rpx;
+  height: 52rpx;
+  background: #F0F0F6;
+}
+
+/* ================= 年度柱状 ================= */
+.yearcard {
+  padding: 30rpx 20rpx 24rpx;
+}
+
+.bars {
+  display: flex;
+  align-items: flex-end;
+  height: 190rpx;
+}破风册马拉松成绩管理软件 V1.0.0　　　　第 31 页　共 60 页
+    gain: 380,
+    difficulty: 4,
+    altitude: 1650,
+    feature: '起点在南山的新疆冬季运动管理中心，沿望峰南路往天山大峡谷游客中心折返，再原路回到起点。海拔 1650 米、连续起伏，是国内少有的亚高原城市马；9 月早晚温差大、紫外线强，中午升温快。冬季另有一场冰雪半马，就在同一条山谷里跑。',
+    tags: ['亚高原', '南山', '起伏']
+  },
+  {
+    id: 'xh',
+    name: '夏河甘加秘境高原半程马拉松',
+    alias: '夏河马',
+    index: 'X',
+    city: '夏河',
+    province: '甘肃',
+    region: '西北',
+    grade: 'C',
+    types: ['half'],
+    month: 7,
+    since: 2019,
+    start: '甘加秘境景区游客服务中心',
+    finish: '甘加秘境景区游客服务中心西 700 米',
+    // 甘加镇甘加秘境景区，八角古城旁（35.3977 / 102.5757）；终点为服务中心向西约 700 米
+    startLL: [35.3977, 102.5757],
+    finishLL: [35.3977, 102.5680],
+    gain: 360,
+    difficulty: 5,
+    altitude: 3000,
+    feature: '甘加秘境景区环线，起终点都在游客服务中心一带，途经千年八角古城、白石崖寺与甘加镇。官方赛道图标注最高 3233 米、最低 2873 米，落差 360 米，平均海拔约 3000 米，前半程缓爬升、后半程下行。7 月草原只有 10–24℃，是国内少有的 3000 米级高原半马，建议提前 1–2 天到夏河适应海拔。',
+    tags: ['高原', '藏地', '风景']
+  },
+  {
+    id: 'sy',
+    name: '沈阳马拉松',
+    alias: '沈马',
+    index: 'S',
+    city: '沈阳',
+    province: '辽宁',
+    region: '东北',
+    grade: 'A',
+    types: ['full', 'half'],
+    month: 9,
+    since: 2015,
+    start: '沈阳奥体中心',
+    finish: '沈阳奥体中心',
+    startLL: [41.7400, 123.4600],
+    finishLL: [41.7400, 123.4600],
+    gain: 75,
+    difficulty: 2,
+    altitude: 50,
+    feature: '浑河两岸，路面宽阔平整，9 月气温约 20℃，是国内东北地区最成熟的赛道。',
+    tags: ['平坦', 'PB友好']破风册马拉松成绩管理软件 V1.0.0　　　　第 32 页　共 60 页
+  },
+  {
+    id: 'dl',
+    name: '大连马拉松',
+    alias: '大马',
+    index: 'D',
+    city: '大连',
+    province: '辽宁',
+    region: '东北',
+    grade: 'A',
+    types: ['full', 'half'],
+    month: 4,
+    since: 1987,
+    start: '星海广场',
+    finish: '星海广场',
+    startLL: [38.8800, 121.5900],
+    finishLL: [38.8800, 121.5900],
+    gain: 400,
+    difficulty: 5,
+    altitude: 30,
+    feature: '滨海路赛道，海景极美但连续长坡，累计爬升可达 400 米，是国内公认最难的赛道之一。想 PB 请绕行，想体验请一定来。',
+    tags: ['滨海', '硬核', '坡多', '风景']
+  },
+  {
+    id: 'cc',
+    name: '长春净月潭马拉松',
+    alias: '长马（长春）',
+    index: 'C',
+    city: '长春',
+    province: '吉林',
+    region: '东北',
+    grade: 'C',
+    types: ['full', 'half'],
+    month: 5,
+    since: 2015,
+    start: '净月潭',
+    finish: '净月潭',
+    startLL: [43.7900, 125.4500],
+    finishLL: [43.7900, 125.4500],
+    gain: 250,
+    difficulty: 4,
+    altitude: 250,
+    feature: '森林公园环潭赛道，林间空气极好，但有连续起伏与长坡，5 月早晚温差大。',
+    tags: ['森林', '坡多']
+  },
+  {
+    id: 'heb',
+    name: '哈尔滨马拉松',
+    alias: '哈马',
+    index: 'H',破风册马拉松成绩管理软件 V1.0.0　　　　第 33 页　共 60 页
+    city: '哈尔滨',
+    province: '黑龙江',
+    region: '东北',
+    grade: 'A',
+    types: ['full', 'half'],
+    month: 8,
+    since: 2016,
+    start: '中央大街',
+    finish: '太阳岛',
+    startLL: [45.7700, 126.6200],
+    finishLL: [45.7900, 126.5900],
+    gain: 90,
+    difficulty: 2,
+    altitude: 150,
+    feature: '中央大街、松花江、太阳岛一线，8 月是国内少有的凉爽赛事，路面平坦，适合夏季出成绩。',
+    tags: ['凉爽', 'PB友好', '俄式风情']
+  },
+  {
+    id: 'jilin',
+    name: '吉林市马拉松',
+    alias: '吉马',
+    index: 'J',
+    city: '吉林市',
+    province: '吉林',
+    region: '东北',
+    grade: 'B',
+    types: ['full', 'half'],
+    month: 5,
+    since: 2016,
+    start: '吉林市人民广场',
+    finish: '世纪广场',
+    startLL: [43.8400, 126.5500],
+    finishLL: [43.8300, 126.5600],
+    gain: 30,
+    difficulty: 1,
+    altitude: 190,
+    feature: '松花江畔、雾凇之都，5 月江风清凉，赛道沿松花江与临江门大桥展开，路面平坦，是东北夏季少有的清爽赛事。',
+    tags: ['松花江', '夏季']
+  },
+  {
+    id: 'mdj',
+    name: '牡丹江马拉松',
+    alias: '牡马',
+    index: 'M',
+    city: '牡丹江',
+    province: '黑龙江',
+    region: '东北',
+    grade: 'B',
+    types: ['full', 'half'],
+    month: 9,破风册马拉松成绩管理软件 V1.0.0　　　　第 34 页　共 60 页
+    since: 2018,
+    start: '牡丹江体育场',
+    finish: '牡丹广场',
+    startLL: [44.5700, 129.6100],
+    finishLL: [44.5700, 129.6000],
+    gain: 30,
+    difficulty: 1,
+    altitude: 240,
+    feature: '镜泊湖畔的北国江城，9 月秋色渐浓，赛道以城市主干道为主，爬升平缓，气温凉爽宜人。',
+    tags: ['北国', '秋季']
+  },
+  {
+    id: 'dq',
+    name: '大庆马拉松',
+    alias: '庆马',
+    index: 'D',
+    city: '大庆',
+    province: '黑龙江',
+    region: '东北',
+    grade: 'B',
+    types: ['full', 'half'],
+    month: 9,
+    since: 2019,
+    start: '大庆市体育馆',
+    finish: '铁人广场',
+    startLL: [46.5900, 125.1000],
+    finishLL: [46.6000, 125.1100],
+    gain: 20,
+    difficulty: 1,
+    altitude: 150,
+    feature: '石油之城，赛道以城市环路和湿地景观为主，地势极平、爬升很小，9 月天高云淡，是东北典型的快速平原赛道。',
+    tags: ['平原', 'PB友好']
+  },
+  {
+    id: 'hs',
+    name: '衡水湖马拉松',
+    alias: '衡马',
+    index: 'H',
+    city: '衡水',
+    province: '河北',
+    region: '华北',
+    grade: 'A',
+    types: ['full', 'half'],
+    month: 9,
+    since: 2012,
+    start: '衡水湖马拉松广场',
+    finish: '衡水湖马拉松广场',
+    startLL: [37.6300, 115.6800],
+    finishLL: [37.6300, 115.6800],
+    gain: 30,破风册马拉松成绩管理软件 V1.0.0　　　　第 35 页　共 60 页
+    difficulty: 1,
+    altitude: 25,
+    feature: '环湖平原赛道，累计爬升仅 30 米左右，是中国最平坦的马拉松之一。9 月气温适宜，长期作为国内专业队的达标赛场地。',
+    tags: ['超平坦', 'PB圣地', '达标赛']
+  },
+  {
+    id: 'dy',
+    name: '黄河口（东营）马拉松',
+    alias: '东马',
+    index: 'D',
+    city: '东营',
+    province: '山东',
+    region: '华东',
+    grade: 'A',
+    types: ['full', 'half'],
+    month: 10,
+    since: 2008,
+    start: '新世纪广场',
+    finish: '新世纪广场',
+    startLL: [37.4400, 118.6700],
+    finishLL: [37.4400, 118.6700],
+    gain: 40,
+    difficulty: 1,
+    altitude: 8,
+    feature: '黄河入海口平原，赛道几乎没有爬升，10 月凉爽少雨，是公认的北方快速赛道。',
+    tags: ['平坦', 'PB友好']
+  },
+
+  // ============ 海外大满贯 ============
+  {
+    id: 'berlin',
+    name: '柏林马拉松',
+    alias: '柏林马',
+    index: 'B',
+    city: '柏林',
+    province: '德国',
+    region: '海外',
+    types: ['full'],
+    month: 9,
+    since: 1974,
+    start: '蒂尔加滕公园',
+    finish: '勃兰登堡门',
+    startLL: [52.5145, 13.3501],
+    finishLL: [52.5163, 13.3777],
+    gain: 25,
+    difficulty: 1,
+    altitude: 35,
+    feature: '世界纪录赛道，累计爬升约 25 米，几乎全程直线平路。9 月末气温 12–18℃，是全世界跑者心中的「最快赛道」。',
+    tags: ['大满贯', '世界纪录', 'PB圣地']
+  },破风册马拉松成绩管理软件 V1.0.0　　　　第 36 页　共 60 页
+  {
+    id: 'chicago',
+    name: '芝加哥马拉松',
+    alias: '芝马',
+    index: 'C',
+    city: '芝加哥',
+    province: '美国',
+    region: '海外',
+    types: ['full'],
+    month: 10,
+    since: 1977,
+    start: '格兰特公园',
+    finish: '格兰特公园',
+    startLL: [41.8756, -87.6244],
+    finishLL: [41.8756, -87.6244],
+    gain: 30,
+    difficulty: 1,
+    altitude: 180,
+    feature: '城市环线，世界最平坦的赛道之一，10 月气温理想。赛道氛围极佳，观众几乎连续不断。',
+    tags: ['大满贯', '超平坦', 'PB圣地']
+  },
+  {
+    id: 'boston',
+    name: '波士顿马拉松',
+    alias: '波马',
+    index: 'B',
+    city: '波士顿',
+    province: '美国',
+    region: '海外',
+    types: ['full'],
+    month: 4,
+    since: 1897,
+    start: '霍普金顿',
+    finish: '博伊尔斯顿街',
+    startLL: [42.2135, -71.5226],
+    finishLL: [42.3496, -71.0787],
+    gain: 250,
+    difficulty: 4,
+    altitude: 40,
+    feature: '世界最古老的年度马拉松，需要达标成绩才能报名。前 16 公里净下降，但 25–34 公里的牛顿四连坡（Heartbreak Hill）是著名的「碎心坡」。',
+    tags: ['大满贯', '波士顿资格', '硬核']
+  },
+  {
+    id: 'nyc',
+    name: '纽约马拉松',
+    alias: '纽马',
+    index: 'N',
+    city: '纽约',
+    province: '美国',
+    region: '海外',破风册马拉松成绩管理软件 V1.0.0　　　　第 37 页　共 60 页
+    types: ['full'],
+    month: 11,
+    since: 1970,
+    start: '韦拉扎诺海峡大桥',
+    finish: '中央公园',
+    startLL: [40.6060, -74.0450],
+    finishLL: [40.7720, -73.9740],
+    gain: 300,
+    difficulty: 5,
+    altitude: 20,
+    feature: '穿越五个行政区，跨五座大桥，桥面长坡与桥头风是最大难点。11 月气温低，是「难度最高的大满贯」。',
+    tags: ['大满贯', '五桥', '硬核']
+  },
+  {
+    id: 'london',
+    name: '伦敦马拉松',
+    alias: '伦马',
+    index: 'L',
+    city: '伦敦',
+    province: '英国',
+    region: '海外',
+    types: ['full'],
+    month: 4,
+    since: 1981,
+    start: '格林威治',
+    finish: '圣詹姆斯公园',
+    startLL: [51.4826, -0.0077],
+    finishLL: [51.5033, -0.1350],
+    gain: 120,
+    difficulty: 3,
+    altitude: 20,
+    feature: '从格林威治出发向东再折向西，跨过塔桥。赛道整体平缓，但 30 公里后有轻微起伏，4 月天气多变。',
+    tags: ['大满贯', '慈善名额']
+  },
+  {
+    id: 'tokyo',
+    name: '东京马拉松',
+    alias: '东马',
+    index: 'D',
+    city: '东京',
+    province: '日本',
+    region: '海外',
+    types: ['full'],
+    month: 3,
+    since: 2007,
+    start: '东京都厅',
+    finish: '东京站',
+    startLL: [35.6896, 139.6917],
+    finishLL: [35.6812, 139.7671],
+    gain: 60,破风册马拉松成绩管理软件 V1.0.0　　　　第 38 页　共 60 页
+    difficulty: 2,
+    altitude: 40,
+    feature: '亚洲唯一大满贯，赛道平坦快速，3 月气温约 10℃。组织与观众服务被誉为世界顶级，中签率极低。',
+    tags: ['大满贯', 'PB友好', '服务顶级']
+  },
+
+  // ============ 越野赛 ============
+  // 越野的距离和爬升每年都在变，types 只是标记「这是越野」，
+  // 实际距离请在录入页填写（50K / 100K / 168K…），PB 会按距离档位分开算。
+  {
+    id: 'utnh',
+    name: '宁海越野挑战赛',
+    alias: '宁海越野',
+    index: 'N',
+    city: '宁波',
+    province: '浙江',
+    region: '华东',
+    types: ['trail'],
+    month: 11,
+    since: 2014,
+    start: '宁海县跃龙街道',
+    finish: '宁海县岔路镇',
+    startLL: [29.2880, 121.4320],
+    finishLL: [29.2270, 121.3260],
+    gain: 3200,
+    difficulty: 4,
+    altitude: 120,
+    feature: '江南丘陵茶山与技术性土路混合，雨天泥泞打滑是最大变数。50 公里组爬升约 3000 米，是国内 ITRA 积分赛事里组织口碑最好的一场。',
+    tags: ['越野', 'ITRA', '江南茶山']
+  },
+  {
+    id: 'tnf100bj',
+    name: 'TNF100 北京国际越野挑战赛',
+    alias: 'TNF100 北京',
+    index: 'T',
+    city: '北京',
+    province: '北京',
+    region: '华北',
+    types: ['trail'],
+    month: 5,
+    since: 2009,
+    start: '昌平区十三陵水库',
+    finish: '居庸关长城',
+    startLL: [40.2480, 116.2360],
+    finishLL: [40.2880, 116.0690],
+    gain: 3000,
+    difficulty: 4,
+    altitude: 300,
+    feature: '国内最早的百公里越野之一。前半程沿十三陵水库与蟒山脊线，后半程连续上下坡接居庸关长城，夜跑段碎石多，头灯要够亮。',
+    tags: ['越野', '百公里', '老牌']破风册马拉松成绩管理软件 V1.0.0　　　　第 39 页　共 60 页
+  },
+  {
+    id: 'chongli168',
+    name: '崇礼168超级越野赛',
+    alias: '崇礼168',
+    index: 'C',
+    city: '张家口',
+    province: '河北',
+    region: '华北',
+    types: ['trail'],
+    month: 7,
+    since: 2017,
+    start: '崇礼区太舞滑雪小镇',
+    finish: '崇礼区庆典广场',
+    startLL: [40.9720, 115.4310],
+    finishLL: [40.9760, 115.2820],
+    gain: 5500,
+    difficulty: 5,
+    altitude: 1500,
+    feature: '冬奥赛区山脊上的大爬升赛道，草甸、风车道与碎石路交替。168 公里组爬升过万，7 月午后雷阵雨频繁，是华北最硬的一场。',
+    tags: ['越野', '168K', '高海拔爬升']
+  },
+  {
+    id: 'hk100',
+    name: '香港100越野赛',
+    alias: 'HK100',
+    index: 'H',
+    city: '香港',
+    province: '香港',
+    region: '华南',
+    types: ['trail'],
+    month: 1,
+    since: 2011,
+    start: '西贡北潭涌',
+    finish: '荃湾大帽山扶轮公园',
+    startLL: [22.3930, 114.3280],
+    finishLL: [22.4060, 114.1240],
+    gain: 4500,
+    difficulty: 5,
+    altitude: 950,
+    feature: '麦理浩径全程，100 公里爬升 4500 米。前 50 公里海景沙滩极美但台阶密集，后 50 公里四座大山连轴，1 月湿冷海风是隐藏难点。',
+    tags: ['越野', '麦理浩径', '百公里']
+  },
+  {
+    id: 'jn100',
+    name: '江南100越野赛',
+    alias: '江南100',
+    index: 'J',
+    city: '杭州',
+    province: '浙江',破风册马拉松成绩管理软件 V1.0.0　　　　第 40 页　共 60 页
+    region: '华东',
+    types: ['trail'],
+    month: 3,
+    since: 2016,
+    start: '临安区天目山',
+    finish: '临安区青山湖',
+    startLL: [30.3400, 119.4300],
+    finishLL: [30.2450, 119.7250],
+    gain: 4000,
+    difficulty: 4,
+    altitude: 300,
+    feature: '天目山竹林与山脊防火道为主，3 月雨后湿滑，竹根和青石板是主要技术点。100 公里组爬升约 4000 米，关门时间相对宽松。',
+    tags: ['越野', '竹林', '百公里']
+  },
+  {
+    id: 'czts',
+    name: '柴古唐斯括苍越野赛',
+    alias: '柴古唐斯',
+    index: 'C',
+    city: '台州',
+    province: '浙江',
+    region: '华东',
+    types: ['trail'],
+    month: 10,
+    since: 2015,
+    start: '临海市古城墙',
+    finish: '临海市括苍山',
+    startLL: [28.8580, 121.1450],
+    finishLL: [28.8080, 120.9250],
+    gain: 5000,
+    difficulty: 5,
+    altitude: 200,
+    feature: '从临海古城墙起步一路爬向括苍山风车阵，115 公里组爬升 6500 米。以「虐」著称，长陡坡连续不断，是国内完赛率偏低的硬赛道。',
+    tags: ['越野', '硬核', '115K']
+  },
+  {
+    id: 'mg100',
+    name: '莫干山越野赛',
+    alias: '莫干山',
+    index: 'M',
+    city: '湖州',
+    province: '浙江',
+    region: '华东',
+    types: ['trail'],
+    month: 10,
+    since: 2018,
+    start: '德清县莫干山镇',
+    finish: '德清县莫干山风景区',
+    startLL: [30.6100, 119.8680],
+    finishLL: [30.6000, 119.8830],破风册马拉松成绩管理软件 V1.0.0　　　　第 41 页　共 60 页
+    gain: 3500,
+    difficulty: 3,
+    altitude: 400,
+    feature: '竹海与民国老别墅间的中等难度赛道，路况以土路和村落石阶为主，爬升分散。10 月气温舒适，适合第一次挑战 50 公里。',
+    tags: ['越野', '入门友好', '竹海']
+  },
+  {
+    id: 'sgn',
+    name: '环四姑娘山超级越野跑',
+    alias: '四姑娘山',
+    index: 'S',
+    city: '阿坝',
+    province: '四川',
+    region: '西南',
+    types: ['trail'],
+    month: 11,
+    since: 2014,
+    start: '小金县四姑娘山镇',
+    finish: '小金县长坪村',
+    startLL: [31.0790, 102.9020],
+    finishLL: [31.0500, 102.8800],
+    gain: 6500,
+    difficulty: 5,
+    altitude: 3200,
+    feature: '全程在 3200—4600 米之间，高反是第一道门槛。雪线、碎石坡与高山草甸交替，11 月夜间可到零下十度，装备要求接近阿尔卑斯标准。',
+    tags: ['越野', '高海拔', '雪山']
+  },
+  {
+    id: 'dalian100',
+    name: '大连100越野赛',
+    alias: '大连100',
+    index: 'D',
+    city: '大连',
+    province: '辽宁',
+    region: '东北',
+    types: ['trail'],
+    month: 9,
+    since: 2013,
+    start: '金石滩黄金海岸',
+    finish: '金石滩黄金海岸',
+    startLL: [39.0720, 122.0110],
+    finishLL: [39.0720, 122.0110],
+    gain: 2800,
+    difficulty: 3,
+    altitude: 60,
+    feature: '环金石滩海岸线与丘陵，爬升在百公里赛事里算温和，主要难点是海边礁石段和 9 月的日晒。适合做首个百公里。',
+    tags: ['越野', '百公里', '海岸线']
+  },
+  {
+    id: 'wulong',破风册马拉松成绩管理软件 V1.0.0　　　　第 42 页　共 60 页
+    name: '武隆喀斯特越野赛',
+    alias: '武隆越野',
+    index: 'W',
+    city: '重庆',
+    province: '重庆',
+    region: '西南',
+    types: ['trail'],
+    month: 10,
+    since: 2017,
+    start: '武隆区仙女山镇',
+    finish: '武隆区天生三桥',
+    startLL: [29.4650, 107.7400],
+    finishLL: [29.4480, 107.7920],
+    gain: 3800,
+    difficulty: 4,
+    altitude: 1200,
+    feature: '天坑、地缝与喀斯特石林间的技术型赛道，湿滑石阶和垂直爬升多。10 月雾大，能见度低时要靠路标判断方向。',
+    tags: ['越野', '喀斯特', '技术型']
+  }
+];
+
+// 按 id 建索引，方便 O(1) 查找
+const RACE_MAP = {};
+RACES.forEach(r => { RACE_MAP[r.id] = r; });
+
+// 项目类型字典
+// trail（越野）的距离不固定，录入时自己填，PB 按距离档位分开算
+const TYPES = [
+  { key: 'full',  label: '全程马拉松', short: '全马', distance: 42.195 },
+  { key: 'half',  label: '半程马拉松', short: '半马', distance: 21.0975 },
+  { key: '10k',   label: '10 公里',    short: '10K',  distance: 10 },
+  { key: 'ultra', label: '超级马拉松', short: '超马', distance: 50 },
+  { key: 'trail', label: '越野赛',     short: '越野', distance: 50, customDistance: true },
+  { key: 'other', label: '其他距离',   short: '其他', distance: 0, customDistance: true }
+];
+
+const TYPE_MAP = {};
+TYPES.forEach(t => { TYPE_MAP[t.key] = t; });
+
+// 地区顺序（用于赛事库分组展示）
+const REGIONS = ['华北', '华东', '华南', '华中', '西南', '西北', '东北', '海外'];
+
+/**
+ * 比赛类别（中国田协路跑赛事认证等级）
+ * 展示用：key 对应赛事对象的 grade 字段
+ */
+const GRADES = [
+  {
+    key: 'A',
+    label: 'A 类',破风册马拉松成绩管理软件 V1.0.0　　　　第 43 页　共 60 页
+    full: '中国田协 A 类认证',
+    desc: '赛道丈量、计时、裁判与补给配置要求最高，通常是世界田联标牌赛事和一线城市马'
+  },
+  {
+    key: 'B',
+    label: 'B 类',
+    full: '中国田协 B 类认证',
+    desc: '中型赛事，多为省会 / 地级市主办，规格次之'
+  },
+  {
+    key: 'C',
+    label: 'C 类',
+    full: '中国田协 C 类认证',
+    desc: '小型、地方性赛事，认证门槛最低'
+  }
+];
+
+const GRADE_MAP = {};
+GRADES.forEach(function (g) {
+  GRADE_MAP[g.key] = g;
+});
+
+/** 取等级展示文案：'A' -> 'A 类'；没有等级返回 '' */
+function gradeLabel(key) {
+  const g = GRADE_MAP[key];
+  return g ? g.label : '';
+}
+
+/**
+ * ============================================================
+ *  起终点历史版本
+ * ------------------------------------------------------------
+ *  很多赛事每隔几年就会调整起终点。这里按「起始年份」倒序记录，
+ *  录入时用 resolveRoute(赛事id, 比赛年份) 取该年份实际生效的路线。
+ *
+ *  字段：
+ *    from      该路线开始生效的年份（含）
+ *    start     起点名称
+ *    finish    终点名称
+ *    startLL   起点坐标 [纬度, 经度]
+ *    finishLL  终点坐标 [纬度, 经度]
+ *    note      变化说明（会显示在录入页）
+ *
+ *  未列在此处的赛事 = 起终点多年未变，直接用赛事本身的字段。
+ *  数据核对时间：2026-10
+ * ============================================================
+ */
+const ROUTE_HISTORY = {
+  // 北京马拉松：2023 年起改走西三环—学院路—奥林西路，终点回到奥体中心区景观大道
+  bj: [破风册马拉松成绩管理软件 V1.0.0　　　　第 44 页　共 60 页
+    {
+      from: 2023,
+      start: '天安门广场', finish: '奥林匹克中心区景观大道',
+      startLL: [39.9087, 116.3975], finishLL: [40.0009, 116.3875],
+      note: '2023 年起改走西三环—学院路—奥林西路，30 公里后进入奥森，终点在景观大道'
+    },
+    {
+      from: 1981,
+      start: '天安门广场', finish: '奥林匹克公园庆典广场',
+      startLL: [39.9087, 116.3975], finishLL: [40.0053, 116.3926],
+      note: '2019 年及以前的老路线，终点在庆典广场'
+    }
+  ],
+
+  // 上海马拉松：2020 年因上海体育场改造改到徐汇滨江，2025 年回归上海体育场
+  sh: [
+    {
+      from: 2025,
+      start: '外滩金牛广场', finish: '上海体育场',
+      startLL: [31.2401, 121.4905], finishLL: [31.1830, 121.4370],
+      note: '回归经典赛道，终点重回上海体育场'
+    },
+    {
+      from: 2020,
+      start: '外滩金牛广场', finish: '徐汇滨江西岸艺术中心',
+      startLL: [31.2401, 121.4905], finishLL: [31.1720, 121.4620],
+      note: '体育场改造期间，终点临时设于徐汇滨江西岸艺术中心'
+    },
+    {
+      from: 1996,
+      start: '外滩金牛广场', finish: '上海体育场',
+      startLL: [31.2401, 121.4905], finishLL: [31.1830, 121.4370],
+      note: '经典路线'
+    }
+  ],
+
+  // 广州马拉松：2024 年起起点由花城广场改为天河体育中心
+  gz: [
+    {
+      from: 2024,
+      start: '天河体育中心南广场', finish: '海心沙亚运公园',
+      startLL: [23.1405, 113.3245], finishLL: [23.1066, 113.3240],
+      note: '起点迁至天河体育中心，沿「一江两岸」跑向海心沙'
+    },
+    {
+      from: 2012,
+      start: '花城广场', finish: '海心沙亚运公园',
+      startLL: [23.1195, 113.3245], finishLL: [23.1066, 113.3240],
+      note: '老路线，花城广场起跑'
+    }破风册马拉松成绩管理软件 V1.0.0　　　　第 45 页　共 60 页
+  ],
+
+  // 无锡马拉松：2023 年起终点由无锡体育中心改为太湖国际博览中心
+  wx: [
+    {
+      from: 2023,
+      start: '太湖大道隐秀路路口', finish: '无锡太湖国际博览中心',
+      startLL: [31.5385, 120.2540], finishLL: [31.4600, 120.3390],
+      note: '全马终点改为太湖国际博览中心；半马终点为江南大学体育中心'
+    },
+    {
+      from: 2014,
+      start: '太湖大道', finish: '无锡体育中心',
+      startLL: [31.5385, 120.2540], finishLL: [31.5680, 120.2900],
+      note: '老路线，终点在无锡体育中心'
+    }
+  ],
+
+  // 杭州马拉松：2019 年起终点由黄龙体育中心改为奥体中心体育场（大莲花）
+  hz: [
+    {
+      from: 2019,
+      start: '黄龙体育中心', finish: '杭州奥体中心体育场',
+      startLL: [30.2650, 120.1290], finishLL: [30.2280, 120.2270],
+      note: '终点为大莲花；半马终点市民广场。2026 年跨江改走彭埠大桥'
+    },
+    {
+      from: 1987,
+      start: '黄龙体育中心', finish: '黄龙体育中心',
+      startLL: [30.2650, 120.1290], finishLL: [30.2650, 120.1290],
+      note: '老路线，回到黄龙体育中心'
+    }
+  ],
+
+  // 深圳马拉松：2023 年起终点由深圳湾体育中心改为宝安海滨广场
+  sz: [
+    {
+      from: 2023,
+      start: '深圳市民中心', finish: '宝安海滨广场',
+      startLL: [22.5455, 114.0545], finishLL: [22.5560, 113.8790],
+      note: '沿深南大道一路向西，终点设在宝安海滨广场'
+    },
+    {
+      from: 2013,
+      start: '深圳市民中心', finish: '深圳湾体育中心',
+      startLL: [22.5455, 114.0545], finishLL: [22.5180, 113.9450],
+      note: '老路线，终点在深圳湾体育中心'
+    }
+  ],
+破风册马拉松成绩管理软件 V1.0.0　　　　第 46 页　共 60 页
+  // 武汉马拉松：2026 年全马终点首次改到青山江滩
+  wh: [
+    {
+      from: 2026,
+      start: '沿江大道三阳路口', finish: '青山江滩',
+      startLL: [30.6020, 114.3080], finishLL: [30.6280, 114.4160],
+      note: '全马终点首次落户青山江滩，首次串起武汉全部中心城区；半马终点省图书馆'
+    },
+    {
+      from: 2016,
+      start: '汉口江滩', finish: '武汉体育中心',
+      startLL: [30.6020, 114.3080], finishLL: [30.5020, 114.1660],
+      note: '老路线，终点在武汉体育中心'
+    }
+  ],
+
+  // 张掖临泽马拉松：2026 年起起终点整体搬到丹霞景区北门的七彩镇广场
+  zy: [
+    {
+      from: 2026,
+      start: '七彩镇广场', finish: '七彩镇广场',
+      startLL: [38.9759, 100.0646], finishLL: [38.9759, 100.0646],
+      note: '2026 年起主场搬到七彩镇广场（丹霞景区北门），半马终点也回到了七彩镇'
+    },
+    {
+      from: 2016,
+      start: '丹霞广场', finish: '丹霞广场',
+      startLL: [39.1520, 100.1640], finishLL: [39.1520, 100.1640],
+      note: '早年在临泽县城的丹霞广场起跑，半马终点在丹霞口文旅小镇'
+    }
+  ]
+};
+
+/**
+ * 取某场赛事在某一年实际使用的起终点
+ * @param {string} raceId 赛事 id
+ * @param {number} year   比赛年份
+ * @returns {{start,finish,startLL,finishLL,note,from,hasHistory,isLatest}}
+ */
+function resolveRoute(raceId, year) {
+  const race = RACE_MAP[raceId];
+  const versions = ROUTE_HISTORY[raceId];
+  const now = new Date().getFullYear();
+  const y = Number(year) || now;
+
+  if (!race) {
+    return { start: '', finish: '', startLL: null, finishLL: null, note: '', from: y, hasHistory: false, isLatest: true };
+  }
+
+  if (!versions || !versions.length) {破风册马拉松成绩管理软件 V1.0.0　　　　第 47 页　共 60 页
+    return {
+      start: race.start, finish: race.finish,
+      startLL: race.startLL, finishLL: race.finishLL,
+      note: '', from: 0, hasHistory: false, isLatest: true
+    };
+  }
+
+  // 版本按 from 倒序：找第一个 from <= y 的
+  let hit = null;
+  for (let i = 0; i < versions.length; i++) {
+    if (versions[i].from <= y) { hit = versions[i]; break; }
+  }
+  // 比最早版本还早，就用最早版本并标注
+  let tooEarly = false;
+  if (!hit) {
+    hit = versions[versions.length - 1];
+    tooEarly = true;
+  }
+
+  return {
+    start: hit.start,
+    finish: hit.finish,
+    startLL: hit.startLL,
+    finishLL: hit.finishLL,
+    note: hit.note || '',
+    from: hit.from,
+    hasHistory: true,
+    isLatest: hit.from === versions[0].from,
+    tooEarly: tooEarly
+  };
+}
+
+/** 内置赛事库版本（云端下发的版本更高时会覆盖它） */
+const BUILTIN_VERSION = '2026.18';
+const BUILTIN_UPDATED = '2026-11-18';
+
+/** 当前生效的赛事库元信息：source = builtin（内置）/ cache（本地缓存）/ cloud（云端） */
+const libraryMeta = {
+  version: BUILTIN_VERSION,
+  updated: BUILTIN_UPDATED,
+  source: 'builtin'
+};
+
+/** 兼容旧引用 */
+const RACES_VERSION = BUILTIN_VERSION;
+const RACES_UPDATED = BUILTIN_UPDATED;
+
+/** 取当前生效赛事库的元信息 */
+function getMeta() {
+  return {破风册马拉松成绩管理软件 V1.0.0　　　　第 48 页　共 60 页
+    version: libraryMeta.version,
+    updated: libraryMeta.updated,
+    source: libraryMeta.source,
+    count: RACES.length
+  };
+}
+
+/** 版本号逐段按数字比较：'2026.11' > '2026.9' */
+function compareVersion(a, b) {
+  const pa = String(a === undefined || a === null ? '0' : a).split(/[.\-_]/);
+  const pb = String(b === undefined || b === null ? '0' : b).split(/[.\-_]/);
+  const n = Math.max(pa.length, pb.length);
+  for (let i = 0; i < n; i++) {
+    const x = parseInt(pa[i], 10) || 0;
+    const y = parseInt(pb[i], 10) || 0;
+    if (x !== y) return x > y ? 1 : -1;
+  }
+  return 0;
+}
+
+/**
+ * 用下发的赛事库替换内置数据
+ * ------------------------------------------------------------------
+ * 关键：原地修改 RACES / RACE_MAP / ROUTE_HISTORY，不重新赋值。
+ * 因为各页面在模块加载时就 require 了这些对象，只有原地改才能让它们
+ * 立刻看到新数据，否则会出现「赛事库更新了但列表还是旧的」。
+ *
+ * @param {{version,updated,races,routeHistory,source}} payload
+ * @returns {boolean} 是否替换成功
+ */
+function replaceLibrary(payload) {
+  if (!payload || !Array.isArray(payload.races) || !payload.races.length) return false;
+
+  const nextRaces = [];
+  const nextMap = {};
+  payload.races.forEach(function (r) {
+    if (!r || !r.id || !r.name) return;
+    nextRaces.push(r);
+    nextMap[r.id] = r;
+  });
+  if (!nextRaces.length) return false;
+
+  RACES.length = 0;
+  nextRaces.forEach(function (r) { RACES.push(r); });
+
+  Object.keys(RACE_MAP).forEach(function (k) { delete RACE_MAP[k]; });
+  Object.keys(nextMap).forEach(function (k) { RACE_MAP[k] = nextMap[k]; });
+
+  const hist = payload.routeHistory || {};
+  Object.keys(ROUTE_HISTORY).forEach(function (k) { delete ROUTE_HISTORY[k]; });破风册马拉松成绩管理软件 V1.0.0　　　　第 49 页　共 60 页
+  Object.keys(hist).forEach(function (k) { ROUTE_HISTORY[k] = hist[k]; });
+
+  libraryMeta.version = payload.version ? String(payload.version) : libraryMeta.version;
+  libraryMeta.updated = payload.updated ? String(payload.updated) : libraryMeta.updated;
+  libraryMeta.source = payload.source || 'cloud';
+  return true;
+}
+
+module.exports = {
+  RACES, RACE_MAP, ROUTE_HISTORY, resolveRoute,
+  RACES_VERSION, RACES_UPDATED, getMeta, replaceLibrary, compareVersion,
+  TYPES, TYPE_MAP, REGIONS,
+  GRADES, GRADE_MAP, gradeLabel
+};
+
+
+// ===== 文件：cloudfunctions/ocr/index.js =====
+/**
+ * 成绩截图识别 · 云函数
+ * ------------------------------------------------------------------
+ * 一句请求进来（fileID），一段文字出去。
+ * 识别用腾讯云 OCR 的「通用印刷体高精度版」，证书上的小字也认得准。
+ *
+ * 部署（微信开发者工具里 5 步）：
+ *   1. 工具栏点「云开发」，开通环境，把环境 ID 填到 miniprogram/config.js 的 CLOUD_ENV
+ *   2. 腾讯云控制台 → 访问管理 → API 密钥管理，拿 SecretId / SecretKey
+ *   3. 腾讯云控制台 → 文字识别 OCR，开通服务（每月 1000 次免费）
+ *   4. 右键本目录 → 上传并部署（云端安装依赖）
+ *   5. 微信开发者工具顶部「云开发」→ 左侧「云函数」→ 点 ocr →「配置」tab → 环境变量：
+ *        TENCENT_SECRET_ID  = 你的 SecretId
+ *        TENCENT_SECRET_KEY = 你的 SecretKey
+ *        TENCENT_REGION     = ap-guangzhou（可选）
+ *      配完点「重新部署 / 部署」让环境变量生效
+ *
+ * 密钥只放在云函数环境变量里，不会打包进小程序，用户拿不到。
+ * ------------------------------------------------------------------
+ */
+
+const cloud = require('wx-server-sdk');
+
+cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
+
+let cachedClient = null;
+
+function getClient() {
+  if (cachedClient) return cachedClient;
+
+  const tencentcloud = require('tencentcloud-sdk-nodejs-ocr');
+  const OcrClient = tencentcloud.ocr.v20181119.Client;
+破风册马拉松成绩管理软件 V1.0.0　　　　第 50 页　共 60 页
+  cachedClient = new OcrClient({
+    credential: {
+      secretId: process.env.TENCENT_SECRET_ID,
+      secretKey: process.env.TENCENT_SECRET_KEY
+    },
+    region: process.env.TENCENT_REGION || 'ap-guangzhou',
+    profile: {
+      httpProfile: { endpoint: 'ocr.tencentcloudapi.com', reqTimeout: 30 }
+    }
+  });
+
+  return cachedClient;
+}
+
+/** OCR 返回的是散块，按位置从上到下排回肉眼看到的顺序 */
+function sortByLayout(detections) {
+  return detections
+    .map(function (d, i) {
+      const box = d.ItemPolygon || d.Polygon || null;
+      return {
+        text: String(d.DetectedText || '').trim(),
+        y: box ? Number(box.Y) || 0 : i * 10,
+        x: box ? Number(box.X) || 0 : 0
+      };
+    })
+    .filter(function (d) { return d.text; })
+    .sort(function (a, b) { return (a.y - b.y) || (a.x - b.x); });
+}
+
+exports.main = async function (event) {
+  const fileID = event && event.fileID;
+  if (!fileID) return { ok: false, message: '缺少 fileID' };
+
+  if (!process.env.TENCENT_SECRET_ID || !process.env.TENCENT_SECRET_KEY) {
+    return { ok: false, message: '云函数还没配置腾讯云密钥' };
+  }
+
+  try {
+    const dl = await cloud.downloadFile({ fileID: fileID });
+    const base64 = dl.fileContent.toString('base64');
+
+    const res = await getClient().GeneralAccurateOCR({ ImageBase64: base64 });
+    const lines = sortByLayout(res.TextDetections || []);
+
+    return {
+      ok: true,
+      text: lines.map(function (d) { return d.text; }).join('\n'),
+      lines: lines.length
+    };
+  } catch (e) {破风册马拉松成绩管理软件 V1.0.0　　　　第 51 页　共 60 页
+    return {
+      ok: false,
+      message: (e && (e.message || e.code)) || '识别失败'
+    };
+  }
+};
+
+// ===== 文件：cloudfunctions/ocr/package.json =====
+{
+  "name": "ocr",
+  "version": "1.0.0",
+  "description": "成绩证书截图识别，输出纯文本给小程序端解析",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3",
+    "tencentcloud-sdk-nodejs-ocr": "^4.0.0"
+  }
+}
+
+// ===== 文件：cloudfunctions/user/config.json =====
+{
+  "timeout": 20
+}
+
+// ===== 文件：cloudfunctions/user/index.js =====
+/**
+ * 云函数：user
+ * ------------------------------------------------------------------
+ * 负责「身份 + 全量数据」两件事。
+ *
+ * action:
+ *   login     { }                      → 建档 / 更新最后登录时间，返回 openid
+ *   pull      { }                      → 拉回本人全部记录（含删除墓碑）
+ *   push      { list, deletes, rev }   → 合并上传，返回新 rev
+ *   stat      { }                      → 条数与占用
+ *   purge     { }                      → 注销：删本人的数据文档与用户档案
+ *
+ * 身份只有一个来源：getWXContext().OPENID。
+ * 不做手机号 / 验证码，也不存任何可识别到人的信息。
+ *
+ * 安全要点：
+ *   1. 一律用 getWXContext().OPENID 作为身份，绝不接受前端传的 openid。
+ *   2. 数据库权限建议设为「仅创建者可读写」；云函数走管理员权限，所以过滤必须自己写。
+ *   3. 记录字段走白名单，避免前端塞入超大或危险字段。
+ *
+ * 存储结构：records 集合里「一个用户一条文档」
+ *   { _openid, list: [ {..., updatedAt, deleted} ], rev, count, updatedAt }
+ *   这样一次请求就能拿全，几十条记录远低于单文档 1MB 上限。
+ *   上限保护：单用户最多 1200 条（约 800KB），超过请拆表或改存图片/轨迹。
+ * ------------------------------------------------------------------破风册马拉松成绩管理软件 V1.0.0　　　　第 52 页　共 60 页
+ */
+const cloud = require('wx-server-sdk');
+cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
+const db = cloud.database();
+
+const C_USERS = 'users';
+const C_RECORDS = 'records';
+
+const MAX_RECORDS = 1200;
+const TOMBSTONE_KEEP_DAYS = 120;
+
+/** 允许前端写入的字段（其余丢弃） */
+const RECORD_FIELDS = [
+  'date', 'raceId', 'raceName', 'city', 'province', 'type', 'distance',
+  'raceGrade',
+  'chipTime', 'gunTime', 'rankOverall', 'rankGender', 'rankGroup', 'bib',
+  'weather', 'temp', 'feeling', 'note', 'course',
+  // 证书/照片的 fileID（图片本体在云存储，这里只存地址）
+  'photos',
+  'createdAt', 'updatedAt'
+];
+
+function pick(r) {
+  const out = {};
+  for (let i = 0; i < RECORD_FIELDS.length; i++) {
+    const k = RECORD_FIELDS[i];
+    if (r[k] !== undefined && r[k] !== null) out[k] = r[k];
+  }
+  return out;
+}
+
+function s(v, max) {
+  return String(v === undefined || v === null ? '' : v).slice(0, max);
+}
+
+async function getUser(openid) {
+  const r = await db.collection(C_USERS).where({ _openid: openid }).limit(1).get();
+  return r.data[0] || null;
+}
+
+async function getDoc(openid) {
+  const r = await db.collection(C_RECORDS).where({ _openid: openid }).limit(1).get();
+  return r.data[0] || null;
+}
+
+/** 清掉太老的删除墓碑，避免越积越多 */
+function trimTombstones(list) {
+  const line = Date.now() - TOMBSTONE_KEEP_DAYS * 86400000;
+  return list.filter(function (r) {
+    if (!r.deleted) return true;破风册马拉松成绩管理软件 V1.0.0　　　　第 53 页　共 60 页
+    return (r.updatedAt || 0) > line;
+  });
+}
+
+/** 合并：同 clientId 取 updatedAt 大的；deletes 打成墓碑 */
+function merge(exist, incoming, deletes) {
+  const map = {};
+  (exist || []).forEach(function (r) {
+    if (r && r.clientId) map[r.clientId] = r;
+  });
+
+  let accepted = 0;
+  (incoming || []).forEach(function (r) {
+    if (!r || !r.clientId || !r.date) return;
+    const clean = pick(r);
+    clean.clientId = s(r.clientId, 64);
+    clean.updatedAt = Number(r.updatedAt) || Date.now();
+    const old = map[clean.clientId];
+    if (!old || clean.updatedAt >= (old.updatedAt || 0)) {
+      clean.deleted = false;
+      map[clean.clientId] = clean;
+      accepted++;
+    }
+  });
+
+  const now = Date.now();
+  (deletes || []).forEach(function (id) {
+    const k = s(id, 64);
+    if (!k) return;
+    const old = map[k];
+    if (!old) {
+      map[k] = { clientId: k, date: '', updatedAt: now, deleted: true };
+    } else if ((old.updatedAt || 0) <= now) {
+      map[k] = Object.assign({}, old, { deleted: true, updatedAt: now });
+    }
+  });
+
+  return { map: map, accepted: accepted };
+}
+
+// ==================== actions ====================
+
+async function login(openid) {
+  let u = await getUser(openid);
+  const now = Date.now();
+  if (!u) {
+    const doc = {
+      _openid: openid,
+      createdAt: now,
+      lastLoginAt: now,破风册马拉松成绩管理软件 V1.0.0　　　　第 54 页　共 60 页
+      recordCount: 0
+    };
+    const add = await db.collection(C_USERS).add({ data: doc });
+    u = Object.assign({ _id: add._id }, doc);
+  } else {
+    await db.collection(C_USERS).doc(u._id).update({ data: { lastLoginAt: now } });
+  }
+
+  const d = await getDoc(openid);
+  return {
+    ok: true,
+    openid: openid,
+    user: {
+      createdAt: u.createdAt || now,
+      recordCount: d ? (d.count || 0) : 0
+    }
+  };
+}
+
+async function pull(openid) {
+  const d = await getDoc(openid);
+  if (!d) return { ok: true, list: [], rev: 0, count: 0, updatedAt: 0 };
+  return {
+    ok: true,
+    list: Array.isArray(d.list) ? d.list : [],
+    rev: d.rev || 0,
+    count: d.count || 0,
+    updatedAt: d.updatedAt || 0
+  };
+}
+
+/** 写回文档（没有就新建），带 rev 乐观锁 */
+async function putDoc(openid, list, oldDoc) {
+  const now = Date.now();
+  const payload = {
+    list: list,
+    count: list.filter(function (r) { return !r.deleted; }).length,
+    rev: ((oldDoc && oldDoc.rev) || 0) + 1,
+    updatedAt: now
+  };
+
+  if (oldDoc) {
+    const res = await db.collection(C_RECORDS)
+      .where({ _id: oldDoc._id, rev: oldDoc.rev || 0 })
+      .update({ data: payload });
+    if (!res.stats || res.stats.updated === 0) {
+      return { conflict: true };
+    }
+    return { conflict: false, rev: payload.rev, count: payload.count };
+  }破风册马拉松成绩管理软件 V1.0.0　　　　第 55 页　共 60 页
+
+  await db.collection(C_RECORDS).add({
+    data: Object.assign({ _openid: openid }, payload)
+  });
+  return { conflict: false, rev: payload.rev, count: payload.count };
+}
+
+async function push(openid, incoming, deletes, baseRev) {
+  let attempt = 0;
+  let last = null;
+
+  while (attempt < 2) {
+    const d = await getDoc(openid);
+    const exist = d ? (Array.isArray(d.list) ? d.list : []) : [];
+
+    const m = merge(exist, incoming, deletes);
+    let list = Object.keys(m.map).map(function (k) { return m.map[k]; });
+
+    const alive = list.filter(function (r) { return !r.deleted; });
+    if (alive.length > MAX_RECORDS) {
+      return {
+        ok: false,
+        code: 'TOO_MANY',
+        message: '记录超过 ' + MAX_RECORDS + ' 条，云端单文档放不下了，需要拆分存储。'
+      };
+    }
+
+    list = trimTombstones(list);
+
+    const res = await putDoc(openid, list, d);
+    if (!res.conflict) {
+      const u = await getUser(openid);
+      if (u) {
+        await db.collection(C_USERS).doc(u._id).update({
+          data: { recordCount: res.count, lastSyncAt: Date.now() }
+        });
+      }
+      return {
+        ok: true,
+        rev: res.rev,
+        count: res.count,
+        accepted: m.accepted,
+        serverUpdatedAt: Date.now()
+      };
+    }
+
+    last = res;
+    attempt++;
+  }
+破风册马拉松成绩管理软件 V1.0.0　　　　第 56 页　共 60 页
+  return {
+    ok: false,
+    code: 'CONFLICT',
+    message: '另一端刚刚也在改，稍后会自动重试',
+    rev: last && last.rev
+  };
+}
+
+async function stat(openid) {
+  const d = await getDoc(openid);
+  const raw = JSON.stringify(d || {});
+  return {
+    ok: true,
+    count: d ? (d.count || 0) : 0,
+    tombstone: d ? (d.list || []).filter(function (r) { return r.deleted; }).length : 0,
+    bytes: Buffer.byteLength(raw, 'utf8'),
+    rev: d ? (d.rev || 0) : 0,
+    limit: MAX_RECORDS
+  };
+}
+
+/**
+ * 注销：删掉本人的数据文档 + 用户档案
+ * ------------------------------------------------------------------
+ * 只认 getWXContext().OPENID —— 前端传什么 openid 都不看，
+ * 所以谁也没法删别人的数据。
+ *
+ * 云存储里的照片不在这里删：删除要逐个 fileID，而端上才知道每条记录
+ * 存了哪些图，所以由小程序先删文件、再调这里。这里删失败会返回 ok:false，
+ * 端上据此中止（不动机数据），避免「云端还在、本机却清了」的错乱。
+ */
+async function purge(openid) {
+  const d = await getDoc(openid);
+  let removed = 0;
+  if (d) {
+    await db.collection(C_RECORDS).doc(d._id).remove();
+    removed = d.count || 0;
+  }
+
+  const u = await getUser(openid);
+  if (u) {
+    await db.collection(C_USERS).doc(u._id).remove();
+  }
+
+  return { ok: true, removed: removed };
+}
+
+exports.main = async function (event) {
+  const ctx = cloud.getWXContext();
+  const openid = ctx.OPENID;破风册马拉松成绩管理软件 V1.0.0　　　　第 57 页　共 60 页
+  if (!openid) {
+    return { ok: false, code: 'NO_OPENID', message: '拿不到微信身份，请在真机或开发者工具内调用' };
+  }
+
+  const action = event.action || 'login';
+  try {
+    if (action === 'login') return await login(openid);
+        if (action === 'pull') return await pull(openid);
+    if (action === 'push') return await push(openid, event.list, event.deletes, event.rev);
+    if (action === 'stat') return await stat(openid);
+    if (action === 'purge') return await purge(openid);
+    return { ok: false, code: 'BAD_ACTION', message: '不认识的动作：' + action };
+  } catch (e) {
+    console.error('[user]', action, e);
+    if (e && /collection not exists/i.test(String(e.message || e))) {
+      return {
+        ok: false,
+        code: 'NO_COLLECTION',
+        message: '数据库集合还没建：请按 DEPLOY.md 建 users / records 两个集合'
+      };
+    }
+    return { ok: false, code: 'SERVER', message: String((e && e.message) || e) };
+  }
+};
+
+// ===== 文件：cloudfunctions/user/package.json =====
+{
+  "name": "user",
+  "version": "1.0.0",
+  "description": "破风册 · 身份与数据同步云函数",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}
+
+// ===== 文件：miniprogram/config.js =====
+/**
+ * 全局配置
+ * ------------------------------------------------------------------
+ * 只放「部署相关的开关」，改这里不用动业务代码。
+ */
+module.exports = {
+  /**
+   * 微信云开发环境 ID
+   * ------------------------------------------------------------------
+   * 这里是「数据存云端」的总开关，比以前更重要了：
+   *   填了 → 记录存在云端，本机只做缓存；换手机、清缓存都能回来
+   *   留空 → 退化成纯本地账本，换设备只能靠「导出 / 恢复」手动搬
+   *破风册马拉松成绩管理软件 V1.0.0　　　　第 58 页　共 60 页
+   * 从哪拿：微信开发者工具 → 工具栏「云开发」→ 环境设置 → 环境 ID
+   * 形如：marathon-log-8gxxxxxx
+   */
+  CLOUD_ENV: 'cloud1-d5gnk4ipme18564cc',
+
+  /** 云函数名：身份 + 数据同步（cloudfunctions/user） */
+  USER_FUNCTION: 'user',
+
+  /** 云数据库里存赛事库的集合名（集合里放一条 _id 为 latest 的文档） */
+  RACE_LIB_COLLECTION: 'race_lib',
+
+  /**
+   * 备选方案：不用云开发时，把 race-lib.json 放到任意 https 地址
+   * 注意：小程序 request 只能访问已在后台配置过白名单的域名，且域名要 ICP 备案
+   */
+  RACE_LIB_URL: '',
+
+  /**
+   * 小程序备案号，发布上线后填这里，会显示在「我的」页底部
+   * 例：'京ICP备2026000000号-1X'
+   */
+  BEIAN_NO: '陇ICP备2026000482号-2X',
+
+  /**
+   * 成绩截图识别用的云函数名
+   * ------------------------------------------------------------------
+   * 开通云开发并部署 cloudfunctions/ocr 之后，导入页就能「选几张证书截图 → 自动识别」。
+   * 没开通也不影响使用：会引导你用微信自带的「提取文字」，效果一样。
+   */
+  OCR_FUNCTION: 'ocr',
+
+  /**
+   * 赛前提醒的订阅消息模板 ID（选填）
+   * ------------------------------------------------------------------
+   * 在小程序后台「订阅消息 → 我的模板」里选一条「赛事提醒」类模板，把 ID 填这里，
+   * 「我的下一场」里的提醒开关就能真正推消息。
+   * 留空时整块提醒 UI 不显示（不给用户看一个点了没用的开关），倒计时照常显示。
+   */
+  REMIND_TMPL: ''
+};
+
+// ===== 文件：miniprogram/custom-tab-bar/index.js =====
+Component({
+  data: {
+    selected: 0,
+    list: [
+      { pagePath: '/pages/index/index', text: '主页', icon: 'home' },
+      { pagePath: '/pages/records/records', text: '战绩', icon: 'award' },
+      { pagePath: '/pages/stats/stats', text: '数据', icon: 'chart' },
+      { pagePath: '/pages/me/me', text: '我的', icon: 'user' }破风册马拉松成绩管理软件 V1.0.0　　　　第 59 页　共 60 页
+    ]
+  },
+
+  methods: {
+    switchTab(e) {
+      const idx = e.currentTarget.dataset.index;
+      const path = this.data.list[idx].pagePath;
+      if (idx === this.data.selected) return;
+      wx.switchTab({ url: path });
+    }
+  }
+});
+
+// ===== 文件：miniprogram/custom-tab-bar/index.json =====
+{
+  "component": true,
+  "usingComponents": {}
+}
+
+// ===== 文件：miniprogram/custom-tab-bar/index.wxml =====
+<view class="tabbar">
+  <view class="tabbar-inner">
+    <view
+      wx:for="{{list}}"
+      wx:key="text"
+      class="tab {{selected === index ? 'tab-on' : ''}}"
+      data-index="{{index}}"
+      bindtap="switchTab"
+    >
+      <view class="tab-ico ico ico-{{item.icon}}{{selected === index ? ' acc' : ''}}"></view>
+      <text class="tab-text">{{item.text}}</text>
+    </view>
+  </view>
+  <view class="tabbar-safe"></view>
+</view>
+
+// ===== 文件：miniprogram/custom-tab-bar/index.wxss =====
+@import "../styles/icons.wxss";
+
+.tabbar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 999;
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(20rpx);
+  border-top: 2rpx solid #E8E8E2;
+}
+破风册马拉松成绩管理软件 V1.0.0　　　　第 60 页　共 60 页
+.tabbar-inner {
+  display: flex;
+  height: 104rpx;
+}
+
+.tab {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  transition: all 0.2s;
+}
+
+/* tab 小图标（icon 源在 tools/build-icons.js，随 icons.wxss 生成） */
+.tab-ico {
+  width: 44rpx;
+  height: 44rpx;
+  margin-bottom: 6rpx;
+}
+
+.tab-text {
+  font-size: 24rpx;
+  color: #8B8B9C;
+  letter-spacing: 1rpx;
+  transition: all 0.2s;
+}
+
+.tab-on .tab-text {
+  color: #14140F;
+  font-weight: 700;
+}
+
+.tabbar-safe {
+  height: env(safe-area-inset-bottom);
+  background: #FFFFFF;
+}
+
+// ===== 文件：miniprogram/sitemap.json =====
+{
+  "desc": "关于本文件的更多信息，请参考文档 https://developers.weixin.qq.com/miniprogram/dev/framework/sitemap.html",
+  "rules": [
+    {
+      "action": "allow",
+      "page": "*"
+    }
+  ]
+}
+

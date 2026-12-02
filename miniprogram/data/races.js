@@ -30,7 +30,7 @@ const RACES = [
     region: '华北',
     grade: 'A',
     types: ['full'],
-    month: 11,
+    month: 10,
     since: 1981,
     start: '天安门广场',
     finish: '奥林匹克中心区景观大道',
@@ -140,7 +140,7 @@ const RACES = [
     region: '华北',
     grade: 'B',
     types: ['full', 'half'],
-    month: 8,
+    month: 6,
     since: 2016,
     start: '赛汗塔拉城中草原',
     finish: '赛汗塔拉城中草原',
@@ -149,7 +149,7 @@ const RACES = [
     gain: 80,
     difficulty: 3,
     altitude: 1060,
-    feature: '起点在城中草原，城市道路为主，8 月日照强、昼夜温差大，需注意补水与防晒。',
+    feature: '起点在城中草原，城市道路为主，6 月日照强、昼夜温差大，需注意补水与防晒。',
     tags: ['草原', '亚高原']
   },
 
@@ -164,7 +164,7 @@ const RACES = [
     region: '华东',
     grade: 'A',
     types: ['full'],
-    month: 11,
+    month: 12,
     since: 1996,
     start: '外滩金牛广场',
     finish: '上海体育场',
@@ -173,7 +173,7 @@ const RACES = [
     gain: 65,
     difficulty: 1,
     altitude: 4,
-    feature: '外滩起步，穿越静安、黄浦、徐汇，后半程进入徐汇滨江与龙腾大道，路面平整、爬升极小。11 月气温约 15℃，是国内公认的顶级快速赛道。',
+    feature: '外滩起步，穿越静安、黄浦、徐汇，后半程进入徐汇滨江与龙腾大道，路面平整、爬升极小。12 月气温偏凉，是国内公认的顶级快速赛道。',
     tags: ['白金标', 'PB友好', '城市穿行']
   },
   {
@@ -439,6 +439,27 @@ const RACES = [
     feature: '环湖公路，山水极美，但连续起伏、坡度变化大，属于典型的风景型硬赛道，不建议冲 PB。',
     tags: ['湖景', '坡多', '风景']
   },
+  {
+    id: 'qt',
+    name: '杭州钱塘女子半程马拉松',
+    alias: '钱塘女马',
+    index: 'Q',
+    city: '杭州',
+    province: '浙江',
+    region: '华东',
+    grade: 'A',
+    types: ['half'],
+    month: 11,
+    since: 2017,
+    start: '钱塘区6号大街×27号大街',
+    finish: '钱塘区6号大街×27号大街',
+    startLL: [30.3060, 120.3780],
+    gain: 30,
+    difficulty: 1,
+    altitude: 8,
+    feature: '纯女子半马（世界田联标牌、田协 A1），起点终点同址，沿 6 号大街与之江东路江畔折返，赛道平坦开阔，PB 友好；2026 年起改档 11 月 8 日举办（此前历届为 4 月），氛围粉嫩友好。',
+    tags: ['女子赛', '平坦', 'PB友好', '沿江']
+  },
 
   // ============ 华南 ============
   {
@@ -495,7 +516,7 @@ const RACES = [
     region: '华南',
     grade: 'B',
     types: ['half'],
-    month: 11,
+    month: 12,
     since: 2015,
     start: '深圳湾体育中心',
     finish: '深圳湾体育中心',
@@ -504,7 +525,7 @@ const RACES = [
     gain: 150,
     difficulty: 3,
     altitude: 10,
-    feature: '深圳湾公园与科技园一线，风景好但 11 月仍偏热，沿海段逆风概率高。',
+    feature: '深圳湾公园与科技园一线，风景好但 12 月仍偏热，沿海段逆风概率高。',
     tags: ['滨海', '湿热']
   },
   {
@@ -696,7 +717,7 @@ const RACES = [
     region: '华中',
     grade: 'A',
     types: ['full', 'half'],
-    month: 4,
+    month: 3,
     since: 2016,
     start: '沿江大道三阳路口',
     finish: '青山江滩',
@@ -763,7 +784,7 @@ const RACES = [
     region: '华中',
     grade: 'B',
     types: ['full', 'half'],
-    month: 10,
+    month: 11,
     since: 2018,
     start: '宜昌市滨江公园',
     finish: '三峡游客中心',
@@ -772,7 +793,7 @@ const RACES = [
     gain: 50,
     difficulty: 1,
     altitude: 80,
-    feature: '长江之畔、三峡门户，赛道沿滨江大道展开，江水与桥景相伴，10 月秋意正浓，爬升平缓，适合边跑边览峡江风光。',
+    feature: '长江之畔、三峡门户，赛道沿滨江大道展开，江水与桥景相伴，11 月秋意正浓，爬升平缓，适合边跑边览峡江风光。',
     tags: ['长江', '风景']
   },
   {
@@ -875,7 +896,7 @@ const RACES = [
     region: '西南',
     grade: 'A',
     types: ['full', 'half'],
-    month: 7,
+    month: 6,
     since: 2014,
     start: '观山湖公园',
     finish: '观山湖公园',
@@ -884,7 +905,7 @@ const RACES = [
     gain: 220,
     difficulty: 4,
     altitude: 1100,
-    feature: '「爽爽的贵阳」，夏季凉爽是最大优势，但海拔约 1100 米、坡道多，7 月午后紫外线强。',
+    feature: '「爽爽的贵阳」，夏季凉爽是最大优势，但海拔约 1100 米、坡道多，6 月午后紫外线强。',
     tags: ['避暑', '亚高原', '坡多']
   },
   {
@@ -943,7 +964,7 @@ const RACES = [
     region: '西北',
     grade: 'A',
     types: ['full', 'half'],
-    month: 6,
+    month: 5,
     since: 2011,
     start: '甘肃国际会展中心',
     finish: '甘肃国际会展中心',
@@ -952,7 +973,7 @@ const RACES = [
     gain: 160,
     difficulty: 4,
     altitude: 1520,
-    feature: '黄河风情线两岸往返，沿途观众热情全国闻名。海拔 1520 米 + 6 月升温，是难度被低估的赛事。',
+    feature: '黄河风情线两岸往返，沿途观众热情全国闻名。海拔 1520 米 + 5 月升温，是难度被低估的赛事。',
     tags: ['金标', '黄河', '亚高原']
   },
   {
@@ -965,7 +986,7 @@ const RACES = [
     region: '西北',
     grade: 'B',
     types: ['full', 'half'],
-    month: 9,
+    month: 5,
     since: 2017,
     start: '人民广场',
     finish: '银川花博园',
@@ -974,7 +995,7 @@ const RACES = [
     gain: 60,
     difficulty: 2,
     altitude: 1110,
-    feature: '「塞上江南」，赛道平直、车少人稀。海拔 1100 米，9 月干燥少雨，注意补水和防晒。',
+    feature: '「塞上江南」，赛道平直、车少人稀。海拔 1100 米，5 月干燥少雨，注意补水和防晒。',
     tags: ['平坦', '干燥']
   },
   {
@@ -1099,7 +1120,7 @@ const RACES = [
     region: '西北',
     grade: '',
     types: ['full', 'half'],
-    month: 5,
+    month: 9,
     since: 2023,
     start: '新疆冬季运动管理中心',
     finish: '新疆冬季运动管理中心',
@@ -1109,8 +1130,31 @@ const RACES = [
     gain: 380,
     difficulty: 4,
     altitude: 1650,
-    feature: '起点在南山的新疆冬季运动管理中心，沿望峰南路往天山大峡谷游客中心折返，再原路回到起点。海拔 1650 米、连续起伏，是国内少有的亚高原城市马；5 月早晚温差大、紫外线强，中午升温快。冬季另有一场冰雪半马，就在同一条山谷里跑。',
+    feature: '起点在南山的新疆冬季运动管理中心，沿望峰南路往天山大峡谷游客中心折返，再原路回到起点。海拔 1650 米、连续起伏，是国内少有的亚高原城市马；9 月早晚温差大、紫外线强，中午升温快。冬季另有一场冰雪半马，就在同一条山谷里跑。',
     tags: ['亚高原', '南山', '起伏']
+  },
+  {
+    id: 'xh',
+    name: '夏河甘加秘境高原半程马拉松',
+    alias: '夏河马',
+    index: 'X',
+    city: '夏河',
+    province: '甘肃',
+    region: '西北',
+    grade: 'C',
+    types: ['half'],
+    month: 7,
+    since: 2019,
+    start: '甘加秘境景区游客服务中心',
+    finish: '甘加秘境景区游客服务中心西 700 米',
+    // 甘加镇甘加秘境景区，八角古城旁（35.3977 / 102.5757）；终点为服务中心向西约 700 米
+    startLL: [35.3977, 102.5757],
+    finishLL: [35.3977, 102.5680],
+    gain: 360,
+    difficulty: 5,
+    altitude: 3000,
+    feature: '甘加秘境景区环线，起终点都在游客服务中心一带，途经千年八角古城、白石崖寺与甘加镇。官方赛道图标注最高 3233 米、最低 2873 米，落差 360 米，平均海拔约 3000 米，前半程缓爬升、后半程下行。7 月草原只有 10–24℃，是国内少有的 3000 米级高原半马，建议提前 1–2 天到夏河适应海拔。',
+    tags: ['高原', '藏地', '风景']
   },
   {
     id: 'sy',
@@ -1144,7 +1188,7 @@ const RACES = [
     region: '东北',
     grade: 'A',
     types: ['full', 'half'],
-    month: 5,
+    month: 4,
     since: 1987,
     start: '星海广场',
     finish: '星海广场',
@@ -1166,7 +1210,7 @@ const RACES = [
     region: '东北',
     grade: 'C',
     types: ['full', 'half'],
-    month: 9,
+    month: 5,
     since: 2015,
     start: '净月潭',
     finish: '净月潭',
@@ -1175,7 +1219,7 @@ const RACES = [
     gain: 250,
     difficulty: 4,
     altitude: 250,
-    feature: '森林公园环潭赛道，林间空气极好，但有连续起伏与长坡，9 月早晚温差大。',
+    feature: '森林公园环潭赛道，林间空气极好，但有连续起伏与长坡，5 月早晚温差大。',
     tags: ['森林', '坡多']
   },
   {
@@ -1210,7 +1254,7 @@ const RACES = [
     region: '东北',
     grade: 'B',
     types: ['full', 'half'],
-    month: 6,
+    month: 5,
     since: 2016,
     start: '吉林市人民广场',
     finish: '世纪广场',
@@ -1219,7 +1263,7 @@ const RACES = [
     gain: 30,
     difficulty: 1,
     altitude: 190,
-    feature: '松花江畔、雾凇之都，6 月江风清凉，赛道沿松花江与临江门大桥展开，路面平坦，是东北夏季少有的清爽赛事。',
+    feature: '松花江畔、雾凇之都，5 月江风清凉，赛道沿松花江与临江门大桥展开，路面平坦，是东北夏季少有的清爽赛事。',
     tags: ['松花江', '夏季']
   },
   {
@@ -1298,7 +1342,7 @@ const RACES = [
     region: '华东',
     grade: 'A',
     types: ['full', 'half'],
-    month: 9,
+    month: 10,
     since: 2008,
     start: '新世纪广场',
     finish: '新世纪广场',
@@ -1307,7 +1351,7 @@ const RACES = [
     gain: 40,
     difficulty: 1,
     altitude: 8,
-    feature: '黄河入海口平原，赛道几乎没有爬升，9 月凉爽少雨，是公认的北方快速赛道。',
+    feature: '黄河入海口平原，赛道几乎没有爬升，10 月凉爽少雨，是公认的北方快速赛道。',
     tags: ['平坦', 'PB友好']
   },
 
@@ -1451,7 +1495,7 @@ const RACES = [
     province: '浙江',
     region: '华东',
     types: ['trail'],
-    month: 4,
+    month: 11,
     since: 2014,
     start: '宁海县跃龙街道',
     finish: '宁海县岔路镇',
@@ -1556,7 +1600,7 @@ const RACES = [
     province: '浙江',
     region: '华东',
     types: ['trail'],
-    month: 11,
+    month: 10,
     since: 2015,
     start: '临海市古城墙',
     finish: '临海市括苍山',
@@ -1916,8 +1960,8 @@ function resolveRoute(raceId, year) {
 }
 
 /** 内置赛事库版本（云端下发的版本更高时会覆盖它） */
-const BUILTIN_VERSION = '2026.15';
-const BUILTIN_UPDATED = '2026-11-11';
+const BUILTIN_VERSION = '2026.18';
+const BUILTIN_UPDATED = '2026-11-18';
 
 /** 当前生效的赛事库元信息：source = builtin（内置）/ cache（本地缓存）/ cloud（云端） */
 const libraryMeta = {
